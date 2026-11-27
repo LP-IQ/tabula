@@ -7,7 +7,8 @@ Edite o arquivo, recarregue o navegador; se mexer no servidor, reinicie a mesa.
 
 ```
 server.js            HTTP (login, upload, backup) + Socket.IO (tempo real) + regras de permissão
-server/store.js      campaign.json: leitura, gravação atômica, pontos de backup, restauração
+server/store.js      mesa.json + campanhas/<id>.json: leitura, gravação atômica, campanhas, backups, conversão da v5
+server/deepspace.js  regras do Deep Space: especializações, penalidades, teste de d10, acesso às áreas, itens do guia
 server/dice.js       rolador de dados (rola no servidor, com crypto.randomInt)
 server/world.js      calendário do mundo, névoa (isCovered), condições, padrões novos da ficha
 server/classes.js    classes e multiclasse: dado de vida, PV por nível, dados de vida, requisitos
@@ -31,6 +32,8 @@ public/js/
   journal.js         diário do grupo
   compendium.js      compêndio (abas: páginas do mestre, magias, itens)
   library.js         Biblioteca: navegador de magias e itens do SRD, cartão da magia, "pôr na ficha/mochila"
+  ds.js              Deep Space: ficha (createDsSheet), teste, trilhas, itens, painel do NPC, compêndio da nave
+  campaigns.js       escolher/criar campanha (tela depois do login e seção do painel do mestre)
   map3d.js           Vista 3D (three.js): tabuleiro, miniaturas .glb ou de papelão, câmera, arrasto — só carrega ao ligar
   model-ui.js        controles da miniatura 3D (enviar .glb, tamanho, giro) usados na ficha, no token e no bestiário
 public/vendor/three/ three.js 0.170 (MIT) e os complementos usados (OrbitControls, GLTFLoader, Draco, Meshopt)
@@ -41,6 +44,9 @@ public/modelos/      miniatura de exemplo (gerada por tools/gerar-miniatura-exem
                      espaços de magia e listas/círculos de magia por classe (spellLists, spellAccess)
 docs/index.html      página do projeto (GitHub Pages, servida da pasta docs/)
 docs/*.html          manual, guias, instalar e novidades do site (gerados por tools/gerar-site.py a partir dos .md)
+public/data/deepspace.json      dados do Deep Space (atributos, perícias, trilhas, profissões, itens): servidor e navegador
+public/fonts/        Source Sans 3, Cinzel e Chakra Petch (OFL), para a mesa funcionar sem internet
+public/img/deep-space.svg       letreiro do Deep Space (desenhado a partir da ficha em PDF do sistema)
 public/data/srd-monstros.json   334 monstros do SRD 5.1 já convertidos (gerado por tools/srd/converter.py)
 public/data/srd-magias.json     319 magias do SRD 5.1 em português (gerado por tools/srd/converter_magias.py)
 public/data/srd-itens.json      equipamento e itens mágicos do SRD 5.1 (gerado por tools/srd/converter_itens.py)
@@ -55,7 +61,12 @@ tools/srd/traducoes/       textos traduzidos: magias-0…7.json (nome, material,
 
 ## Como funciona
 
-- O servidor guarda **um único objeto** com a campanha e grava em `campaign.json` 400 ms após cada mudança.
+- O servidor guarda a **campanha aberta** num objeto e grava `mesa.json` (usuários, sessões, lista de campanhas) e
+  `campanhas/<id>.json` 400 ms após cada mudança. O objeto da campanha enxerga `users` e `sessions` da mesa por
+  propriedades não enumeráveis (não vão para o arquivo nem para os backups). Trocar de campanha (`campaign:open`)
+  salva a atual, carrega a outra, roda `migrate()` e manda `campaign:changed` para todos: os navegadores recarregam.
+- O sistema de jogo fica em `campaign.system` (`dnd5e` ou `deepspace`). No navegador, `body[data-system]` troca o
+  visual (variáveis de cor no fim do `style.css`) e `isDS()` (em `ds.js`) escolhe a ficha, o compêndio e o painel.
 - Cada navegador recebe, via Socket.IO, uma **visão filtrada** desse objeto (`viewFor` em `server.js`).
   O jogador nunca recebe o que não pode ver: tokens ocultos, PV de monstros, fichas completas
   dos outros, segredos de outras pessoas, páginas privadas do compêndio, rolagens secretas.
@@ -108,12 +119,25 @@ tools/srd/traducoes/       textos traduzidos: magias-0…7.json (nome, material,
   `python3 tools/srd/converter_itens.py 5e-SRD-Equipment.json 5e-SRD-Magic-Items.json public/data/srd-itens.json`.
   Para corrigir uma tradução, edite `tools/srd/traducoes/` e rode o conversor.
 
+## Deep Space
+
+- Os dados do sistema ficam em `public/data/deepspace.json`; o servidor lê com `require` e o navegador com `fetch`
+  (antes do primeiro desenho). Para mudar uma regra (nome de perícia, profissão, item), edite esse arquivo.
+- A ficha guarda `character.ds = { prof, look, attrs[], bonus[], health[], sanity[], access }`. As especializações da
+  profissão não são gravadas: saem de `prof`. Os NPCs guardam `token.ds = { health[], sanity[] }` e `token.notes`.
+- O teste (`ds:test`) é montado no servidor (`buildTest`): d10 + 1 por especialização + penalidades marcadas (todas
+  somam) + modificador; a Chave Multifuncional baixa um grau; o Super KitPS gasta uma carga. O resultado vai no chat
+  como uma rolagem com `test: { dc, pass, notes, tools }`.
+- Áreas restritas em `scene.zones[] = { id, name, level: A|B|C|E, open, x, y, w, h }`. `token:move` recusa o jogador
+  que entraria (pelo centro do token) numa área trancada sem acesso; quem já está dentro pode andar e sair.
+- Os asteriscos de Incapacitado, Derrubado e Enlouquecido aparecem na ficha, mas ainda não têm efeito: falta a regra.
+
 ## Variáveis de ambiente
 
 | Variável | Padrão | Para quê |
 |---|---|---|
 | `PORT` | `3000` | porta do servidor |
-| `TABULA_DATA` | `./data` (o `iniciar.bat` e o `iniciar.sh` usam `../campanha`) | onde fica a campanha |
+| `TABULA_DATA` | `./data` (o `iniciar.bat` e o `iniciar.sh` usam `../campanha`) | onde ficam a mesa e as campanhas |
 | `TABULA_SEM_NAVEGADOR` | — | o `iniciar.sh` não abre o navegador (útil num servidor sem tela) |
 | `TABULA_NO_UPDATE_CHECK` | — | se definida, não consulta o GitHub atrás de versão nova |
 
@@ -125,7 +149,8 @@ npm test
 
 Sobe um servidor temporário e confere permissões (quem move o quê, quem vê o quê), segredos,
 diário, compêndio, rolagens, iniciativa, backups, bestiário, névoa, desenhos, condições, fila de memórias,
-calendário, descansos e itens (espaços, duas mãos, sintonia, CA, dar e passar).
+calendário, descansos e itens (espaços, duas mãos, sintonia, CA, dar e passar), campanhas (criar, abrir, cada uma
+com as próprias fichas) e o Deep Space (profissão, teste, itens com cargas, áreas restritas, iniciativa de d10).
 
 ## Lançar uma versão nova
 

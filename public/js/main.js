@@ -13,6 +13,8 @@ import { refreshLibrary } from './library.js';
 import { renderBestiary, openStatBlock, pasteToBestiary } from './bestiary.js';
 import { onMeasure } from './tools.js';
 import { renderClock, renderUpdate } from './calendar.js';
+import { loadDs, DSD } from './ds.js';
+import { openCampaignPicker, systemChoice, systemMark } from './campaigns.js';
 
 const TOKEN_KEY = 'tabula.token';
 const mobile = window.matchMedia('(max-width: 820px)');
@@ -26,15 +28,23 @@ const TABS = [
   { id: 'handouts', label: 'Segredos', icon: '✉' },
   { id: 'journal', label: 'Diário', icon: '📖' },
   { id: 'compendium', label: 'Compêndio', icon: '📚' },
-  { id: 'bestiary', label: 'Bestiário', icon: '🐉', gmOnly: true },
+  { id: 'bestiary', label: 'Bestiário', icon: '🐉', gmOnly: true, dndOnly: true },
   { id: 'gm', label: 'Mestre', icon: '👑', gmOnly: true },
 ];
 let sideTab = localStorage.getItem('tabula.tab') || 'sheet';
 let mobileTab = 'map';
 let unreadChat = 0;
 
+const system = () => app.state?.campaign?.system || 'dnd5e';
 function visibleTabs() {
-  return TABS.filter((t) => !t.gmOnly || app.isGM);
+  return TABS.filter((t) => (!t.gmOnly || app.isGM) && (!t.dndOnly || system() === 'dnd5e'));
+}
+
+// Cada sistema de jogo tem o próprio visual (o CSS troca as cores e as fontes por body[data-system])
+function applySystem(sys, name) {
+  document.body.dataset.system = sys || 'dnd5e';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sys === 'deepspace' ? '#0c1116' : '#14121a');
+  document.title = name ? `${name} · Tábula` : 'Tábula';
 }
 function activeTab() {
   return mobile.matches ? mobileTab : sideTab;
@@ -123,10 +133,11 @@ function renderPresence(state) {
 
 // ------------------------------------------------------------- renderização
 let renderQueued = false;
+let switching = false;   // outra campanha foi aberta: a página vai recarregar, não desenha mais nada
 function renderAll() {
   renderQueued = false;
   const s = app.state;
-  if (!s) return;
+  if (!s || switching || (system() === 'deepspace' && !DSD)) return;
   document.body.classList.toggle('gm', app.isGM);
   document.body.classList.toggle('viewer', s.me.role === 'viewer');
   renderPresence(s);
@@ -184,10 +195,14 @@ function connect(token) {
       showLogin('Sua sessão expirou. Entre de novo.');
     }
   });
-  socket.on('state', (state) => {
+  socket.on('state', async (state) => {
     const first = !app.state;
     app.state = state;
     if (first) {
+      applySystem(state.campaign?.system, state.campaign?.name);
+      if (state.campaign?.system === 'deepspace') {
+        try { await loadDs(); } catch { toast('Não consegui carregar as regras do Deep Space. Recarregue a página.', 'error', 8000); }
+      }
       $('#login').hidden = true;
       $('#app').hidden = false;
       initChat(onChatMessage);
@@ -195,6 +210,13 @@ function connect(token) {
       chatReady = true;
       if (pendingHistory) { setHistory(pendingHistory); pendingHistory = null; }
       if (state.me.role === 'viewer') mobileTab = 'map';
+      const opened = sessionStorage.getItem('tabula.opened');
+      if (opened) { sessionStorage.removeItem('tabula.opened'); toast(`Campanha aberta: ${opened}`, 'ok', 4000); }
+      // o mestre escolhe a campanha logo depois de entrar (ou quando ainda não há nenhuma)
+      if (state.me.role === 'gm' && (sessionStorage.getItem('tabula.pick') || !state.campaign)) openCampaignPicker({ force: !state.campaign });
+      sessionStorage.removeItem('tabula.pick');
+    } else if (state.campaign?.name) {
+      document.title = `${state.campaign.name} · Tábula`;
     }
     queueRender();
   });
@@ -203,6 +225,14 @@ function connect(token) {
   socket.on('token:moved', onTokenMoved);
   socket.on('ping', showPing);
   socket.on('measure', onMeasure);
+  // o mestre abriu outra campanha: a tela recarrega com a ficha, o mapa e o visual dela
+  socket.on('campaign:changed', (x) => {
+    switching = true;
+    try { sessionStorage.setItem('tabula.opened', x.name); } catch { /* ok */ }
+    document.body.append(h('div', { class: 'lightbox closed', id: 'switch-overlay' },
+      h('div', { class: 'login-card' }, h('h2', {}, x.name), h('p', { class: 'muted' }, `${x.by} abriu esta campanha. Carregando…`))));
+    setTimeout(() => location.reload(), 700);
+  });
   socket.on('restored', (x) => { if (!app.isGM) toast(`↺ ${x.by} carregou um backup da campanha`, 'secret', 6000); });
   socket.on('server:closing', (x) => {
     document.getElementById('closed-overlay')?.remove();
@@ -246,7 +276,11 @@ async function showLogin(msg = '') {
   }
   $('#setup-form').hidden = !status.needsSetup;
   $('#login-form').hidden = status.needsSetup;
-  $('#login-sub').textContent = status.needsSetup ? 'Configurar a mesa' : 'Entre na mesa';
+  applySystem(status.campaign?.system, status.campaign?.name);
+  $('#login-sub').textContent = status.needsSetup ? 'Configurar a mesa' : status.campaign ? status.campaign.name : 'Entre na mesa';
+  const mark = $('#login-mark');
+  setKids(mark, status.campaign?.system === 'deepspace' ? systemMark('deepspace', 'on-login') : null);
+  if (status.needsSetup && !$('#setup-system').firstChild) $('#setup-system').append(systemChoice('setupsys'));
   const sel = $('#login-user');
   const last = localStorage.getItem('tabula.lastUser');
   setKids(sel, ...status.users.map((u) => h('option', { value: u.id, selected: u.id === last }, u.name)));
@@ -269,6 +303,7 @@ $('#login-form').addEventListener('submit', async (e) => {
     const { token } = await postJSON('/api/login', { userId, password: $('#login-pass').value });
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem('tabula.lastUser', userId);
+    sessionStorage.setItem('tabula.pick', '1');
     $('#login-pass').value = '';
     connect(token);
   } catch (err) {
@@ -281,7 +316,10 @@ $('#login-form').addEventListener('submit', async (e) => {
 $('#setup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
-    const { token } = await postJSON('/api/setup', { name: $('#setup-name').value, password: $('#setup-pass').value });
+    const system = document.querySelector('input[name="setupsys"]:checked')?.value || 'dnd5e';
+    const { token } = await postJSON('/api/setup', {
+      name: $('#setup-name').value, password: $('#setup-pass').value, system, campaign: $('#setup-campaign').value,
+    });
     localStorage.setItem(TOKEN_KEY, token);
     connect(token);
   } catch (err) {

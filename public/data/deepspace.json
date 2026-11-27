@@ -1,0 +1,64 @@
+{
+  "_fonte": "Deep Space — sistema de RPG criado por um amigo do grupo. Guia de criação de personagem e ficha (Deep Space 12).",
+  "attrs": [
+    ["forca", "Força"], ["logica", "Lógica"], ["intuicao", "Intuição"],
+    ["velocidade", "Velocidade"], ["memoria", "Memória"], ["vontade", "Vontade"]
+  ],
+  "groups": [
+    { "id": "pericias", "label": "Perícias", "items": [
+      ["eletronica", "Eletrônica"], ["mecanica", "Mecânica"], ["direcao", "Direção"], ["computacao", "Computação"], ["medicina", "Medicina"]
+    ] },
+    { "id": "habilidades", "label": "Habilidades", "items": [
+      ["movimentacao", "Movimentação"], ["autocontrole", "Autocontrole"], ["furtividade", "Furtividade"], ["resistencia", "Resistência"], ["persuasao", "Persuasão"]
+    ] },
+    { "id": "sentidos", "label": "Sentidos", "items": [
+      ["audicao", "Audição"], ["visao", "Visão"], ["sensibilidade", "Sensibilidade"], ["empatia", "Empatia"], ["investigacao", "Investigação"]
+    ] }
+  ],
+  "difficulties": [[4, "Fácil"], [6, "Mediano"], [8, "Difícil"], [10, "Extremo"], [12, "“Impossível”"]],
+  "health": [
+    ["leve", "Ferimento leve", 0, ""],
+    ["grave", "Ferimento grave", 0, ""],
+    ["debilitado", "Debilitado", 0, ""],
+    ["incapacitado", "Incapacitado", -1, "*"],
+    ["derrubado", "Derrubado", -2, "**"],
+    ["inconsciente", "Inconsciente", 0, ""]
+  ],
+  "sanity": [
+    ["ansioso", "Ansioso", 0, ""],
+    ["abalado", "Abalado", 0, ""],
+    ["amedrontado", "Amedrontado", -1, ""],
+    ["apavorado", "Apavorado", -1, ""],
+    ["enlouquecido", "Enlouquecido", -2, "*"],
+    ["inconsciente", "Inconsciente", 0, ""]
+  ],
+  "access": [
+    ["A", "Nível A", "Cabine, ponte e todas as áreas B e C"],
+    ["B", "Nível B", "Áreas técnicas e todas as áreas C"],
+    ["C", "Nível C", "Áreas comuns da tripulação"],
+    ["E", "Especial", "Cofres e salas restritas: só com a Chave de Autorização Especial"]
+  ],
+  "professions": [
+    { "id": "piloto", "name": "Piloto", "crew": "1", "access": "A", "tools": ["comunicador"], "skills": ["direcao", "movimentacao", "visao"] },
+    { "id": "copiloto", "name": "Co-Piloto", "crew": "1", "access": "A", "tools": ["comunicador"], "skills": ["direcao", "movimentacao", "visao"] },
+    { "id": "engenheiro", "name": "Engenheiro/Mecânico", "crew": "~3", "access": "B", "tools": ["comunicador", "chave"], "skills": ["mecanica", "resistencia", "eletronica"] },
+    { "id": "medico", "name": "Enfermeiro/Médico", "crew": "~4", "access": "C", "tools": ["comunicador", "kitps"], "skills": ["medicina", "autocontrole", "sensibilidade"] },
+    { "id": "tecnico", "name": "Técnico em Informática", "crew": "~2", "access": "B", "tools": ["comunicador", "hackn"], "skills": ["computacao", "eletronica", "investigacao"] },
+    { "id": "chefe", "name": "Chefe de Bordo", "crew": "1", "access": "A", "tools": ["comunicador", "especial"], "skills": ["persuasao", "empatia", "autocontrole"] },
+    { "id": "carga", "name": "Operador de Carga", "crew": "~7", "access": "C", "tools": ["comunicador"], "skills": ["movimentacao", "resistencia", "investigacao", "direcao", "mecanica"] }
+  ],
+  "items": [
+    { "id": "comunicador", "name": "Comunicador", "charges": 0,
+      "desc": "Item comum a toda tripulação. Permite comunicação mesmo os personagens estando em áreas diferentes da nave." },
+    { "id": "chave", "name": "Chave Multifuncional", "charges": 0, "lowers": ["mecanica", "eletronica"],
+      "desc": "Ferramenta multiutilitária, substituindo inúmeras ferramentas diferentes. Permite reduzir a dificuldade de um teste de mecânica/eletrônica em 1 grau." },
+    { "id": "kitps", "name": "Super KitPS", "charges": 3, "extraTest": "medicina",
+      "desc": "Kit de primeiros socorros capaz de agilizar o tratamento médico em situações de emergência. Permite a realização de 2 testes de medicina em um mesmo turno, contém 3 cargas." },
+    { "id": "hackn", "name": "Hack-N", "charges": 0,
+      "desc": "Ferramenta capaz de acessar fisicamente ou através da rede da nave o sistema de qualquer computador. Permite a realização de testes de computação a distância e acessar computadores sem entrada clara para usuários interagirem (ex.: um equipamento que não possua teclado ou interface acessível)." },
+    { "id": "especial", "name": "Chave de Autorização Especial", "charges": 0,
+      "desc": "Permite o acesso às áreas restritas da nave, que nem mesmo autorização nível A daria acesso, como cofres ou salas específicas." },
+    { "id": "arma", "name": "Arma Improvisada", "charges": 0,
+      "desc": "A nave de carga DS-0235 não é uma nave com itens bélicos, porém algumas formas de armas improvisadas podem ser encontradas/construídas durante o jogo. Estes itens podem variar na utilização e forma de interação com o ambiente, devendo ser analisado o caso conforme ocorrer no jogo." }
+  ]
+}

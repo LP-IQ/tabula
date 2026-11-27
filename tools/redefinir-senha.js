@@ -22,12 +22,12 @@ function mesaAberta() {
   const store = require('../server/store');
   const users = store.data.users;
   if (!users.length) {
-    console.log(`\n  Nenhum usuário encontrado em ${store.FILE}\n`);
+    console.log(`\n  Nenhum usuário encontrado em ${store.MESA}\n`);
     process.exit(1);
   }
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const papel = { gm: 'mestre', player: 'jogador', viewer: 'telão' };
-  console.log(`\n  Campanha: ${store.FILE}\n`);
+  console.log(`\n  Usuários da mesa: ${store.MESA}\n`);
   users.forEach((u, i) => console.log(`  ${i + 1}) ${u.name} (${papel[u.role] || u.role})`));
   const n = Number(await rl.question('\n  Número do usuário: '));
   const user = users[n - 1];

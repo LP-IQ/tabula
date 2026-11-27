@@ -17,6 +17,13 @@ function defaultCalendar() {
   };
 }
 
+// Deep Space: calendário comum (o mestre pode trocar o ano e os nomes)
+function shipCalendar() {
+  const names = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return { era: '', months: names.map((name, i) => ({ name, days: days[i], festival: false })), year: 2219, month: 0, day: 1, minutes: 8 * 60 };
+}
+
 function normalizeCalendar(c) {
   const d = defaultCalendar();
   if (!c || typeof c !== 'object') return d;
@@ -59,7 +66,7 @@ function describe(cal) {
   const hh = String(Math.floor(cal.minutes / 60)).padStart(2, '0');
   const mm = String(cal.minutes % 60).padStart(2, '0');
   const date = m.festival ? `${m.name}, ${cal.year} ${cal.era}` : `${cal.day} de ${m.name} de ${cal.year} ${cal.era}`;
-  return `${date}, ${hh}:${mm}`;
+  return `${date.trim()}, ${hh}:${mm}`;
 }
 
 // ---------------------------------------------------------------- névoa
@@ -109,7 +116,7 @@ function characterDefaults() {
 }
 
 module.exports = {
-  defaultCalendar, normalizeCalendar, advance, describe,
+  defaultCalendar, shipCalendar, normalizeCalendar, advance, describe,
   isCovered, opContains,
   XP_LEVELS, CONDITIONS, emptySlots, characterDefaults,
 };

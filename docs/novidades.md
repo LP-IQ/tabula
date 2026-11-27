@@ -8,6 +8,42 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.0 — Campanhas e Deep Space (27/11/2026)
+
+<img src="img/deep-space.png" alt="Ficha do Deep Space com um teste de d10 que passou" width="380" align="right">
+
+**Uma mesa, várias campanhas.** A Tábula agora guarda quantas campanhas você quiser, cada uma com as próprias fichas,
+cenas, chat, compêndio e backups. Logo depois de entrar, o mestre escolhe **qual campanha hoje?**; os jogadores
+entram sempre na que estiver aberta. A campanha que vocês já tinham virou **Campanha principal**, com tudo dentro.
+
+**E cada campanha tem o seu sistema.** Além do D&D 5e, dá para jogar **Deep Space**, o sistema de ficção científica
+criado por um amigo do grupo. A mesa troca de cara (casco escuro e luz âmbar de painel, com o letreiro do sistema),
+a ficha passa a ser a dele e os testes são de d10:
+
+- **Ficha**: profissão (que marca as especializações, dá o nível de acesso e as ferramentas iniciais), 2 atributos e
+  1 especialização de bônus, **Saúde** e **Sanidade** com as penalidades somadas sozinhas em todo teste.
+- **Teste**: toque num atributo e numa perícia, habilidade ou sentido, escolha a dificuldade e role o d10. O cartão
+  diz se passou (o total precisa ser *maior* que a dificuldade) e de onde veio cada bônus.
+- **Itens da nave**: a Chave Multifuncional facilita Mecânica e Eletrônica; o Super KitPS tem 3 cargas para o 2º
+  teste de Medicina no turno; a Chave de Autorização Especial abre os cofres.
+- **Áreas restritas**: o mestre marca salas do mapa como A, B, C ou Especial, e o token de quem não tem o acesso não
+  entra. Também aparecem no chão da Vista 3D.
+- **NPCs e criaturas** com Saúde, Sanidade, teste de d10 e notas do mestre.
+
+**Experimente:**
+1. Entre como mestre e, em **Qual campanha hoje?**, abra **＋ Nova campanha**, escolha **Deep Space** e **Criar e abrir**.
+2. Em **👑 Mestre → Jogadores e personagens**, crie a ficha de cada jogador nesta campanha.
+3. Na ficha, escolha a **profissão**, marque 2 atributos e role um teste.
+4. No mapa, use **🔐 Áreas restritas** para marcar a ponte e o cofre da nave.
+
+As fontes agora vêm junto com a mesa, então ela fica igual mesmo sem internet.
+
+<br clear="right">
+
+Veja no manual: [Campanhas](ferramentas.md#campanhas-e-sistemas-de-jogo-) e [Deep Space](ferramentas.md#deep-space)
+
+---
+
 ## v5.6 — Vista 3D (04/11/2026)
 
 <img src="img/vista-3d.png" alt="Mapa em 3D com miniaturas" width="360" align="right">

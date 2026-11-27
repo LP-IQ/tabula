@@ -50,6 +50,10 @@ function normalizeItem(raw, prev, imgUrl) {
     desc: str(r.desc, 8000),
     // de onde veio (índice do SRD, quando saiu da Biblioteca do compêndio)
     srd: str(r.srd, 60),
+    // Deep Space: qual item do guia é (comunicador, chave, kitps…) e as cargas (Super KitPS)
+    ds: /^[a-z]{1,20}$/.test(String(r.ds ?? prev?.ds ?? '')) ? (r.ds ?? prev?.ds) : '',
+    chargesMax: int(r.chargesMax ?? prev?.chargesMax, 0, 99),
+    charges: int(r.charges ?? prev?.charges, 0, int(r.chargesMax ?? prev?.chargesMax, 0, 99)),
     // arma
     dmg: dice(r.dmg),
     dmg2: dice(r.dmg2),

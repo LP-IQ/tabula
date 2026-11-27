@@ -3,6 +3,7 @@ import { app, emit, doRoll, rollD20 } from './core.js';
 import { $, h, initials, isEditingIn, chooseAndUpload, setKids, toast } from './util.js';
 import { CONDITIONS, CONDITION_ICON, CONDITION_LABEL } from './rules.js';
 import { modelControls } from './model-ui.js';
+import { isDS, dsVitals, dsTokenParts, profName } from './ds.js';
 
 const vp = $('#map-viewport');
 const layer = $('#map-layer');
@@ -212,12 +213,14 @@ function clearTokens() {
 function tokenInfo(t, state = app.state) {
   const c = t.characterId ? state.characters.find((x) => x.id === t.characterId) : null;
   const owner = c?.ownerId ? state.users.find((u) => u.id === c.ownerId) : null;
+  // Deep Space: a barra do token é a trilha de Saúde (de quem pode ver)
+  const v = isDS() ? (c ? (c.ds ? dsVitals(c.ds) : {}) : t.ds ? dsVitals(t.ds) : {}) : null;
   return {
     c,
     name: c ? c.name : t.name,
     img: (c && c.img) || t.img,
-    hp: c ? c.hp : t.hp,
-    hpMax: c ? c.hpMax : t.hpMax,
+    hp: v ? v.hp : c ? c.hp : t.hp,
+    hpMax: v ? v.hpMax : c ? c.hpMax : t.hpMax,
     color: owner?.color || (t.hidden ? '#8a8796' : '#b0473e'),
     mine: !!c && c.ownerId === state.me.id,
   };
@@ -344,6 +347,7 @@ function renderPanel(state) {
 
   const attacks = monster ? (monster.actions || []).filter((a) => a.toHit != null || a.damage).slice(0, 6) : [];
   const monsters = state.monsters || [];
+  const ds = isDS();
 
   setKids(panel,
     h('div', { class: 'tp-head' },
@@ -352,7 +356,9 @@ function renderPanel(state) {
         : h('input', { value: t.name, 'aria-label': 'Nome do token', onchange: (e) => upd({ name: e.target.value }) }),
       h('button', { class: 'btn ghost sm', title: 'Fechar', onclick: () => select(null) }, '✕')),
     t.characterId ? h('div', { class: 'row gap tp-monster' },
-      h('span', { class: 'grow small muted' }, `CA ${info.c?.ac ?? '—'} · PV ${info.hp ?? '?'}/${info.hpMax ?? '?'}`),
+      h('span', { class: 'grow small muted' }, ds
+        ? `${profName(info.c?.ds?.prof) || 'Tripulante'} · acesso ${info.c?.ds?.access || '—'}`
+        : `CA ${info.c?.ac ?? '—'} · PV ${info.hp ?? '?'}/${info.hpMax ?? '?'}`),
       h('button', { class: 'btn sm', onclick: () => document.body.dispatchEvent(new CustomEvent('open-char', { detail: t.characterId })) }, '📜 Ficha')) : null,
     monster ? h('div', { class: 'row gap tp-monster' },
       h('span', { class: 'grow small muted' }, `${monster.name} · ND ${monster.cr} · CA ${monster.ac}`),
@@ -364,11 +370,12 @@ function renderPanel(state) {
       h('span', { class: 'grow' }, a.name),
       a.toHit != null ? h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(a.toHit, `${t.name} — ${a.name}`) }, `⚔ ${a.toHit >= 0 ? '+' : ''}${a.toHit}`) : null,
       a.damage ? h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => doRoll(a.damage, `${t.name} — ${a.name} (dano)`) }, `🎲 ${a.damage}`) : null))) : null,
-    npc ? h('div', { class: 'row gap' }, 'PV',
+    ds && npc ? dsTokenParts(t, scene.id, upd) : null,
+    !ds && npc ? h('div', { class: 'row gap' }, 'PV',
       h('input', { type: 'number', class: 'num', value: String(t.hp), 'aria-label': 'PV atuais', onchange: (e) => upd({ hp: Number(e.target.value) }) }),
       h('span', { class: 'muted' }, '/'),
       h('input', { type: 'number', class: 'num', value: String(t.hpMax), 'aria-label': 'PV máximos', onchange: (e) => upd({ hpMax: Number(e.target.value) }) })) : null,
-    h('div', { class: 'cond-picker' }, CONDITIONS.map((k) => {
+    ds ? null : h('div', { class: 'cond-picker' }, CONDITIONS.map((k) => {
       const list = (t.characterId ? state.characters.find((c) => c.id === t.characterId)?.conditions : t.conditions) || [];
       const on = list.includes(k);
       return h('button', {
@@ -380,14 +387,14 @@ function renderPanel(state) {
         },
       }, CONDITION_ICON[k]);
     })),
-    npc ? h('div', { class: 'row gap' }, amount,
+    !ds && npc ? h('div', { class: 'row gap' }, amount,
       h('button', { class: 'btn sm danger', onclick: () => hpChange(-1) }, 'Dano'),
       h('button', { class: 'btn sm ok', onclick: () => hpChange(1) }, 'Cura')) : null,
     h('label', { class: 'row' }, 'Tamanho',
       h('select', { onchange: (e) => upd({ size: Number(e.target.value) }) },
         sizes.map(([v, l]) => h('option', { value: String(v), selected: t.size === v }, l)),
         sizes.some(([v]) => v === t.size) ? null : h('option', { value: String(t.size), selected: true }, `${t.size}×`))),
-    npc && monsters.length ? h('label', { class: 'row' }, 'Ficha',
+    !ds && npc && monsters.length ? h('label', { class: 'row' }, 'Ficha',
       h('select', { onchange: (e) => upd({ monsterId: e.target.value || null }) },
         h('option', { value: '' }, '— sem ficha —'),
         monsters.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map((m) => h('option', { value: m.id, selected: m.id === t.monsterId }, `${m.name} (ND ${m.cr})`)))) : null,

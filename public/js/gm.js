@@ -4,6 +4,8 @@ import { $, h, chooseAndUpload, pickFile, uploadImage, avatar, isEditingIn, toas
 import { fit, mapSize, flashWhenReady, freeSpots } from './map.js';
 import { openSheet, openSheetWindow } from './sheet.js';
 import { encounterBox } from './bestiary.js';
+import { isDS } from './ds.js';
+import { campaignsSection } from './campaigns.js';
 
 const pane = $('#pane-gm');
 let built = false;
@@ -139,8 +141,8 @@ function sceneSettings(state) {
 
 // ----------------------------------------------------------------- tokens
 function npcForm() {
-  const name = h('input', { placeholder: 'Nome (ex.: Goblin 1)', 'aria-label': 'Nome do NPC', required: true });
-  const hp = h('input', { type: 'number', class: 'num', placeholder: 'PV', 'aria-label': 'PV' });
+  const name = h('input', { placeholder: isDS() ? 'Nome (ex.: Tripulante infectado 1)' : 'Nome (ex.: Goblin 1)', 'aria-label': 'Nome do NPC', required: true });
+  const hp = h('input', { type: 'number', class: 'num', placeholder: 'PV', 'aria-label': 'PV', hidden: isDS() });
   const size = h('select', { 'aria-label': 'Tamanho' },
     [[0.5, 'Minúsculo'], [1, 'Pequeno/Médio'], [2, 'Grande'], [3, 'Enorme'], [4, 'Imenso']].map(([v, l]) => h('option', { value: String(v), selected: v === 1 }, l)));
   const hidden = h('input', { type: 'checkbox' });
@@ -383,31 +385,35 @@ export function renderGM(state) {
     for (const k of Object.keys(keys)) delete keys[k];
     setKids(pane, 
       h('div', { class: 'pane-title' }, h('h2', {}, 'Mestre')),
+      section('Campanhas', slot('campaigns'), false),
       section('Cenas (mapas)', h('div', { class: 'stack' }, newSceneForm(), slot('scenes'))),
       section('Cena ativa (grade)', slot('settings'), true),
       section('Tokens', h('div', { class: 'stack' },
         slot('encounter'),
         h('h4', {}, 'Personagens'), slot('chars-on-map'),
-        h('h4', {}, 'NPCs e monstros'),
-        h('p', { class: 'muted small' }, 'Monstros com ficha (ataques roláveis, ND): use a aba ',
-          h('button', { class: 'link', type: 'button', onclick: () => document.body.dispatchEvent(new CustomEvent('open-tab', { detail: 'bestiary' })) }, '🐉 Bestiário'),
-          '. Abaixo, um token rápido, sem ficha.'),
+        h('h4', {}, isDS() ? 'NPCs e criaturas' : 'NPCs e monstros'),
+        isDS()
+          ? h('p', { class: 'muted small' }, 'Cada NPC tem as trilhas de Saúde e Sanidade e um teste de d10 no painel do token (toque no token). Tripulantes importantes podem virar personagem sem dono, com ficha completa.')
+          : h('p', { class: 'muted small' }, 'Monstros com ficha (ataques roláveis, ND): use a aba ',
+            h('button', { class: 'link', type: 'button', onclick: () => document.body.dispatchEvent(new CustomEvent('open-tab', { detail: 'bestiary' })) }, '🐉 Bestiário'),
+            '. Abaixo, um token rápido, sem ficha.'),
         npcForm(), slot('npcs'))),
       section('Jogadores e personagens', h('div', { class: 'stack' },
         h('h4', {}, 'Usuários'), slot('users'), userForm(),
         h('h4', {}, 'Personagens'), slot('chars'),
-        h('h4', {}, 'Regras da mesa'), slot('rules'))),
+        isDS() ? null : h('h4', {}, 'Regras da mesa'), isDS() ? null : slot('rules'))),
       backupSection(),
     );
   }
+  put('campaigns', state.campaigns, () => campaignsSection(state));
   put('scenes', [state.scenes, state.activeSceneId], () => sceneList(state));
   const sc = state.scene;
   put('settings', sc && [sc.id, sc.name, sc.gridSize, sc.gridOffsetX, sc.gridOffsetY, sc.showGrid, sc.snap, mapSize().w], () => sceneSettings(state));
   put('chars-on-map', [sc?.id, sc?.tokens.filter((t) => t.characterId).map((t) => t.characterId), state.characters.map((c) => [c.id, c.name, c.img, c.ownerId]), state.users.map((u) => u.color)], () => charPlacement(state));
-  put('encounter', [sc?.tokens.map((t) => [t.monsterId, t.hp > 0, t.characterId]), state.monsters.map((m) => [m.id, m.cr]),
+  if (!isDS()) put('encounter', [sc?.tokens.map((t) => [t.monsterId, t.hp > 0, t.characterId]), state.monsters.map((m) => [m.id, m.cr]),
     state.characters.map((c) => [c.level, c.ownerId]), state.users.map((u) => u.role)], () => encounterBox() || h('span'));
   put('npcs', sc?.tokens.filter((t) => !t.characterId).map((t) => [t.id, t.name, t.img, t.hidden, t.hp, t.hpMax]), () => tokenList(state));
   put('users', state.users, () => userList(state));
-  put('rules', [state.rules], () => rulesBox(state));
+  if (!isDS()) put('rules', [state.rules], () => rulesBox(state));
   put('chars', [state.characters.map((c) => [c.id, c.name, c.img, c.ownerId]), state.users.map((u) => [u.id, u.name, u.role, u.color])], () => charList(state));
 }

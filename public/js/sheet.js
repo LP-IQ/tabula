@@ -8,6 +8,7 @@ import { computeAc, weaponAttacks } from './itemdata.js';
 import { openWindow, getWindow, isMobile, activeWindow } from './windows.js';
 import { openSpellPicker, openSpellById } from './library.js';
 import { modelControls } from './model-ui.js';
+import { isDS, createDsSheet, dsViewCard } from './ds.js';
 
 export const ATTRS = [
   ['str', 'FOR', 'Força'], ['dex', 'DES', 'Destreza'], ['con', 'CON', 'Constituição'],
@@ -757,11 +758,13 @@ function available() {
 const canEdit = (c) => app.isGM || c.ownerId === app.me?.id;
 
 // ------------------------------------------------------------ a ficha da aba lateral
-const main = createSheet($('#pane-sheet'));
-export const renderSheet = (state) => main.render(state);
-export const openSheet = (id) => main.open(id);
+// a campanha não muda sem recarregar a página, então a ficha certa é escolhida uma vez só
+let main = null;
+const mainSheet = () => (main ||= (isDS() ? createDsSheet : createSheet)($('#pane-sheet')));
+export const renderSheet = (state) => mainSheet().render(state);
+export const openSheet = (id) => mainSheet().open(id);
 export function pasteToSheet(url) {
-  return main.paste(url);
+  return mainSheet().paste(url);
 }
 
 // ------------------------------------------------------------ fichas em janelas
@@ -777,7 +780,7 @@ export function openSheetWindow(charId) {
       openSheet(charId);
       document.body.dispatchEvent(new CustomEvent('open-tab', { detail: 'sheet' }));
     } else {
-      openModal(c.name, viewCard(c));
+      openModal(c.name, isDS() ? dsViewCard(c) : viewCard(c));
     }
     return;
   }
@@ -794,7 +797,7 @@ export function openSheetWindow(charId) {
     className: full ? 'sheet-win' : 'view-win',
     onClose: () => wins.delete(charId),
   });
-  const sheet = full ? createSheet(body, { fixedId: charId, inWindow: true }) : null;
+  const sheet = full ? (isDS() ? createDsSheet : createSheet)(body, { fixedId: charId, inWindow: true }) : null;
   wins.set(charId, { win, sheet, body, key: '' });
   renderSheetWindows(app.state);
 }
@@ -824,8 +827,8 @@ export function renderSheetWindows(state) {
       if (!canEdit(c)) { w.win.close(); continue; }
       w.sheet.render(state);
     } else {
-      const key = JSON.stringify([c.name, c.img, c.hp, c.hpMax, c.conditions, c.equip, c.level, c.class, c.race]);
-      if (key !== w.key) { w.key = key; setKids(w.body, viewCard(c)); }
+      const key = JSON.stringify([c.name, c.img, c.hp, c.hpMax, c.conditions, c.equip, c.level, c.class, c.race, c.ds]);
+      if (key !== w.key) { w.key = key; setKids(w.body, isDS() ? dsViewCard(c) : viewCard(c)); }
     }
   }
 }

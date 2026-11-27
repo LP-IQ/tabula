@@ -7,6 +7,7 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 👑 marca o que só o **mestre** faz. O resto vale para todos (o telão só assiste).
 
 **Sumário:**
+[Campanhas e sistemas de jogo](#campanhas-e-sistemas-de-jogo-) ·
 [Mapa](#mapa) ·
 [Ferramentas do mapa](#ferramentas-do-mapa) ·
 [Névoa de guerra](#-névoa-de-guerra-) ·
@@ -21,8 +22,31 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 [Biblioteca: magias e itens](#biblioteca-magias-e-itens) ·
 [Calendário e descansos](#calendário-e-descansos-) ·
 [Bestiário](#bestiário-) ·
+[Deep Space](#deep-space) ·
 [Painel do mestre](#painel-do-mestre-) ·
 [Atalhos de teclado](#atalhos-de-teclado)
+
+---
+
+## Campanhas e sistemas de jogo (👑)
+
+![Tela "Qual campanha hoje?" com uma campanha de Deep Space e uma de D&D 5e](img/campanhas.png)
+
+A mesa guarda **várias campanhas**, e cada uma é de um **sistema de jogo**: **D&D 5e** ou **Deep Space** (o sistema
+de ficção científica de um amigo do grupo, com a ficha e os testes dele; veja o capítulo [Deep Space](#deep-space)).
+Só uma campanha fica aberta por vez, e os jogadores entram sempre na que estiver aberta.
+
+- **Depois de entrar**, o mestre vê **Qual campanha hoje?**. Toque numa campanha para abri-la. A que já está aberta
+  fica com a borda dourada: tocar nela (ou no **✕**) só fecha a tela.
+- **＋ Nova campanha**: dê um nome, escolha o sistema e **Criar e abrir**.
+- Ao trocar de campanha, a tela de todo mundo que está na mesa **recarrega** com a ficha, o mapa e o visual do outro
+  sistema. A campanha que estava aberta é salva antes, e ganha um ponto de backup se mudou alguma coisa.
+- **👑 Mestre → Campanhas**: a mesma lista, para trocar no meio da sessão, **✎ renomear** e **✕ apagar**. A campanha
+  apagada vai para a pasta `campanhas/apagadas` (dá para recuperar copiando o arquivo de volta).
+- Cada campanha tem as **próprias** fichas, cenas, chat, diário, compêndio, iniciativa, calendário e backups. Os
+  **usuários e as senhas** são os mesmos em todas: o mestre cria o personagem de cada jogador em cada campanha.
+- Na primeira vez que a mesa é configurada, a tela já pede o nome e o sistema da primeira campanha.
+- A campanha que você já tinha antes da v6 virou **Campanha principal** (D&D 5e), com tudo dentro.
 
 ---
 
@@ -343,6 +367,8 @@ No computador, **arraste** itens da mochila para os espaços, de um espaço para
 - **Rolagem secreta**: só você e o mestre veem. 👑 Para o mestre, **rolagem oculta**: só ele vê.
 - Toda rolagem aparece num **cartão ao lado do painel**, para todos que podem vê-la. Desligue em **Rolagens na tela**.
 - Os dados são rolados no servidor, então ninguém consegue "escolher" o resultado.
+- No **Deep Space**, o d10 vem primeiro e não há vantagem nem desvantagem. Os testes com atributo e perícia saem da
+  ficha (veja [Deep Space](#deep-space)).
 
 ---
 
@@ -460,10 +486,94 @@ A data e a hora do mundo ficam no topo da tela, para todos. 👑 Clique nelas pa
 
 ---
 
+## Deep Space
+
+![Ficha do Deep Space com o teste de Força + Mecânica e o cartão "Passou" ao lado do mapa](img/deep-space.png)
+
+Nas campanhas de **Deep Space**, a mesa muda de cara: casco escuro e luz âmbar de painel. A ficha passa a ser a do
+sistema, os testes são de **d10** e o mapa ganha **áreas restritas**. O resto continua igual: mapa, névoa, Vista 3D,
+desenhos, segredos, diário, compêndio de páginas, iniciativa e telão. A aba do Bestiário some (ela é do D&D).
+
+### A ficha
+
+- **Nome**, **imagem** (vira o token) e **Aparência**.
+- **Profissão**: escolher a profissão marca as especializações dela, define o **nível de acesso** às áreas da nave
+  (A, B ou C) e põe as **ferramentas iniciais** na mochila. Todo mundo começa com o **Comunicador**.
+
+  | Profissão | Acesso | Especializações | Ferramentas |
+  |---|---|---|---|
+  | Piloto / Co-Piloto | A | Direção, Movimentação, Visão | Comunicador |
+  | Engenheiro/Mecânico | B | Mecânica, Resistência, Eletrônica | + Chave Multifuncional |
+  | Enfermeiro/Médico | C | Medicina, Autocontrole, Sensibilidade | + Super KitPS |
+  | Técnico em Informática | B | Computação, Eletrônica, Investigação | + Hack-N |
+  | Chefe de Bordo | A | Persuasão, Empatia, Autocontrole | + Chave de Autorização Especial |
+  | Operador de Carga | C | Movimentação, Resistência, Investigação, Direção, Mecânica | Comunicador |
+
+- **Atributos**: marque a caixinha de **2** como especialização (a ficha conta "2 de 2").
+- **Perícias · Habilidades · Sentidos**: as da profissão já vêm marcadas (caixinha cinza, travada). Marque mais
+  **1** de bônus.
+- **Saúde** e **Sanidade**: toque para marcar o que aconteceu. As penalidades marcadas (−1, −2) **se somam** e entram
+  sozinhas em todos os testes. Os asteriscos (\* e \*\*) têm regra própria do sistema: combine com o mestre.
+- 👑 O **nível de acesso** pode ser trocado pelo mestre na ficha (o jogador só vê).
+- Os outros jogadores veem a sua profissão, a aparência e a Saúde; a Sanidade fica só com você e o mestre.
+
+### Testes
+
+1. Toque no **nome** de um atributo e no nome de uma perícia, habilidade ou sentido. Eles aparecem na caixa
+   **Teste** (com **+1** do lado de cada um que for especialização).
+2. Escolha a **dificuldade**: Fácil 4, Mediano 6, Difícil 8, Extremo 10 ou "Impossível" 12.
+3. **Outros**: bônus ou penalidade que o mestre der.
+4. **🎲 Rolar d10**. A caixa mostra antes quanto você precisa tirar no dado. Passa quando o total é **maior** que a
+   dificuldade (8 contra Difícil 8 falha).
+
+O cartão da rolagem diz **✓ Passou** ou **✗ Falhou** e de onde veio cada bônus. A **Rolagem secreta** da aba Dados
+também vale para os testes.
+
+### Itens
+
+- **＋ Item do guia…** põe na mochila um item do guia do sistema; **＋ Outro item** cria um item com nome, descrição e
+  cargas. Toque num item para ler a descrição, **Passar para** outro personagem ou **Jogar fora**.
+- **Chave Multifuncional**: nos testes de **Mecânica** e **Eletrônica**, a dificuldade cai um grau sozinha (Difícil 8
+  vira Mediano 6). Dá para desligar na caixa do teste.
+- **Super KitPS**: as **3 cargas** aparecem no item (toque para gastar ou recarregar). Num teste de **Medicina**,
+  marque **⚕ Super KitPS: 2º teste no turno** e uma carga é gasta sozinha.
+- **Chave de Autorização Especial**: abre as áreas **Especiais** do mapa, para quem estiver com ela (dá para passar a
+  chave para outro personagem).
+- **📚 Compêndio → 🧰 Regras e itens**: como funcionam os testes, as profissões e os itens da nave, com
+  **＋ Mochila** para pegar um item.
+
+### Áreas restritas (👑)
+
+1. Na barra do mapa, **🔐 Áreas restritas**.
+2. Escolha o nível (**A**, **B**, **C** ou **Especial**) e arraste no mapa para marcar a sala.
+3. Toque numa área para dar um **nome** (Ponte, Cofre…), mudar o nível, **🔓 destrancar** ou **Apagar**.
+
+O token de um jogador **não entra** numa área trancada se o personagem não tem o acesso: o token volta e aparece o
+aviso (por exemplo, "🔒 Ponte: precisa de nível A"). O acesso **A** abre A, B e C; o **B** abre B e C; o **C** só C.
+As áreas **Especiais** só abrem com a Chave de Autorização Especial. Quem já está dentro anda e sai normalmente, e o
+mestre move qualquer token para qualquer lugar. Para deixar todos passarem (depois de um teste de Computação com o
+Hack-N, por exemplo), **destranque** a área. As áreas aparecem no mapa para todos (debaixo da névoa) e no chão da
+Vista 3D.
+
+### NPCs e criaturas (👑)
+
+Toque no token de um NPC para marcar a **Saúde** e a **Sanidade** dele, rolar um **teste de d10** (só você vê),
+escrever **notas** e trocar a imagem. Os jogadores veem a barra do token e se ele caiu, mas não as trilhas. Um
+tripulante importante pode virar **personagem sem dono**, com a ficha completa.
+
+### Iniciativa e relógio
+
+- A iniciativa rola **1d10**, com **+1** para quem tem **Velocidade** como especialização.
+- O relógio do topo usa o calendário comum, no ano 2219. 👑 Troque o ano e os nomes dos meses na janela do relógio.
+  Não há descansos.
+
+---
+
 ## Painel do mestre (👑)
 
 Aba **👑 Mestre**:
 
+- **Campanhas**: abrir outra campanha, criar, renomear e apagar (veja [Campanhas](#campanhas-e-sistemas-de-jogo-)).
 - **Jogadores e personagens**: crie a conta de cada jogador (nome e senha) já com o personagem; troque o dono de um
   personagem; **🔑** troca a senha; **Ficha** e **⧉** abrem a ficha. O papel **Telão (só assiste)** serve para uma
   TV no jogo presencial.

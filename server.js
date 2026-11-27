@@ -12,10 +12,12 @@ const { roll } = require('./server/dice');
 const world = require('./server/world');
 const itemsLib = require('./server/items');
 const cls = require('./server/classes');
+const dsr = require('./server/deepspace');
 const pkg = require('./package.json');
 
 const PORT = Number(process.env.PORT) || 3000;
 const D = () => store.data;
+const isDS = () => D().system === 'deepspace';
 const uid = () => crypto.randomBytes(8).toString('hex');
 const COLORS = ['#e0b44c', '#5fb3d9', '#e06c75', '#98c379', '#c678dd', '#d19a66', '#56b6c2', '#f08fc0', '#a7a9ff'];
 
@@ -93,6 +95,7 @@ function newCharacter(name, ownerId) {
     saves: {}, skills: {}, attacks: [],
     features: '', spells: '', inventory: '', notes: '',
     ...world.characterDefaults(),
+    ...(isDS() ? { ds: dsr.defaults() } : {}),
   };
 }
 
@@ -154,15 +157,19 @@ function migrate() {
     for (const [k, v] of Object.entries(world.characterDefaults())) if (c[k] === undefined) c[k] = v;
     cls.syncClasses(c);
     c.hpRolls = cls.hpEntries(c);
+    if (isDS()) c.ds = dsr.normalize({}, c.ds);
   }
   for (const s of d.scenes) {
     if (!s.fog) s.fog = { enabled: false, ops: [] };
     if (!s.drawings) s.drawings = [];
+    if (!s.zones) s.zones = [];
     for (const t of s.tokens) {
       if (!t.conditions) t.conditions = [];
       if (t.model === undefined) Object.assign(t, { model: '', modelScale: 1, modelTurn: 0 });
+      if (isDS() && !t.characterId) t.ds = dsr.normalizeTracks({}, t.ds);
     }
   }
+  if (!d.calendar && isDS()) d.calendar = world.shipCalendar();
   d.calendar = world.normalizeCalendar(d.calendar);
   if (!d.rules) d.rules = { hp: 'choose' };
   for (const h of d.handouts) if (h.queuedFor === undefined) { h.queuedFor = null; h.order = 0; }
@@ -197,6 +204,18 @@ function canMoveToken(user, token) {
   return !!c && c.ownerId === user.id;
 }
 
+// Deep Space: áreas restritas da nave. O token do jogador só entra numa área trancada se o personagem
+// tem o nível de acesso dela (ou a Chave de Autorização Especial, nas áreas "E"). O mestre move tudo.
+const ZONE_LEVEL = { A: 'nível A', B: 'nível B', C: 'nível C', E: 'autorização especial' };
+const inZone = (z, x, y) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+function blockingZone(user, scene, token, x, y) {
+  if (user.role === 'gm' || !isDS() || !token.characterId || !scene.zones?.length) return null;
+  const c = D().characters.find((k) => k.id === token.characterId);
+  const half = (token.size * scene.gridSize) / 2;
+  const [nx, ny, ox, oy] = [x + half, y + half, token.x + half, token.y + half];
+  return scene.zones.find((z) => !z.open && inZone(z, nx, ny) && !inZone(z, ox, oy) && !dsr.canEnter(c, z.level)) || null;
+}
+
 // ----------------------------------------------------------- state views
 const online = new Map(); // userId -> nº de conexões abertas
 
@@ -212,11 +231,14 @@ function viewFor(u) {
   const gm = u.role === 'gm';
   const users = d.users.map((x) => ({ id: x.id, name: x.name, role: x.role, color: x.color, online: online.has(x.id) }));
 
+  const ds = isDS();
   const characters = d.characters.map((c) => (gm || c.ownerId === u.id ? c : {
     id: c.id, name: c.name, img: c.img, ownerId: c.ownerId, class: c.class, race: c.race, level: c.level,
     hp: c.hp, hpMax: c.hpMax, hpTemp: c.hpTemp, conditions: c.conditions,
-    equip: itemsLib.publicEquipment(c),
+    equip: ds ? [] : itemsLib.publicEquipment(c),
     model: c.model, modelScale: c.modelScale, modelTurn: c.modelTurn,
+    // Deep Space: os outros veem a profissão e os ferimentos (a sanidade fica com o dono e o mestre)
+    ...(ds ? { ds: { prof: c.ds?.prof || '', look: c.ds?.look || '', health: c.ds?.health || [] } } : {}),
   }));
 
   const act = activeScene();
@@ -230,7 +252,11 @@ function viewFor(u) {
         .filter((t) => gm || t.characterId || !world.isCovered(act.fog, t.x + (t.size * act.gridSize) / 2, t.y + (t.size * act.gridSize) / 2))
         .map((t) => {
           if (gm || t.characterId) return t;
-          const { hp, hpMax, monsterId, ...rest } = t; // jogador não vê PV exato nem a ficha do NPC
+          const { hp, hpMax, monsterId, ds: tracks, notes, ...rest } = t; // jogador não vê PV exato nem a ficha do NPC
+          if (ds) {
+            const v = dsr.vitals(tracks);
+            return { ...rest, hpState: v.hp <= 0 ? 'down' : v.hp <= 3 ? 'bloodied' : 'ok' };
+          }
           return { ...rest, hpState: hpState(hp, hpMax) };
         }),
     };
@@ -247,8 +273,12 @@ function viewFor(u) {
 
   const compendium = gm ? d.compendium : d.compendium.filter((x) => x.visibility === 'all');
 
+  const camp = store.campaign;
   return {
     me: { id: u.id, name: u.name, role: u.role, color: u.color },
+    campaign: camp ? { id: camp.id, name: camp.name, system: d.system } : null,
+    campaigns: gm ? store.listCampaigns() : undefined,
+    version: pkg.version,
     users,
     characters,
     scene,
@@ -286,9 +316,12 @@ function auth(req, res, next) {
 }
 
 app.get('/api/status', (req, res) => {
+  const camp = store.campaign;
   res.json({
     needsSetup: D().users.length === 0,
     users: D().users.map((u) => ({ id: u.id, name: u.name })),
+    // a tela de entrada já usa o visual do sistema da campanha aberta
+    campaign: camp ? { name: camp.name, system: camp.system } : null,
   });
 });
 
@@ -297,6 +330,12 @@ app.post('/api/setup', (req, res) => {
     if (D().users.length) return res.status(403).json({ error: 'A mesa já foi configurada' });
     const { salt, hash } = hashPw(validPassword(req.body.password));
     const user = { id: uid(), name: validName(req.body.name), role: 'gm', salt, hash, color: COLORS[0] };
+    // a primeira campanha nasce junto com a mesa (sistema escolhido na tela de configuração)
+    if (!store.campaign) {
+      const system = store.SYSTEMS.includes(req.body.system) ? req.body.system : 'dnd5e';
+      store.createCampaign(str(req.body.campaign, 60).trim() || 'Minha campanha', system);
+      migrate();
+    }
     D().users.push(user);
     const token = newSession(user.id);
     store.save();
@@ -380,10 +419,10 @@ app.post('/api/restore', express.json({ limit: '50mb' }), auth, (req, res) => {
 
 app.get('/api/backup', auth, (req, res) => {
   if (req.user.role !== 'gm') return res.status(403).json({ error: 'Só o mestre' });
-  const { sessions, ...rest } = D();
   const stamp = new Date().toISOString().slice(0, 10);
-  res.setHeader('Content-Disposition', `attachment; filename="tabula-backup-${stamp}.json"`);
-  res.json(rest);
+  const name = (store.campaign?.name || 'campanha').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'campanha';
+  res.setHeader('Content-Disposition', `attachment; filename="tabula-${name}-${stamp}.json"`);
+  res.json(store.exportCampaign());
 });
 
 // ------------------------------------------------------------- realtime
@@ -414,6 +453,9 @@ function pushChat(msg) {
 function chatBase(user, extra) {
   return { id: uid(), ts: Date.now(), userId: user.id, userName: user.name, color: user.color, private: false, ...extra };
 }
+// Iniciativa: D&D rola 1d20 + DES; Deep Space, 1d10 (+1 com Velocidade especializada)
+const initDie = () => (isDS() ? '1d10' : '1d20');
+const initBonusOf = (c) => (isDS() ? dsr.initBonus(c) : abilityMod(c.attrs.dex) + (c.initBonus || 0));
 function sortInitiative() {
   D().initiative.entries.sort((a, b) => b.value - a.value || (b.tiebreak || 0) - (a.tiebreak || 0));
 }
@@ -448,15 +490,23 @@ function notifyHandout(h, prevRecipients) {
 
 // Volta a campanha para um backup. Antes, guarda o estado atual (para poder desfazer).
 function restoreFrom(obj, user) {
+  const sysBefore = D().system;
   const before = store.snapshot('antes-de-restaurar');
   store.replace(obj);
   migrate();
-  console.log(`  [backup] ${user.name} restaurou um backup (o estado anterior ficou em backups/${before})`);
+  console.log(`  [backup] ${user.name} restaurou um backup (o estado anterior ficou em ${path.join(store.BACKUPS, before)})`);
+  // backup de outro sistema de jogo: as telas precisam recarregar com o visual e a ficha certos
+  if (D().system !== sysBefore) return announceCampaign(user);
   eachSocket((s, u) => s.emit('chat:history', D().chat.filter((m) => canSeeMsg(u, m))));
-  for (const s of io.sockets.sockets.values()) {
-    if (!D().users.some((x) => x.id === s.data.userId)) s.disconnect(true);
-    else s.emit('restored', { by: user.name });
-  }
+  for (const s of io.sockets.sockets.values()) s.emit('restored', { by: user.name });
+  broadcastState();
+}
+
+// Avisa todo mundo que a campanha aberta mudou: as telas recarregam (visual, ficha e mapa do outro sistema)
+function announceCampaign(user) {
+  const c = store.campaign;
+  console.log(`  [campanha] ${user.name} abriu "${c.name}" (${store.SYSTEM_LABEL[c.system]})`);
+  io.emit('campaign:changed', { id: c.id, name: c.name, system: c.system, by: user.name });
   broadcastState();
 }
 
@@ -467,9 +517,9 @@ function closeTable(reason, label) {
   console.log('\n  Salvando a campanha…');
   try {
     store.flush();
-    if (D().users.length) {
+    if (D().users.length && store.campaign) {
       const name = store.snapshot(label);
-      console.log(`  ✓ Campanha salva. Backup desta sessão: backups${path.sep}${name}`);
+      console.log(`  ✓ Campanha "${store.campaign.name}" salva. Backup desta sessão: ${path.join(store.BACKUPS, name)}`);
     } else {
       console.log('  ✓ Campanha salva.');
     }
@@ -480,6 +530,31 @@ function closeTable(reason, label) {
 }
 
 const handlers = {
+  // ---------- campanhas (mestre): várias guardadas, uma aberta por vez
+  'campaign:create'(user, p) {
+    requireGM(user);
+    const id = store.createCampaign(p.name, p.system);
+    if (p.open) handlers['campaign:open'](user, { id });
+    return { id };
+  },
+  'campaign:open'(user, p) {
+    requireGM(user);
+    if (store.switchCampaign(p.id)) {
+      migrate();
+      D().initiative.active = false;
+      announceCampaign(user);
+    }
+    return { silent: true };
+  },
+  'campaign:rename'(user, p) {
+    requireGM(user);
+    store.renameCampaign(p.id, p.name);
+  },
+  'campaign:delete'(user, p) {
+    requireGM(user);
+    store.deleteCampaign(p.id);
+  },
+
   // ---------- usuários (mestre)
   'user:create'(user, p) {
     requireGM(user);
@@ -534,6 +609,10 @@ const handlers = {
       if (k === 'ownerId') {
         requireGM(user);
         c.ownerId = v && D().users.some((u) => u.id === v) ? v : null;
+      } else if (k === 'ds') {
+        // Deep Space: o nível de acesso é do mestre (a profissão já define um)
+        if (!gm && v && v.access !== undefined && v.access !== (c.ds?.access || '')) throw new Error('O nível de acesso é definido pelo mestre');
+        c.ds = dsr.normalize(v, c.ds);
       } else if (CHAR_FIELDS[k]) {
         c[k] = CHAR_FIELDS[k](v);
       }
@@ -718,6 +797,74 @@ const handlers = {
     notifyItem(user, to, qty > 1 ? `${moved.name} (×${qty})` : moved.name, from.name);
     return { name: moved.name, to: to.name };
   },
+  // ---------- Deep Space
+  // Profissão: marca as especializações dela, define o nível de acesso e põe as ferramentas iniciais na mochila
+  'ds:profession'(user, p) {
+    if (!isDS()) throw new Error('Esta campanha não é de Deep Space');
+    const c = myChar(user, p.charId);
+    const prof = dsr.PROF[p.prof];
+    c.ds = dsr.normalize({}, c.ds);
+    if (!prof) { c.ds.prof = ''; return { added: [] }; }
+    c.ds.prof = prof.id;
+    c.ds.access = prof.access;
+    c.ds.bonus = c.ds.bonus.filter((k) => !prof.skills.includes(k));   // a de bônus não repete as da profissão
+    const added = [];
+    for (const id of prof.tools) {
+      if (dsr.hasItem(c, id)) continue;
+      if (c.items.length >= itemsLib.MAX_ITEMS) break;
+      const it = itemsLib.normalizeItem(dsr.catalogItem(id), null, imgUrl);
+      it.id = uid();
+      c.items.push(it);
+      added.push(it.name);
+    }
+    return { added };
+  },
+  // Teste: 1d10 + especializações + penalidades (+ itens), contra a dificuldade. Passa se for MAIOR.
+  'ds:test'(user, p) {
+    if (!isDS()) throw new Error('Esta campanha não é de Deep Space');
+    let c = null, tracks, who;
+    if (p.charId) {
+      c = myChar(user, p.charId);
+      tracks = c.ds;
+      who = c.name;
+    } else {
+      requireGM(user);
+      const t = findToken(p.sceneId, p.tokenId);
+      if (t.characterId) {
+        c = findChar(t.characterId);
+        tracks = c.ds;
+        who = c.name;
+      } else {
+        tracks = t.ds;
+        who = t.name;
+      }
+    }
+    const test = dsr.buildTest(c, tracks, p);
+    let kit = null;
+    if (p.useKit) {
+      if (test.skill !== 'medicina') throw new Error('O Super KitPS serve para testes de Medicina');
+      const it = (c?.items || []).find((x) => x.ds === 'kitps' && x.charges > 0);
+      if (!it) throw new Error('O Super KitPS está sem cargas');
+      it.charges -= 1;
+      kit = `Super KitPS: 2º teste de Medicina no turno (restam ${it.charges} carga${it.charges === 1 ? '' : 's'})`;
+      test.tools.push(kit);
+    }
+    const r = roll(test.formula);
+    const pass = r.total > test.dc;
+    const label = `${who} — ${test.what}${str(p.label, 60).trim() ? ` · ${str(p.label, 60).trim()}` : ''}`;
+    pushChat(chatBase(user, {
+      type: 'roll', label, roll: r, private: !!p.private,
+      test: { dc: test.dc, dc0: test.dc0, dcLabel: test.dcLabel, pass, notes: test.notes, tools: test.tools },
+    }));
+    return { total: r.total, pass, dc: test.dc };
+  },
+  // Cargas de um item (Super KitPS): gastar ou recarregar
+  'item:charges'(user, p) {
+    const c = myChar(user, p.charId);
+    const it = findItem(c, p.itemId);
+    it.charges = int(p.value, 0, it.chargesMax || 0);
+  },
+
   'character:delete'(user, p) {
     requireGM(user);
     const d = D();
@@ -732,7 +879,7 @@ const handlers = {
     const s = {
       id: uid(), name: str(p.name, 80).trim() || 'Nova cena', img: imgUrl(p.img),
       gridSize: num(p.gridSize, 10, 1000, 70), gridOffsetX: 0, gridOffsetY: 0, showGrid: true, snap: true, tokens: [],
-      fog: { enabled: false, ops: [] }, drawings: [],
+      fog: { enabled: false, ops: [] }, drawings: [], zones: [],
     };
     D().scenes.push(s);
     if (!D().activeSceneId) D().activeSceneId = s.id;
@@ -781,6 +928,7 @@ const handlers = {
       hidden: !!p.hidden, conditions: [],
       hp: int(p.hp ?? monster?.hp, -999, 9999), hpMax: int(p.hpMax ?? p.hp ?? monster?.hp, 0, 9999),
     };
+    if (isDS() && !characterId) t.ds = dsr.normalizeTracks(p.ds);
     s.tokens.push(t);
     return { id: t.id };
   },
@@ -823,6 +971,8 @@ const handlers = {
     if (f.y !== undefined) t.y = num(f.y, -1e5, 1e5);
     if (f.monsterId !== undefined) t.monsterId = f.monsterId ? findMonster(f.monsterId).id : null;
     if (f.conditions !== undefined) t.conditions = CHAR_FIELDS.conditions(f.conditions);
+    if (f.ds !== undefined && !t.characterId) t.ds = dsr.normalizeTracks(f.ds, t.ds);
+    if (f.notes !== undefined) t.notes = str(f.notes, 4000);
   },
   'token:delete'(user, p) {
     requireGM(user);
@@ -834,8 +984,11 @@ const handlers = {
   'token:move'(user, p) {
     const t = findToken(p.sceneId, p.id);
     if (!canMoveToken(user, t)) throw new Error('Você só pode mover o seu próprio token');
-    t.x = num(p.x, -1e5, 1e5);
-    t.y = num(p.y, -1e5, 1e5);
+    const nx = num(p.x, -1e5, 1e5), ny = num(p.y, -1e5, 1e5);
+    const z = blockingZone(user, findScene(p.sceneId), t, nx, ny);
+    if (z) throw new Error(`🔒 ${z.name || 'Área restrita'}: precisa de ${ZONE_LEVEL[z.level]}`);
+    t.x = nx;
+    t.y = ny;
     const msg = { sceneId: p.sceneId, id: t.id, x: t.x, y: t.y, by: user.id };
     eachSocket((s, u) => { if (!t.hidden || u.role === 'gm') s.emit('token:moved', msg); });
     store.save();
@@ -884,8 +1037,8 @@ const handlers = {
     for (const t of s.tokens) {
       if (ini.entries.some((e) => e.tokenId === t.id || (t.characterId && e.characterId === t.characterId))) continue;
       const c = t.characterId ? D().characters.find((x) => x.id === t.characterId) : null;
-      const bonus = c ? abilityMod(c.attrs.dex) + (c.initBonus || 0) : 0;
-      const r = roll('1d20' + (bonus ? (bonus > 0 ? '+' : '') + bonus : ''));
+      const bonus = c ? initBonusOf(c) : 0;
+      const r = roll(initDie() + (bonus ? (bonus > 0 ? '+' : '') + bonus : ''));
       ini.entries.push({
         id: uid(), name: c ? c.name : t.name, value: r.total, tiebreak: bonus,
         hidden: !!t.hidden, tokenId: t.id, characterId: c ? c.id : null, img: c ? c.img : t.img,
@@ -901,8 +1054,8 @@ const handlers = {
     const ini = D().initiative;
     const scene = activeScene();
     for (const c of chars) {
-      const bonus = abilityMod(c.attrs.dex) + (c.initBonus || 0);
-      const r = roll('1d20' + (bonus ? (bonus > 0 ? '+' : '') + bonus : ''));
+      const bonus = initBonusOf(c);
+      const r = roll(initDie() + (bonus ? (bonus > 0 ? '+' : '') + bonus : ''));
       pushChat(chatBase(user, { type: 'roll', label: `Iniciativa — ${c.name}`, roll: r }));
       const tok = scene?.tokens.find((t) => t.characterId === c.id);
       const existing = ini.entries.find((e) => e.characterId === c.id);
@@ -1072,6 +1225,34 @@ const handlers = {
     findScene(p.sceneId).fog.ops.pop();
   },
 
+  // ---------- áreas restritas (Deep Space; mestre)
+  'zone:add'(user, p) {
+    requireGM(user);
+    const s = findScene(p.sceneId);
+    if (!Array.isArray(s.zones)) s.zones = [];
+    if (s.zones.length >= 100) throw new Error('Áreas demais nesta cena');
+    const z = {
+      id: uid(), name: str(p.name, 40).trim(), level: dsr.LEVELS.includes(p.level) ? p.level : 'A', open: false,
+      x: num(p.x, -1e5, 1e5), y: num(p.y, -1e5, 1e5), w: num(p.w, 10, 2e5, 70), h: num(p.h, 10, 2e5, 70),
+    };
+    s.zones.push(z);
+    return { id: z.id };
+  },
+  'zone:update'(user, p) {
+    requireGM(user);
+    const z = (findScene(p.sceneId).zones || []).find((x) => x.id === p.id);
+    if (!z) throw new Error('Área não encontrada');
+    const f = p.patch || {};
+    if (f.name !== undefined) z.name = str(f.name, 40).trim();
+    if (f.level !== undefined && dsr.LEVELS.includes(f.level)) z.level = f.level;
+    if (f.open !== undefined) z.open = !!f.open;
+  },
+  'zone:delete'(user, p) {
+    requireGM(user);
+    const s = findScene(p.sceneId);
+    s.zones = (s.zones || []).filter((x) => x.id !== p.id);
+  },
+
   // ---------- desenhos e áreas de magia (todos; cada um apaga o que é seu)
   'draw:add'(user, p) {
     if (user.role === 'viewer') throw new Error('O telão não desenha');
@@ -1170,11 +1351,11 @@ const handlers = {
     const months = (Array.isArray(p.months) ? p.months : []).slice(0, 40)
       .map((m) => ({ name: str(m?.name, 40).trim() || '?', days: int(m?.days, 1, 100, 30), festival: !!m?.festival }));
     if (!months.length) throw new Error('O calendário precisa de pelo menos um mês');
-    D().calendar = world.normalizeCalendar({ ...D().calendar, months, era: str(p.era, 12).trim() || 'DR' });
+    D().calendar = world.normalizeCalendar({ ...D().calendar, months, era: str(p.era, 12).trim() });
   },
   'calendar:reset'(user) {
     requireGM(user);
-    D().calendar = world.defaultCalendar();
+    D().calendar = isDS() ? world.shipCalendar() : world.defaultCalendar();
   },
   'rest:long'(user) {
     requireGM(user);
@@ -1349,6 +1530,7 @@ io.on('connection', (socket) => {
       const user = me();
       if (!user) return socket.disconnect(true);
       try {
+        if (!store.campaign && !/^(campaign|user):/.test(ev)) throw new Error('Abra ou crie uma campanha antes');
         const r = fn(user, payload && typeof payload === 'object' ? payload : {}) || {};
         if (!r.silent) { store.save(); broadcastState(); }
         if (typeof ack === 'function') ack({ ok: true, ...r });
@@ -1394,7 +1576,7 @@ process.on('SIGHUP', shutdown);   // janela do Windows fechada no X
 
 // backup automático a cada 30 minutos, se algo mudou
 setInterval(() => {
-  if (store.changedSinceSnapshot && D().users.length) store.snapshot('auto');
+  if (store.changedSinceSnapshot && D().users.length && store.campaign) store.snapshot('auto');
 }, 30 * 60 * 1000).unref();
 
 server.on('error', (e) => {
@@ -1415,8 +1597,10 @@ server.listen(PORT, () => {
   console.log('\n  Tábula está no ar!');
   console.log(`  Neste computador:   http://localhost:${PORT}`);
   if (lan.length) console.log(`  Na mesma rede/Wi-Fi: ${lan.join('  ')}`);
-  console.log(`  Campanha salva em:  ${store.DATA_DIR}`);
-  if (D().users.length) store.snapshot('abertura');
+  console.log(`  Dados da mesa em:   ${store.DATA_DIR}`);
+  if (store.campaign) console.log(`  Campanha aberta:    ${store.campaign.name} (${store.SYSTEM_LABEL[store.campaign.system]})`);
+  if (store.migratedFromV5) console.log('  ✓ A campanha da versão anterior virou "Campanha principal" (D&D 5e). Agora dá para ter várias.');
+  if (D().users.length && store.campaign) store.snapshot('abertura');
   console.log('  (salva sozinha a cada alteração; pontos de backup ficam na pasta "backups")\n');
 });
 

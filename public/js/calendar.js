@@ -11,7 +11,7 @@ export function describe(cal) {
   const hh = String(Math.floor(cal.minutes / 60)).padStart(2, '0');
   const mm = String(cal.minutes % 60).padStart(2, '0');
   const date = m.festival ? `${m.name}, ${cal.year} ${cal.era}` : `${cal.day} de ${m.name} de ${cal.year} ${cal.era}`;
-  return `${date} · ${hh}:${mm}`;
+  return `${date.trim()} · ${hh}:${mm}`;
 }
 
 function period(minutes) {
@@ -64,15 +64,17 @@ function openCalendar() {
   });
   const era = h('input', { value: c.era, maxlength: '12', 'aria-label': 'Era', style: { width: '90px' } });
 
-  const modal = openModal('Calendário do mundo', [
+  const ds = app.state.campaign?.system === 'deepspace';
+  const modal = openModal(ds ? 'Relógio da nave' : 'Calendário do mundo', [
     now,
     h('h4', {}, 'Passar o tempo'),
     h('div', { class: 'row gap wrap' },
       step('+10 min', 10), step('+1 hora', 60), step('+8 horas', 480, 'Passaram-se 8 horas'),
-      step('+1 dia', 1440, 'Passou-se um dia'), step('+1 semana (10 dias)', 14400, 'Passou-se uma dezena'),
+      step('+1 dia', 1440, 'Passou-se um dia'),
+      ds ? step('+1 semana', 10080, 'Passou-se uma semana') : step('+1 semana (10 dias)', 14400, 'Passou-se uma dezena'),
       step('−1 hora', -60)),
-    h('h4', {}, 'Descansos'),
-    h('div', { class: 'row gap wrap' },
+    ds ? null : h('h4', {}, 'Descansos'),
+    ds ? null : h('div', { class: 'row gap wrap' },
       h('button', { class: 'btn', onclick: async () => { if (await emit('rest:short')) { toast('Descanso curto marcado', 'ok'); refresh(); } } }, '☕ Descanso curto (1 h)'),
       h('button', {
         class: 'btn primary',
@@ -81,7 +83,7 @@ function openCalendar() {
           if (await emit('rest:long')) { toast('Descanso longo feito', 'ok'); refresh(); }
         },
       }, '🌙 Descanso longo')),
-    h('p', { class: 'muted small' }, 'No descanso curto, cada jogador gasta os próprios dados de vida na ficha.'),
+    ds ? null : h('p', { class: 'muted small' }, 'No descanso curto, cada jogador gasta os próprios dados de vida na ficha.'),
     h('h4', {}, 'Definir a data'),
     h('div', { class: 'row gap wrap' },
       h('label', { class: 'mini' }, 'Dia', day), h('label', { class: 'mini' }, 'Mês', month),
@@ -95,7 +97,9 @@ function openCalendar() {
       }, 'Aplicar')),
     h('details', { class: 'block' }, h('summary', {}, 'Meses do mundo'),
       h('div', { class: 'stack' },
-        h('p', { class: 'muted small' }, 'Um mês por linha: Nome | dias. Para um dia festivo fora dos meses, acrescente "| festival". O padrão é o calendário de Harptos (Faerûn): troque os nomes pelos do seu mundo.'),
+        h('p', { class: 'muted small' }, ds
+          ? 'Um mês por linha: Nome | dias. O padrão é o calendário comum, no ano 2219: troque o ano e os nomes como quiser.'
+          : 'Um mês por linha: Nome | dias. Para um dia festivo fora dos meses, acrescente "| festival". O padrão é o calendário de Harptos (Faerûn): troque os nomes pelos do seu mundo.'),
         months,
         h('div', { class: 'row gap wrap' },
           h('label', { class: 'mini' }, 'Era', era),

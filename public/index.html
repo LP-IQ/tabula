@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#14121a">
   <title>Tábula</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 9.5v13L16 30 3 22.5v-13z' fill='%23e0b44c'/%3E%3Cpath d='M16 7 25 22H7z' fill='%2314121a'/%3E%3C/svg%3E">
 </head>
@@ -19,6 +16,7 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13z" fill="currentColor"/><path d="M16 7 25 22H7z" fill="var(--bg)"/></svg>
         <h1>Tábula</h1>
       </div>
+      <div id="login-mark" class="login-mark"></div>
       <p class="muted" id="login-sub">Entre na mesa</p>
 
       <form id="login-form" hidden>
@@ -39,6 +37,11 @@
         <label>Senha do mestre
           <input id="setup-pass" type="password" autocomplete="new-password" required minlength="4">
         </label>
+        <label>Primeira campanha
+          <input id="setup-campaign" placeholder="Minha campanha" maxlength="60">
+        </label>
+        <div id="setup-system"></div>
+        <p class="hint small">Depois dá para criar outras campanhas, de qualquer um dos dois sistemas.</p>
         <button class="btn primary" type="submit">Criar mesa</button>
       </form>
       <p class="error" id="login-error" role="alert"></p>
@@ -67,6 +70,7 @@
           <div id="map-layer" class="map-layer">
             <img id="map-img" alt="" draggable="false">
             <div id="map-grid" class="map-grid"></div>
+            <svg id="map-zones" class="map-svg zones" aria-hidden="true"></svg>
             <svg id="map-draw" class="map-svg" aria-hidden="true"></svg>
             <canvas id="map-fog" class="map-fog" hidden></canvas>
             <div id="map-tokens"></div>
@@ -87,6 +91,7 @@
         </div>
         <div id="map-tools" class="map-tools" role="toolbar" aria-label="Ferramentas do mapa"></div>
         <div id="fog-tools" class="fog-tools" hidden></div>
+        <div id="zone-tools" class="fog-tools zone-tools" hidden></div>
         <div id="token-panel" class="token-panel" hidden></div>
         <div class="map-hint muted">Toque duas vezes no mapa para sinalizar um ponto</div>
       </section>

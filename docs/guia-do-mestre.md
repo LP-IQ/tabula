@@ -6,6 +6,11 @@ Tudo que é exclusivo do mestre fica na aba **👑 Mestre**, além das ferrament
 
 ## Antes da primeira sessão
 
+### Escolher a campanha
+Logo depois de entrar, a mesa pergunta **Qual campanha hoje?**. Cada campanha tem o próprio sistema de jogo
+(**D&D 5e** ou **Deep Space**), fichas, mapas e backups; os usuários são os mesmos em todas. Crie uma nova em
+**＋ Nova campanha** e, depois, troque em **Mestre → Campanhas**. Veja no manual: [Campanhas](ferramentas.md#campanhas-e-sistemas-de-jogo-).
+
 ### Criar os jogadores
 **Mestre → Jogadores e personagens → Usuários**
 

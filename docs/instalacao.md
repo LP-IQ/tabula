@@ -71,11 +71,15 @@ Qualquer um destes salva a campanha e cria um ponto de backup:
 
 ```
 campanha\
-├── campaign.json          ← a campanha inteira (salva a cada alteração)
-├── campaign.backup.json   ← cópia de como estava quando a mesa abriu
-├── backups\               ← pontos de backup datados (abertura, a cada 30 min, encerramento…)
-└── uploads\               ← mapas e imagens enviadas
+├── mesa.json              ← usuários, senhas e a lista de campanhas (qual está aberta)
+├── campanhas\             ← um arquivo por campanha (salvo a cada alteração), com cópia de quando a mesa abriu
+├── backups\               ← pontos de backup datados, numa pasta por campanha
+└── uploads\               ← mapas e imagens enviadas (de todas as campanhas)
 ```
+
+Na primeira vez que a v6 abre, a campanha da versão anterior (`campaign.json`) vira a **Campanha principal**, e o
+arquivo antigo fica guardado como `campaign-v5.json`. Para voltar a usar uma versão anterior à v6, renomeie esse
+arquivo de volta para `campaign.json` (o que foi jogado na v6 fica só na v6).
 
 - Para fazer uma cópia de segurança, copie a pasta `campanha` inteira (Google Drive, pendrive…).
 - Para levar para outro computador, leve a pasta `campanha` junto e coloque ao lado da pasta da versão.

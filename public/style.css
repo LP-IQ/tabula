@@ -1,4 +1,14 @@
 /* Tábula — tema escuro, tons de pergaminho e ouro velho */
+/* Fontes dentro da mesa (licença OFL, em public/fonts): funciona sem internet */
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/source-sans-3-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/source-sans-3-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/source-sans-3-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/cinzel-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/cinzel-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/chakra-petch-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/chakra-petch-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/chakra-petch-latin-700-normal.woff2) format('woff2'); }
+
 :root {
   --bg: #14121a;
   --bg-2: #1c1923;
@@ -1067,3 +1077,283 @@ label.mini input.dtype { width: 130px; }
 body.viewer .map3d-hint { display: none; }
 .map-pane:not(.is-3d) .only-3d { display: none; }
 #view-top[aria-pressed=true] { color: var(--gold); border-color: var(--gold); }
+
+/* =====================================================================
+   v6 — campanhas e sistemas de jogo
+   ===================================================================== */
+
+/* letreiro "deep space" (desenhado a partir da ficha do sistema), pintado com a cor do texto */
+.ds-logo {
+  display: inline-block; height: 1.3em; aspect-ratio: 288 / 56; background: currentColor; flex: none;
+  -webkit-mask: url(/img/deep-space.svg) no-repeat center / contain; mask: url(/img/deep-space.svg) no-repeat center / contain;
+}
+
+/* ---------------------------------------------- escolher a campanha (mestre, logo depois de entrar) */
+.camp-picker {
+  position: fixed; inset: 0; z-index: 120; overflow-y: auto; padding: 24px 16px;
+  display: grid; place-items: start center;
+  background: radial-gradient(900px 500px at 50% -10%, #ffffff0d, transparent 60%), #08070bf2;
+  backdrop-filter: blur(4px);
+}
+.camp-panel { width: min(640px, 100%); display: flex; flex-direction: column; gap: 16px; margin-top: 4vh; }
+.camp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.camp-head h2 { font-size: 1.5rem; }
+.camp-body { display: flex; flex-direction: column; gap: 14px; }
+.camp-wait { color: var(--muted); font-size: 1.1rem; padding: 30px 0; text-align: center; }
+.camp-list { display: grid; gap: 10px; }
+.camp-card { position: relative; display: flex; align-items: stretch; border-radius: 12px; overflow: hidden; border: 1px solid; }
+.camp-open {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 16px 18px;
+  background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.camp-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.camp-name { font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-meta { font-size: .85rem; opacity: .75; }
+.camp-actions { display: flex; flex-direction: column; justify-content: center; padding: 4px; gap: 2px; }
+.camp-actions .btn { color: inherit; }
+/* cada cartão tem a cara do próprio sistema, qualquer que seja o tema da tela */
+.camp-card.dnd5e { background: linear-gradient(120deg, #2a2133, #1d1922); border-color: #e0b44c55; color: #ece6d9; }
+.camp-card.dnd5e .camp-name { font-family: 'Cinzel', Georgia, serif; color: #f1d58c; }
+.camp-card.deepspace {
+  background: linear-gradient(120deg, #131b22, #0b1015); border-color: #f0a43a55; color: #d7e1e7;
+  border-radius: 4px;
+}
+.camp-card.deepspace .camp-name { font-family: 'Chakra Petch', 'Source Sans 3', sans-serif; letter-spacing: .03em; color: #ffc46b; }
+.camp-card.active { box-shadow: 0 0 0 2px var(--gold); }
+.camp-card .camp-open:hover .camp-name { text-decoration: underline; text-underline-offset: 3px; }
+.camp-list.compact .camp-open { padding: 10px 12px; gap: 10px; }
+.camp-list.compact .camp-name { font-size: 1rem; }
+.camp-list.compact .sys-mark { width: 74px; }
+.camp-new-box { border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; }
+.camp-new-box > summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+.camp-new-box[open] > summary { margin-bottom: 12px; }
+
+.sys-mark { flex: none; width: 96px; display: grid; place-items: center; gap: 2px; }
+.sys-mark.sys-dnd { color: #e0b44c; }
+.sys-mark.sys-dnd svg { width: 36px; height: 36px; }
+.sys-mark.sys-dnd b { font-family: 'Cinzel', Georgia, serif; font-size: .78rem; letter-spacing: .06em; }
+.sys-mark.sys-ds { color: #f0a43a; }
+.sys-mark.sys-ds .ds-logo { height: auto; width: 100%; }
+.sys-mark.on-login { width: 180px; margin: -2px 0 2px; }
+
+.sys-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sys-option {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 10px; cursor: pointer; color: var(--text);
+}
+.sys-option input { position: absolute; opacity: 0; pointer-events: none; }
+.sys-option .sys-mark { width: auto; place-items: start; }
+.sys-option .sys-mark.sys-ds .ds-logo { width: 120px; }
+.sys-option .sys-mark.sys-dnd { display: flex; align-items: center; gap: 6px; }
+.sys-option .sys-mark.sys-dnd svg { width: 26px; height: 26px; }
+.sys-name { font-weight: 700; }
+.sys-blurb { font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.sys-option.dnd5e { background: linear-gradient(140deg, #2a2133, #1d1922); }
+.sys-option.deepspace { background: linear-gradient(140deg, #131b22, #0b1015); border-radius: 4px; }
+.sys-option:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.sys-option:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.login-mark:empty { display: none; }
+
+/* ---------------------------------------------- resultado de teste (Deep Space) no chat e no cartão */
+.test-result { margin-top: 3px; font-size: .85rem; }
+.test-result.ok b { color: var(--green); }
+.test-result.bad b { color: var(--red); }
+.roll-pop.test-ok { box-shadow: 0 0 0 1px var(--green), 0 10px 30px #000a; }
+.roll-pop.test-bad { box-shadow: 0 0 0 1px var(--red), 0 10px 30px #000a; }
+.die.main { flex: 2; font-size: 1.05rem; border-color: var(--gold); color: var(--gold); }
+
+/* ---------------------------------------------- áreas restritas no mapa */
+.map-svg.zones { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.zone { color: #f0a43a; }
+.zone .zone-fill { opacity: .13; }
+.zone .zone-edge { fill: none; stroke: #f0a43a; stroke-width: 3; stroke-dasharray: 12 7; }
+.zone.lvl-E { color: #ff5d4f; }
+.zone.lvl-E .zone-edge { stroke: #ff5d4f; }
+.zone.open { color: #6fd39a; }
+.zone.open .zone-edge { stroke: #6fd39a; stroke-dasharray: 4 8; }
+.zone.open .zone-fill { opacity: .06; }
+.zone.sel .zone-edge { stroke-width: 5; stroke-dasharray: none; }
+.zone-label {
+  fill: #fff; font-family: 'Chakra Petch', 'Source Sans 3', sans-serif; font-weight: 700;
+  paint-order: stroke; stroke: #000c; stroke-width: 4px; stroke-linejoin: round;
+}
+.zone-live { fill: #f0a43a22; stroke: #f0a43a; stroke-width: 2; stroke-dasharray: 8 6; }
+.zone-tools .zone-name { width: 150px; }
+
+/* =====================================================================
+   Deep Space: tema da nave de carga (casco escuro, luz âmbar de painel)
+   ===================================================================== */
+body[data-system=deepspace] {
+  --bg: #0c1116;
+  --bg-2: #0f161c;
+  --panel: #121a21;
+  --panel-2: #18222b;
+  --line: #263440;
+  --line-soft: #1d2933;
+  --text: #d7e1e7;
+  --muted: #7d8d99;
+  --gold: #f0a43a;
+  --gold-soft: #f0a43a1f;
+  --red: #ff5d4f;
+  --green: #6fd39a;
+  --blue: #59c3d6;
+  --secret: #59c3d6;
+  --radius: 4px;
+  --display: 'Chakra Petch', 'Source Sans 3', system-ui, sans-serif;
+}
+body[data-system=deepspace] h1, body[data-system=deepspace] h2, body[data-system=deepspace] h3 { letter-spacing: .02em; }
+body[data-system=deepspace] input, body[data-system=deepspace] select, body[data-system=deepspace] textarea { border-radius: 3px; }
+body[data-system=deepspace] .btn { border-radius: 3px; }
+body[data-system=deepspace] .btn:hover { border-color: #3a4d5c; background: #1d2a35; }
+body[data-system=deepspace] .btn.primary { color: #1a1005; }
+body[data-system=deepspace] .btn.primary:hover { background: #ffb85a; }
+body[data-system=deepspace] .btn.icon,
+body[data-system=deepspace] .chip,
+body[data-system=deepspace] .init-strip,
+body[data-system=deepspace] .map-tools { background: #0f161ce6; }
+body[data-system=deepspace] .token-panel,
+body[data-system=deepspace] .fog-tools,
+body[data-system=deepspace] .roll-pop { background: #121a21f2; }
+body[data-system=deepspace] .chip, body[data-system=deepspace] .init-strip { border-radius: 3px; }
+body[data-system=deepspace] .map-pane { background: #070a0d; }
+body[data-system=deepspace] .map-viewport {
+  background:
+    linear-gradient(#ffffff06 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, #ffffff06 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(circle at 50% 40%, #121a21, #070a0d 70%);
+}
+body[data-system=deepspace] .map-layer.blank { background: #161e25; }
+body[data-system=deepspace] .toast.secret { background: #10232a; }
+body[data-system=deepspace] .login {
+  background:
+    radial-gradient(900px 500px at 50% -10%, #f0a43a1a, transparent 60%),
+    linear-gradient(#ffffff05 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, #ffffff05 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+}
+body[data-system=deepspace] .login-card { border-radius: 4px; border-top: 3px solid var(--gold); }
+body[data-system=deepspace] .login-card .sys-mark.on-login { color: var(--gold); }
+/* na barra do topo, o letreiro do sistema ao lado do nome da mesa */
+body[data-system=deepspace] .topbar .brand.small span::after {
+  content: ''; display: inline-block; vertical-align: -3px; margin-left: 10px; height: 15px; aspect-ratio: 288 / 56;
+  background: var(--gold);
+  -webkit-mask: url(/img/deep-space.svg) no-repeat center / contain; mask: url(/img/deep-space.svg) no-repeat center / contain;
+}
+
+/* ---------------------------------------------- ficha do Deep Space
+   Segue a ficha de papel do sistema: blocos separados por barras grossas de pontas cortadas,
+   caixinhas quadradas para marcar, três colunas de perícias, habilidades e sentidos. */
+.ds-head .title-input { font-size: 1.35rem; }
+.ds-prof select { width: 100%; }
+.ds-access {
+  display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--gold); color: var(--gold);
+  font-family: var(--display); font-weight: 700; font-size: .85rem; border-radius: 2px; white-space: nowrap; align-self: flex-end;
+}
+.ds-access.special { border-color: var(--red); color: var(--red); }
+.ds-look textarea { min-height: 52px; }
+.ds-block { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; position: relative; }
+.ds-block::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: #4a5b69;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.ds-block-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 1.02rem; }
+.ds-count { font-family: var(--font); font-weight: 400; font-size: .8rem; color: var(--muted); }
+.ds-count.over { color: var(--gold); }
+.ds-grid.attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 10px; }
+.ds-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px 8px; }
+.ds-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ds-col-title { font-family: var(--display); font-weight: 600; font-size: .86rem; color: var(--muted); padding: 2px 0 3px; }
+.ds-row { display: flex; align-items: center; gap: 4px; min-width: 0; border-radius: 3px; }
+.ds-row.chosen { background: var(--gold-soft); box-shadow: inset 2px 0 0 var(--gold); }
+.ds-name {
+  flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 5px 2px; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: inherit; font-size: .9rem;
+}
+.ds-row.spec .ds-name { font-weight: 700; }
+.ds-name:hover { color: var(--gold); }
+.ds-box-btn { flex: none; display: grid; place-items: center; width: 26px; height: 30px; background: none; border: 0; padding: 0; cursor: pointer; }
+.ds-box-btn:disabled { cursor: default; }
+.ds-box {
+  display: inline-block; width: 15px; height: 15px; border: 2px solid #7d8d99; border-radius: 1px; position: relative; flex: none;
+}
+.ds-box-btn.on .ds-box, .ds-mark.on .ds-box { background: var(--gold); border-color: var(--gold); }
+.ds-box-btn.on .ds-box::after, .ds-mark.on .ds-box::after {
+  content: ''; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid #1a1005; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.ds-box-btn.locked .ds-box { background: #4a5b69; border-color: #4a5b69; }
+.ds-box-btn.locked .ds-box::after { border-color: var(--text); }
+.ds-box-btn:hover:not(:disabled) .ds-box { border-color: var(--gold); }
+
+/* o teste: a "tela" do painel, com a dificuldade e o botão de rolar */
+.ds-test {
+  background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 3px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.ds-test-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ds-test-title { font-family: var(--display); font-weight: 700; color: var(--gold); margin-right: 4px; }
+.ds-pick { padding: 2px 8px; border: 1px dashed var(--line); border-radius: 2px; font-size: .85rem; color: var(--muted); }
+.ds-pick.on { border-style: solid; border-color: var(--gold); color: var(--text); font-weight: 600; }
+.ds-plus { color: var(--green); }
+.ds-dc { display: flex; width: 100%; }
+.ds-dc .seg-btn { flex: 1; display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 5px 2px; min-width: 0; }
+.ds-dc .seg-btn span { font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.ds-dc .seg-btn small { font-family: var(--display); font-weight: 700; font-size: .95rem; }
+.ds-test-foot { display: flex; align-items: center; gap: 10px; }
+.ds-formula { flex: 1; min-width: 0; }
+.ds-formula > b { font-family: var(--display); font-size: 1.25rem; color: var(--text); }
+.ds-penalty { color: var(--red); }
+.ds-roll { padding: 10px 16px; font-size: 1rem; }
+
+/* trilhas de Saúde e Sanidade */
+.ds-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.ds-track { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ds-track-title { font-family: var(--display); font-weight: 700; font-size: 1.02rem; text-align: center; padding-bottom: 2px; }
+.ds-mark {
+  display: flex; align-items: center; gap: 8px; padding: 5px 4px; background: none; border: 0; border-radius: 3px;
+  text-align: left; color: var(--text); font: inherit; font-size: .92rem; cursor: pointer; min-width: 0;
+}
+div.ds-mark { cursor: default; }
+button.ds-mark:hover { background: var(--panel-2); }
+.ds-mark .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-pen { font-size: .8rem; color: var(--muted); }
+.ds-mark.on .ds-pen { color: var(--red); font-weight: 700; }
+.ds-star { color: var(--gold); margin-left: 1px; line-height: 0; font-size: .8em; }
+.ds-track.health .ds-mark.on .ds-box { background: var(--red); border-color: var(--red); }
+.ds-track.sanity .ds-mark.on .ds-box { background: var(--blue); border-color: var(--blue); }
+.ds-track.health .ds-mark.on .ds-box::after, .ds-track.sanity .ds-mark.on .ds-box::after { border-color: #0c1116; }
+.ds-tracks.compact .ds-mark { padding: 2px; font-size: .82rem; gap: 6px; }
+.ds-tracks.compact .ds-track-title { font-size: .85rem; }
+.ds-tp textarea { font-size: .85rem; }
+
+/* itens */
+.ds-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ds-items details { background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 3px; }
+.ds-items summary { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; list-style: none; }
+.ds-items summary::-webkit-details-marker { display: none; }
+.ds-items summary::before { content: '▸'; color: var(--muted); font-size: .8rem; }
+.ds-items details[open] summary::before { content: '▾'; }
+.ds-item-body { padding: 0 10px 10px; }
+.ds-item-body p { margin: 0; color: var(--muted); }
+.ds-item-body select { width: auto; }
+.ds-charges { display: inline-flex; gap: 3px; }
+.ds-charges .pip { border-radius: 2px; width: 15px; height: 15px; }
+.ds-charges .pip.on { background: var(--gold); border-color: var(--gold); }
+
+/* compêndio: regras e itens da nave */
+.ds-ref .ds-table { border-collapse: collapse; width: min(260px, 100%); }
+.ds-ref .ds-table td { padding: 4px 8px; border-bottom: 1px solid var(--line-soft); }
+.ds-ref .ds-table td.num { text-align: right; font-family: var(--display); font-weight: 700; color: var(--gold); }
+.ds-profs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.ds-prof-card, .ds-item-card { background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 3px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.ds-prof-card .ds-access { align-self: auto; font-size: .75rem; padding: 1px 6px; }
+.ds-item-card p { margin: 0; color: var(--muted); }
+.ds-view .ds-look-view { margin: 0; color: var(--muted); }
+
+/* painel do token: no computador fica ao lado da coluna de ferramentas (não por cima dela) */
+@media (min-width: 821px) {
+  .token-panel { left: 58px; max-height: calc(100% - 64px); }
+  body[data-system=deepspace] .token-panel { width: 330px; }
+}
+.ds-tp .row select { flex: 1; min-width: 0; }
+body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a1005; }
+.sys-option .sys-mark.sys-dnd b { display: none; }

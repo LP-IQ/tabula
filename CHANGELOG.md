@@ -1,5 +1,30 @@
 # Histórico de versões
 
+## v6.0 — 27/11/2026
+**Novidades**
+- **Várias campanhas na mesma mesa**, cada uma com fichas, cenas, chat, diário, compêndio, iniciativa, calendário e
+  backups próprios; usuários e senhas são os mesmos em todas. O mestre escolhe a campanha logo depois de entrar
+  (**Qual campanha hoje?**) e troca, cria, renomeia ou apaga em **👑 Mestre → Campanhas**. Ao trocar, a tela de todos
+  recarrega com a campanha nova.
+- **Sistema de jogo por campanha**: **D&D 5e** ou **Deep Space** (sistema de um amigo do grupo). A configuração da
+  mesa já pede o sistema da primeira campanha.
+- **Deep Space**: visual próprio (com o letreiro da ficha do sistema), ficha com profissão, nível de acesso,
+  especializações (2 atributos + profissão + 1 de bônus), Saúde e Sanidade (penalidades somadas); teste de d10 com
+  dificuldade (passa se o total for maior), calculado no servidor; Chave Multifuncional (um grau mais fácil em
+  Mecânica/Eletrônica), Super KitPS com 3 cargas, Chave de Autorização Especial; **áreas restritas** no mapa (A, B, C
+  e Especial, trancar/destrancar) que barram o token de quem não tem acesso, também no chão da Vista 3D; NPCs com
+  Saúde, Sanidade, teste e notas; iniciativa de d10 (+1 com Velocidade); compêndio com as regras, profissões e
+  itens; relógio com o calendário comum (ano 2219), sem descansos.
+- Itens ganharam **cargas** (`charges`/`chargesMax`) e a marca do item do guia (`ds`).
+
+**Mudanças**
+- Os dados agora ficam em `mesa.json` (usuários, sessões, lista de campanhas) e `campanhas/<id>.json`; os backups,
+  em `backups/<id>/`. Na primeira vez, a campanha da v5 vira "Campanha principal" (D&D 5e), os backups vão para a
+  pasta dela e o arquivo antigo fica como `campaign-v5.json`. Backups da v5 continuam podendo ser restaurados.
+- O arquivo baixado em **⬇ Baixar** traz só a campanha aberta (sem usuários e senhas).
+- Fontes dentro da mesa (`public/fonts`, licença OFL): nada mais é carregado do Google.
+- O painel do token, no computador, fica ao lado da coluna de ferramentas do mapa.
+
 ## v5.6.2 — 04/11/2026
 - **Site redesenhado como um livro de mesa**: capa azul-lápis com letras douradas, páginas de velino, molduras
   douradas nas imagens e fontes próprias (Grenze Gotisch e Alegreya, que vêm junto: o site não depende de nada de fora).

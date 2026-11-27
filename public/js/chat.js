@@ -12,14 +12,16 @@ export function initChat(unreadCb) {
   onUnread = unreadCb;
   log = h('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite' });
   input = h('input', {
-    placeholder: 'Mensagem ou dados (ex.: 1d20+5, 2d6+3, /r 1d8 espada)',
+    placeholder: app.state?.campaign?.system === 'deepspace' ? 'Mensagem ou dados (ex.: 1d10+1, /r 1d10 abrir a escotilha)' : 'Mensagem ou dados (ex.: 1d20+5, 2d6+3, /r 1d8 espada)',
     'aria-label': 'Mensagem ou rolagem', autocomplete: 'off', enterkeyhint: 'send',
   });
   privToggle = h('input', { type: 'checkbox', onchange: (e) => setPrivate(e.target.checked) });
   bus.addEventListener('private', (e) => { privToggle.checked = e.detail; });
 
-  const dice = [4, 6, 8, 10, 12, 20, 100].map((n) => h('button', {
-    class: 'die', title: `Rolar 1d${n}`,
+  const ds = app.state?.campaign?.system === 'deepspace';
+  // no Deep Space tudo é d10: ele vem primeiro e maior; vantagem/desvantagem não existem
+  const dice = (ds ? [10, 4, 6, 8, 12, 20, 100] : [4, 6, 8, 10, 12, 20, 100]).map((n) => h('button', {
+    class: 'die' + (ds && n === 10 ? ' main' : ''), title: `Rolar 1d${n}`,
     onclick: () => (n === 20 ? rollD20(0, 'd20') : doRoll(`1d${n}`, `d${n}`)),
   }, `d${n}`));
 
@@ -31,7 +33,7 @@ export function initChat(unreadCb) {
     log,
     h('div', { class: 'chat-tools' },
       h('div', { class: 'dice-row' }, dice),
-      h('div', { class: 'row gap wrap' }, adv,
+      h('div', { class: 'row gap wrap' }, ds ? null : adv,
         h('label', { class: 'mini toggle', id: 'priv-label' }, privToggle, h('span', {}, 'Rolagem secreta')),
         h('label', { class: 'mini toggle', title: 'Mostra um cartão ao lado do painel a cada rolagem' },
           h('input', {
@@ -83,6 +85,17 @@ function renderRoll(r) {
     }));
 }
 
+// Teste do Deep Space: passou ou falhou contra a dificuldade, e de onde veio cada bônus
+function testResult(t) {
+  if (!t) return null;
+  return h('div', { class: 'test-result ' + (t.pass ? 'ok' : 'bad') },
+    h('b', {}, t.pass ? '✓ Passou' : '✗ Falhou'),
+    h('span', {}, ` contra ${String(t.dcLabel).replace(/[“”]/g, '')} (${t.dc})`),
+    t.dc0 !== t.dc ? h('span', { class: 'muted' }, ` · era ${t.dc0}`) : null,
+    t.notes?.length ? h('div', { class: 'muted tiny' }, t.notes.join(' · ')) : null,
+    t.tools?.length ? h('div', { class: 'muted tiny' }, t.tools.join(' · ')) : null);
+}
+
 function renderMsg(m) {
   if (m.type === 'system') return h('div', { class: 'msg system' }, m.text);
   const head = h('div', { class: 'msg-head' },
@@ -102,7 +115,8 @@ function renderMsg(m) {
         h('code', { class: 'roll-formula' }, r.formula),
         renderRoll(r),
         r.crit === 'success' ? h('div', { class: 'crit-note ok' }, '20 natural!') : null,
-        r.crit === 'fail' ? h('div', { class: 'crit-note bad' }, '1 natural…') : null)));
+        r.crit === 'fail' ? h('div', { class: 'crit-note bad' }, '1 natural…') : null,
+        testResult(m.test))));
 }
 
 export function setHistory(msgs) {
@@ -136,7 +150,9 @@ function showRollPopup(m) {
     h('span', { class: 'rp-total' }, String(r.total)),
     h('div', { class: 'rp-detail' }, h('code', {}, r.formula), renderRoll(r))),
   r.crit === 'success' ? h('div', { class: 'crit-note ok' }, '20 natural!') : null,
-  r.crit === 'fail' ? h('div', { class: 'crit-note bad' }, '1 natural…') : null);
+  r.crit === 'fail' ? h('div', { class: 'crit-note bad' }, '1 natural…') : null,
+  testResult(m.test));
+  if (m.test) card.classList.add(m.test.pass ? 'test-ok' : 'test-bad');
   let gone = false;
   const close = () => {
     if (gone) return;

@@ -260,6 +260,7 @@ def build(out_name, title, desc, lede_html, parts, search=True, numbers=True):
 
 # Uma linha sobre cada capítulo do manual, para o sumário da página inicial
 DESCR = {
+    'campanhas-e-sistemas-de-jogo-': 'Várias campanhas na mesma mesa, de D&D 5e ou de Deep Space.',
     'mapa': 'Tokens com foto, PV e condições; zoom, arrasto e sinal no mapa.',
     'vista-3d': 'O mapa vira tabuleiro, com miniaturas .glb ou de papelão.',
     'ferramentas-do-mapa': 'Régua em metros, áreas de magia, desenho, setas e névoa de guerra.',
@@ -272,6 +273,7 @@ DESCR = {
     'biblioteca-magias-e-itens': 'As 319 magias e os itens do SRD em português, prontos para a ficha.',
     'calendário-e-descansos-': 'A data do mundo, descanso curto e longo para o grupo inteiro.',
     'bestiário-': '334 monstros do SRD, ajuste de ND e o medidor de dificuldade do encontro.',
+    'deep-space': 'Ficha, testes de d10, Saúde e Sanidade, itens da nave e áreas restritas.',
     'painel-do-mestre-': 'Cenas, contas dos jogadores, backups e o fim da sessão.',
     'atalhos-de-teclado': 'O que dá para fazer sem tirar a mão do teclado.',
 }

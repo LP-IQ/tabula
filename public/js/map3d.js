@@ -236,7 +236,9 @@ export function start(host, api) {
     const { w, h } = api.mapSize();
     const im = api.mapImg();
     const draws = sc.drawings || [];
-    const key = JSON.stringify([sc.id, im?.src || '', w, h, sc.showGrid, sc.gridSize, sc.gridOffsetX, sc.gridOffsetY, draws.map((d) => d.id)]);
+    // Deep Space: as áreas restritas da nave também aparecem pintadas no chão
+    const zones = document.body.dataset.system === 'deepspace' ? sc.zones || [] : [];
+    const key = JSON.stringify([sc.id, im?.src || '', w, h, sc.showGrid, sc.gridSize, sc.gridOffsetX, sc.gridOffsetY, draws.map((d) => d.id), zones]);
     if (key === st.groundKey) return;
     st.groundKey = key;
     const max = Math.min(4096, renderer.capabilities.maxTextureSize || 4096);
@@ -250,7 +252,7 @@ export function start(host, api) {
       if (im) {
         ctx.drawImage(im, 0, 0, cv.width, cv.height);
       } else {
-        ctx.fillStyle = '#2b2733';
+        ctx.fillStyle = document.body.dataset.system === 'deepspace' ? '#1d252c' : '#2b2733';
         ctx.fillRect(0, 0, cv.width, cv.height);
       }
       ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -262,6 +264,25 @@ export function start(host, api) {
         for (let x = ((sc.gridOffsetX % g) + g) % g; x <= w; x += g) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
         for (let y = ((sc.gridOffsetY % g) + g) % g; y <= h; y += g) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
         ctx.stroke();
+      }
+      for (const z of zones) {
+        const col = z.open ? '111,211,154' : z.level === 'E' ? '255,93,79' : '240,164,58';
+        ctx.fillStyle = `rgba(${col},${z.open ? 0.08 : 0.16})`;
+        ctx.fillRect(z.x, z.y, z.w, z.h);
+        ctx.setLineDash([sc.gridSize * 0.25, sc.gridSize * 0.15]);
+        ctx.strokeStyle = `rgb(${col})`;
+        ctx.lineWidth = Math.max(2, sc.gridSize * 0.06);
+        ctx.strokeRect(z.x, z.y, z.w, z.h);
+        ctx.setLineDash([]);
+        const fs = Math.max(12, sc.gridSize * 0.3);
+        ctx.font = `700 ${fs}px 'Chakra Petch', sans-serif`;
+        ctx.textBaseline = 'top';
+        ctx.lineWidth = fs * 0.25;
+        ctx.strokeStyle = 'rgba(0,0,0,.8)';
+        const label = `${z.open ? 'ABERTA' : 'RESTRITA'} · ${z.name ? z.name + ' · ' : ''}${z.level === 'E' ? 'Especial' : z.level}`;
+        ctx.strokeText(label, z.x + fs * 0.4, z.y + fs * 0.4);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(label, z.x + fs * 0.4, z.y + fs * 0.4);
       }
       if (drawingsImg) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -1,7 +1,8 @@
 // Ferramentas do mapa: régua, áreas de magia, desenhos, borracha e névoa de guerra.
 import { app, emit } from './core.js';
-import { $, h, setKids, toast } from './util.js';
+import { $, h, setKids, toast, isEditingIn } from './util.js';
 import { getScene, mapSize, setToolHooks } from './map.js';
+import { isDS } from './ds.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const drawSvg = $('#map-draw');
@@ -9,9 +10,13 @@ const liveSvg = $('#map-live');
 const fogCanvas = $('#map-fog');
 const bar = $('#map-tools');
 const fogBar = $('#fog-tools');
+const zonesSvg = $('#map-zones');
+const zoneBar = $('#zone-tools');
 
 let tool = 'move';
 let fogMode = 'reveal-rect';     // reveal-rect | hide-rect | reveal-circle
+let zoneLevel = 'A';             // nível da próxima área restrita (Deep Space)
+let zoneSel = null;              // área restrita escolhida para editar
 let action = null;               // o que está sendo feito com o dedo/mouse agora
 let lastSend = 0;
 const others = new Map();        // réguas dos outros jogadores (userId -> elementos)
@@ -27,6 +32,7 @@ const TOOLS = [
   ['arrow', '➜', 'Seta'],
   ['eraser', '🧽', 'Apagar: toque num desenho'],
   ['fog', '🌫', 'Névoa de guerra (mestre)'],
+  ['zone', '🔐', 'Áreas restritas da nave (mestre)'],
 ];
 
 function svg(tag, attrs = {}, ...kids) {
@@ -170,14 +176,64 @@ function renderDrawings(sc) {
   }));
 }
 
+// ------------------------------------------------------------ áreas restritas (Deep Space)
+const LEVEL_TXT = { A: 'A', B: 'B', C: 'C', E: 'Especial' };
+let zoneKey = '';
+function renderZones(sc) {
+  const list = isDS() ? sc?.zones || [] : [];
+  const { w, h: hh } = mapSize();
+  const key = JSON.stringify([sc?.id, list, w, hh, zoneSel, tool === 'zone']);
+  if (key === zoneKey) return;
+  zoneKey = key;
+  zonesSvg.setAttribute('viewBox', `0 0 ${w} ${hh}`);
+  zonesSvg.setAttribute('width', w);
+  zonesSvg.setAttribute('height', hh);
+  const lw = Math.max(14, g() * 0.28);
+  setKids(zonesSvg,
+    svg('defs', {}, svg('pattern', { id: 'zone-hatch', width: 14, height: 14, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+      svg('rect', { width: 6, height: 14, fill: 'currentColor' }))),
+    list.map((z) => {
+      const label = `${z.open ? '🔓' : '🔒'} ${z.name ? z.name + ' · ' : ''}${LEVEL_TXT[z.level]}`;
+      return svg('g', { class: 'zone' + (z.open ? ' open' : '') + (z.id === zoneSel ? ' sel' : '') + ` lvl-${z.level}`, 'data-id': z.id },
+        svg('rect', { x: z.x, y: z.y, width: z.w, height: z.h, class: 'zone-fill', fill: 'url(#zone-hatch)' }),
+        svg('rect', { x: z.x, y: z.y, width: z.w, height: z.h, class: 'zone-edge', 'vector-effect': 'non-scaling-stroke' }),
+        svg('text', { x: z.x + lw * 0.4, y: z.y + lw * 1.1, class: 'zone-label', 'font-size': lw }, document.createTextNode(label)));
+    }));
+}
+const zoneAt = (sc, p) => [...(sc?.zones || [])].reverse().find((z) => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h);
+
+function renderZoneBar() {
+  const sc = getScene();
+  zoneBar.hidden = !(tool === 'zone' && app.isGM && sc && isDS());
+  if (zoneBar.hidden || isEditingIn(zoneBar)) return;
+  const z = (sc.zones || []).find((x) => x.id === zoneSel);
+  const lvlBtns = (cur, pick) => [['A', 'A'], ['B', 'B'], ['C', 'C'], ['E', 'Especial']].map(([k, l]) =>
+    h('button', { class: 'btn sm' + (cur === k ? ' primary' : ''), title: `Precisa de ${k === 'E' ? 'Chave de Autorização Especial' : 'acesso ' + k}`, onclick: () => pick(k) }, l));
+  if (z) {
+    const upd = (patch) => emit('zone:update', { sceneId: sc.id, id: z.id, patch });
+    setKids(zoneBar,
+      h('b', {}, '🔐 Área'),
+      h('input', { value: z.name, placeholder: 'Nome (ex.: Ponte)', maxlength: '40', class: 'zone-name', 'aria-label': 'Nome da área', onchange: (e) => upd({ name: e.target.value }) }),
+      lvlBtns(z.level, (k) => upd({ level: k })),
+      h('button', { class: 'btn sm' + (z.open ? ' ok' : ''), title: z.open ? 'Destrancada: qualquer um entra' : 'Trancada: só quem tem o acesso', onclick: () => upd({ open: !z.open }) }, z.open ? '🔓 Destrancada' : '🔒 Trancada'),
+      h('button', { class: 'btn sm danger', onclick: () => { emit('zone:delete', { sceneId: sc.id, id: z.id }); zoneSel = null; renderZoneBar(); } }, 'Apagar'),
+      h('button', { class: 'btn sm ghost', onclick: () => { zoneSel = null; renderZoneBar(); renderZones(getScene()); } }, 'Nova área'));
+    return;
+  }
+  setKids(zoneBar,
+    h('b', {}, '🔐 Nova área'),
+    lvlBtns(zoneLevel, (k) => { zoneLevel = k; renderZoneBar(); }),
+    h('span', { class: 'muted tiny' }, 'Arraste no mapa para marcar a sala. O token de quem não tem o acesso não entra (você move qualquer um). Toque numa área para editar ou destrancar.'));
+}
+
 // ------------------------------------------------------------ barra de ferramentas
 function renderBar() {
   const viewer = app.state?.me.role === 'viewer';
   bar.hidden = viewer || !getScene();
-  if (bar.hidden) { fogBar.hidden = true; return; }
-  const list = TOOLS.filter(([id]) => id !== 'fog' || app.isGM);
-  if (bar.dataset.k !== `${app.isGM}`) {
-    bar.dataset.k = `${app.isGM}`;
+  if (bar.hidden) { fogBar.hidden = true; zoneBar.hidden = true; return; }
+  const list = TOOLS.filter(([id]) => (id !== 'fog' || app.isGM) && (id !== 'zone' || (app.isGM && isDS())));
+  if (bar.dataset.k !== `${app.isGM}${isDS()}`) {
+    bar.dataset.k = `${app.isGM}${isDS()}`;
     setKids(bar, list.map(([id, icon, title]) => h('button', {
       class: 'tool', dataset: { tool: id }, title, 'aria-label': title,
       onclick: () => setTool(tool === id && id !== 'move' ? 'move' : id),
@@ -194,6 +250,7 @@ function renderBar() {
   }
   for (const b of bar.querySelectorAll('[data-tool]')) b.classList.toggle('on', b.dataset.tool === tool);
   renderFogBar();
+  renderZoneBar();
 }
 
 function renderFogBar() {
@@ -216,6 +273,7 @@ function renderFogBar() {
 
 export function setTool(t) {
   tool = t;
+  if (t !== 'zone') zoneSel = null;
   document.body.dataset.tool = t;
   action = null;
   setKids(liveSvg);
@@ -279,6 +337,11 @@ const hooks = {
       action = { kind: 'fog', a: p, b: p };
       return true;
     }
+    if (tool === 'zone') {
+      if (!app.isGM || !isDS()) return false;
+      action = { kind: 'zone', a: snapPoint(p, false), b: snapPoint(p, false), raw: p };
+      return true;
+    }
     if (tool === 'ruler') {
       const a = snapPoint(p, true);
       action = { kind: 'ruler', a, b: a };
@@ -301,6 +364,10 @@ const hooks = {
       const lx = action.pts[n - 2], ly = action.pts[n - 1];
       if (Math.hypot(p.x - lx, p.y - ly) * 1 >= g() / 10 && n < 1998) action.pts.push(Math.round(p.x), Math.round(p.y));
       setKids(liveSvg, shapeFor('free', action.pts, color));
+    } else if (action.kind === 'zone') {
+      action.b = snapPoint(p, false);
+      const { a, b } = action;
+      setKids(liveSvg, svg('rect', { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y), class: 'zone-live', 'vector-effect': 'non-scaling-stroke' }));
     } else if (action.kind === 'fog') {
       action.b = p;
       const { a, b } = action;
@@ -324,6 +391,21 @@ const hooks = {
       return;
     }
     setKids(liveSvg);
+    if (act.kind === 'zone') {
+      const { a, b } = act;
+      const w = Math.abs(b.x - a.x), hh = Math.abs(b.y - a.y);
+      if (w < g() / 2 || hh < g() / 2) {
+        // toque sem arrastar: escolhe a área que está ali (para editar)
+        const z = zoneAt(sc, act.raw);
+        zoneSel = z ? z.id : null;
+        renderZoneBar();
+        renderZones(sc);
+        return;
+      }
+      emit('zone:add', { sceneId: sc.id, level: zoneLevel, x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w, h: hh })
+        .then((r) => { if (r) { zoneSel = r.id; renderZoneBar(); } });
+      return;
+    }
     if (act.kind === 'fog') {
       const { a, b } = act;
       if (fogMode === 'reveal-circle') {
@@ -347,6 +429,7 @@ const hooks = {
     const sc = state.scene;
     renderFog(sc);
     renderDrawings(sc);
+    renderZones(sc);
     renderBar();
   },
 };

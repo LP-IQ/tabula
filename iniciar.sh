@@ -33,7 +33,7 @@ if [ -z "$TABULA_DATA" ]; then
   TABULA_DATA="$(cd "$AQUI/../campanha" && pwd)"
 fi
 export TABULA_DATA
-if [ ! -f "$TABULA_DATA/campaign.json" ] && [ -f "$AQUI/data/campaign.json" ]; then
+if [ ! -f "$TABULA_DATA/campaign.json" ] && [ ! -f "$TABULA_DATA/mesa.json" ] && [ -f "$AQUI/data/campaign.json" ]; then
   echo "  Copiando a campanha desta pasta para a pasta compartilhada \"campanha\"..."
   cp -R "$AQUI/data/." "$TABULA_DATA/"
 fi

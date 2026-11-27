@@ -102,11 +102,14 @@ coloque na pasta da versão.</p>
 </ul>
 <svg class="fleuron" viewBox="0 0 180 18" aria-hidden="true"><path d="M0 9h70M110 9h70" stroke="currentColor"/><path d="M90 1l8 8-8 8-8-8z" fill="none" stroke="currentColor"/><circle cx="90" cy="9" r="2" fill="#a8321f"/><circle cx="76" cy="9" r="1.6" fill="currentColor"/><circle cx="104" cy="9" r="1.6" fill="currentColor"/></svg><h2 id="win-onde-fica-a-campanha"><span class="chap-n" aria-hidden="true">Capítulo VI</span>Onde fica a campanha</h2>
 <pre><code>campanha\
-├── campaign.json          ← a campanha inteira (salva a cada alteração)
-├── campaign.backup.json   ← cópia de como estava quando a mesa abriu
-├── backups\               ← pontos de backup datados (abertura, a cada 30 min, encerramento…)
-└── uploads\               ← mapas e imagens enviadas
+├── mesa.json              ← usuários, senhas e a lista de campanhas (qual está aberta)
+├── campanhas\             ← um arquivo por campanha (salvo a cada alteração), com cópia de quando a mesa abriu
+├── backups\               ← pontos de backup datados, numa pasta por campanha
+└── uploads\               ← mapas e imagens enviadas (de todas as campanhas)
 </code></pre>
+<p>Na primeira vez que a v6 abre, a campanha da versão anterior (<code>campaign.json</code>) vira a <strong>Campanha principal</strong>, e o
+arquivo antigo fica guardado como <code>campaign-v5.json</code>. Para voltar a usar uma versão anterior à v6, renomeie esse
+arquivo de volta para <code>campaign.json</code> (o que foi jogado na v6 fica só na v6).</p>
 <ul>
 <li>Para fazer uma cópia de segurança, copie a pasta <code>campanha</code> inteira (Google Drive, pendrive…).</li>
 <li>Para levar para outro computador, leve a pasta <code>campanha</code> junto e coloque ao lado da pasta da versão.</li>

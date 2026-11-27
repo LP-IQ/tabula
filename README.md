@@ -31,6 +31,8 @@ e os guias para ler no navegador.
 | 💾 **Backups** | Salva a cada alteração, guarda pontos de backup e restaura com um clique |
 | ⬆ **Atualizar** | `atualizar.bat` (ou `./atualizar.sh`) baixa a versão nova do GitHub sem mexer na campanha; o mestre é avisado quando sai uma |
 | 📺 **Telão** | Usuário que só vê o mapa, para uma TV no jogo presencial |
+| 🗂 **Campanhas** | Várias campanhas guardadas na mesma mesa, cada uma com fichas, mapas e backups próprios; o mestre escolhe qual abrir ao entrar |
+| 🚀 **Deep Space** | Além do D&D 5e, o sistema de ficção científica de um amigo do grupo: ficha própria, testes de d10, Saúde e Sanidade, itens da nave e áreas restritas no mapa, com visual de nave |
 
 <img src="docs/img/celular-v5.png" alt="Jogador no celular" width="260" align="right">
 

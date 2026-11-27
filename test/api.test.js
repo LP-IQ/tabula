@@ -428,6 +428,93 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check(rules.spellAccess(mags.find((x) => x.id === 'spiritual-weapon'), lists) && !rules.spellAccess(fb, lists)
     && rules.spellAccess(mags.find((x) => x.id === 'fire-bolt'), lists)?.key === 'mago', 'acesso: Arma Espiritual (clérigo 2º) sim, Bola de Fogo não; Raio de Fogo pelo mago');
 
+  // ---------- v6: várias campanhas e o Deep Space
+  const store = require('../server/store');
+  const dnd = gm.last.campaign;
+  check(dnd && dnd.system === 'dnd5e' && gm.last.campaigns.length === 1 && !p.last.campaigns, 'a primeira campanha é de D&D 5e; só o mestre vê a lista');
+  check(!(await call(p, 'campaign:create', { name: 'Hack', system: 'deepspace' })).ok, 'jogador NÃO cria campanha');
+  const changed = [];
+  p.on('campaign:changed', (m) => changed.push(m));
+  const dsC = await call(gm, 'campaign:create', { name: 'DS-0235', system: 'deepspace', open: true });
+  await wait(80);
+  check(dsC.ok && changed[0]?.system === 'deepspace' && p.last.campaign.name === 'DS-0235', 'mestre cria e abre a campanha de Deep Space; os jogadores são avisados');
+  check(p.last.characters.length === 0 && !p.last.scene && p.last.users.length === gm.last.users.length, 'campanha nova começa vazia, com os mesmos usuários');
+  check(fs.existsSync(path.join(store.DATA_DIR, 'campanhas', `${dsC.id}.json`)) && fs.existsSync(path.join(store.DATA_DIR, 'campanhas', `${dnd.id}.json`)), 'cada campanha tem o próprio arquivo');
+
+  const dsChar = await call(gm, 'character:create', { name: 'Lia Okafor', ownerId: pat.id });
+  const prof = await call(p, 'ds:profession', { charId: dsChar.id, prof: 'engenheiro' });
+  await wait(50);
+  const lia = () => p.last.characters.find((c) => c.id === dsChar.id);
+  check(prof.ok && lia().ds.prof === 'engenheiro' && lia().ds.access === 'B' && prof.added.join() === 'Comunicador,Chave Multifuncional',
+    'profissão: nível de acesso B e ferramentas iniciais na mochila');
+  check((await call(p, 'character:update', { id: dsChar.id, patch: { ds: { attrs: ['forca', 'logica', 'xyz'], bonus: ['visao'], health: ['leve', 'incapacitado'], sanity: ['amedrontado'] } } })).ok,
+    'jogador marca especializações e trilhas');
+  await wait(50);
+  check(lia().ds.attrs.join() === 'forca,logica' && lia().ds.health.length === 2, 'valores inválidos são descartados');
+  check(!(await call(p, 'character:update', { id: dsChar.id, patch: { ds: { access: 'A' } } })).ok, 'jogador NÃO muda o próprio nível de acesso');
+  check(a.last.characters.find((c) => c.id === dsChar.id).ds.sanity === undefined, 'os outros jogadores não veem a sanidade');
+
+  const dsr = require('../server/deepspace');
+  const t1 = dsr.buildTest(lia(), lia().ds, { attr: 'forca', skill: 'mecanica', dc: 8 });
+  check(t1.formula === '1d10+0' || t1.formula === '1d10', 'teste: +1 Força +1 Mecânica −1 −1 = 1d10+0');
+  check(t1.dc === 6 && t1.tools.length === 1, 'Chave Multifuncional deixa Mecânica um grau mais fácil (Difícil 8 → Mediano 6)');
+  check(dsr.buildTest(lia(), lia().ds, { attr: 'forca', skill: 'medicina', dc: 4 }).dc === 4, 'a chave não vale para Medicina');
+  const tr = await call(p, 'ds:test', { charId: dsChar.id, attr: 'forca', skill: 'mecanica', dc: 8 });
+  await wait(50);
+  const lastMsg = gm.last && (await new Promise((r) => { gm.once('chat', r); call(p, 'ds:test', { charId: dsChar.id, attr: 'vontade', skill: 'visao', dc: 6 }); }));
+  check(tr.ok && typeof tr.pass === 'boolean' && tr.pass === tr.total > tr.dc, 'teste no servidor: passa só se o total for MAIOR que a dificuldade');
+  check(lastMsg.test && lastMsg.roll.formula === '1d10-1' && lastMsg.test.dcLabel === 'Mediano', 'cartão do teste no chat (Vontade + Visão: +1 bônus −2 penalidades)');
+  check(!(await call(p, 'ds:test', { charId: dsChar.id, attr: 'forca', skill: 'medicina', dc: 6, useKit: true })).ok, 'sem Super KitPS não dá para usar as cargas');
+  await call(p, 'item:addMany', { charId: dsChar.id, items: [dsr.catalogItem('kitps')] });
+  await wait(30);
+  const kit = () => lia().items.find((i) => i.ds === 'kitps');
+  check(kit()?.charges === 3, 'Super KitPS entra com 3 cargas');
+  await call(p, 'ds:test', { charId: dsChar.id, attr: 'logica', skill: 'medicina', dc: 6, useKit: true });
+  await wait(30);
+  check(kit().charges === 2, 'o 2º teste de Medicina no turno gasta uma carga');
+  check((await call(p, 'item:charges', { charId: dsChar.id, itemId: kit().id, value: 9 })).ok && (await wait(30), kit().charges === 3), 'recarregar não passa do máximo');
+
+  const dsSc = await call(gm, 'scene:create', { name: 'Convés de carga', img: '' });
+  const liaTok = await call(gm, 'token:create', { sceneId: dsSc.id, characterId: dsChar.id, x: 0, y: 0 });
+  const alien = await call(gm, 'token:create', { sceneId: dsSc.id, name: 'Coisa', x: 700, y: 700, hidden: false });
+  await wait(30);
+  check(gm.last.scene.tokens.find((t) => t.id === alien.id).ds?.health.length === 0, 'NPC do Deep Space nasce com as trilhas');
+  await call(gm, 'token:update', { sceneId: dsSc.id, id: alien.id, patch: { ds: { health: ['leve', 'grave', 'debilitado', 'inconsciente'] } } });
+  await wait(30);
+  const alienP = p.last.scene.tokens.find((t) => t.id === alien.id);
+  check(alienP.hpState === 'down' && alienP.ds === undefined, 'jogador vê o NPC caído, sem ver as trilhas');
+  const zA = await call(gm, 'zone:add', { sceneId: dsSc.id, name: 'Ponte', level: 'A', x: 280, y: 0, w: 210, h: 210 });
+  const zE = await call(gm, 'zone:add', { sceneId: dsSc.id, name: 'Cofre', level: 'E', x: 0, y: 280, w: 140, h: 140 });
+  const zC = await call(gm, 'zone:add', { sceneId: dsSc.id, name: 'Refeitório', level: 'C', x: 560, y: 0, w: 140, h: 140 });
+  check(zA.ok && !(await call(p, 'zone:add', { sceneId: dsSc.id, level: 'C', x: 0, y: 0, w: 70, h: 70 })).ok, 'só o mestre marca áreas restritas');
+  const mvA = await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 350, y: 70 });
+  check(!mvA.ok && /Ponte.*nível A/.test(mvA.error), 'acesso B NÃO entra na área A');
+  check((await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 560, y: 0 })).ok, 'acesso B entra na área C');
+  check(!(await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 0, y: 280 })).ok, 'área Especial pede a Chave de Autorização Especial');
+  await call(gm, 'zone:update', { sceneId: dsSc.id, id: zA.id, patch: { open: true } });
+  check((await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 350, y: 70 })).ok, 'área destrancada pelo mestre deixa entrar');
+  check((await call(gm, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 0, y: 280 })).ok, 'o mestre move para qualquer área');
+  check((await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 70, y: 350 })).ok, 'quem já está dentro anda e sai da área');
+  await call(gm, 'item:addMany', { charId: dsChar.id, items: [dsr.catalogItem('especial')] });
+  await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 210, y: 210 });
+  check((await call(p, 'token:move', { sceneId: dsSc.id, id: liaTok.id, x: 0, y: 280 })).ok, 'com a Chave de Autorização Especial entra no cofre');
+
+  await call(gm, 'init:addScene');
+  await wait(30);
+  check(gm.last.initiative.entries.every((e) => e.value >= 1 && e.value <= 11), 'iniciativa do Deep Space rola d10');
+  const bkDs = await call(gm, 'backup:create', { label: 'nave' });
+  check(bkDs.ok && fs.existsSync(path.join(store.DATA_DIR, 'backups', dsC.id, bkDs.file)), 'o backup vai para a pasta da campanha');
+
+  changed.length = 0;
+  check((await call(gm, 'campaign:open', { id: dnd.id })).ok, 'mestre volta para a campanha de D&D');
+  await wait(80);
+  check(changed[0]?.system === 'dnd5e' && p.last.characters.some((c) => c.id === cT.id) && !p.last.characters.some((c) => c.id === dsChar.id),
+    'cada campanha guarda as próprias fichas');
+  check(!(await call(gm, 'campaign:delete', { id: dnd.id })).ok, 'não dá para apagar a campanha aberta');
+  check((await call(gm, 'campaign:rename', { id: dsC.id, name: 'Nave DS-0235' })).ok && (await wait(30), gm.last.campaigns.find((c) => c.id === dsC.id).name === 'Nave DS-0235'), 'mestre renomeia campanha');
+  const st = await (await fetch(URL + '/api/status')).json();
+  check(st.campaign.system === 'dnd5e' && st.campaign.name, 'a tela de entrada sabe o sistema da campanha aberta');
+
   a.close();
   gm.close(); p.close();
   server.close();

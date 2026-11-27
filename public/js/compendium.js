@@ -3,6 +3,7 @@
 import { app, emit } from './core.js';
 import { $, h, chooseAndUpload, openImage, setKids, isEditingIn } from './util.js';
 import { spellBrowser, itemBrowser, LIB_SOURCE } from './library.js';
+import { isDS, shipBrowser } from './ds.js';
 
 const pane = $('#pane-compendium');
 let built = false;
@@ -130,15 +131,18 @@ function renderList(state) {
     shown.map(pageView));
 }
 
+// no Deep Space a aba lembrada é outra (e começa nas regras e itens da nave)
+const tabKey = () => (isDS() ? 'tabula.comp.tab.ds' : 'tabula.comp.tab');
 function showTab(k) {
-  tab = ['pages', 'spells', 'items'].includes(k) ? k : 'pages';
-  try { localStorage.setItem('tabula.comp.tab', tab); } catch { /* sem armazenamento */ }
+  tab = (isDS() ? ['pages', 'ship'] : ['pages', 'spells', 'items']).includes(k) ? k : isDS() ? 'ship' : 'pages';
+  try { localStorage.setItem(tabKey(), tab); } catch { /* sem armazenamento */ }
   for (const [key, el] of Object.entries(wraps)) el.hidden = key !== tab;
+  if (tab === 'ship' && !wraps.ship.firstChild) wraps.ship.append(shipBrowser());
   for (const b of pane.querySelectorAll('.comp-tabs .seg-btn')) {
     b.classList.toggle('on', b.dataset.tab === tab);
     b.setAttribute('aria-selected', String(b.dataset.tab === tab));
   }
-  for (const el of pane.querySelectorAll('[data-only]')) el.hidden = el.dataset.only === 'pages' ? tab !== 'pages' : tab === 'pages';
+  for (const el of pane.querySelectorAll('[data-only]')) el.hidden = el.dataset.only === 'pages' ? tab !== 'pages' : (tab === 'pages' || isDS());
   // os navegadores da Biblioteca só carregam os dados quando a aba é aberta pela primeira vez
   if (tab === 'spells' && !wraps.spells.firstChild) wraps.spells.append(spellBrowser());
   if (tab === 'items' && !wraps.items.firstChild) wraps.items.append(itemBrowser());
@@ -158,17 +162,20 @@ export function renderCompendium(state) {
       pages: h('div', { class: 'stack' }, app.isGM ? form.el : null, catList, searchEl, chipsEl, listEl),
       spells: h('div', { class: 'stack' }),
       items: h('div', { class: 'stack' }),
+      ship: h('div', { class: 'stack' }),
     };
+    const tabs = isDS() ? [['ship', '🧰 Regras e itens'], ['pages', '📄 Páginas']] : [['pages', '📄 Páginas'], ['spells', '✨ Magias'], ['items', '🎒 Itens']];
     const seg = h('div', { class: 'seg wide comp-tabs', role: 'tablist' },
-      [['pages', '📄 Páginas'], ['spells', '✨ Magias'], ['items', '🎒 Itens']].map(([k, label]) => h('button', {
+      tabs.map(([k, label]) => h('button', {
         class: 'seg-btn', role: 'tab', dataset: { tab: k }, onclick: () => showTab(k),
       }, label)));
     setKids(pane,
       h('div', { class: 'pane-title' }, h('h2', {}, 'Compêndio'),
         app.isGM ? h('span', { class: 'muted small', dataset: { only: 'pages' } }, '🔒 só você · 👁 todos') : null),
       seg,
-      wraps.pages, wraps.spells, wraps.items,
+      wraps.pages, wraps.spells, wraps.items, wraps.ship,
       h('p', { class: 'muted small lib-source', dataset: { only: 'lib' } }, LIB_SOURCE));
+    if (isDS()) { try { tab = localStorage.getItem(tabKey()) || 'ship'; } catch { tab = 'ship'; } }
     showTab(tab);
   }
   const key = JSON.stringify(state.compendium);

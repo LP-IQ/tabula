@@ -20,7 +20,7 @@ if not errorlevel 1 goto emuso
 rem A campanha fica numa pasta "campanha" AO LADO das pastas de versão
 rem (tabula_v0, tabula_v1, ...), para todas as versões usarem a mesma.
 if not defined TABULA_DATA set "TABULA_DATA=%~dp0..\campanha"
-if not exist "%TABULA_DATA%\campaign.json" if exist "%~dp0data\campaign.json" (
+if not exist "%TABULA_DATA%\campaign.json" if not exist "%TABULA_DATA%\mesa.json" if exist "%~dp0data\campaign.json" (
   echo  Copiando a campanha desta pasta para a pasta compartilhada "campanha"...
   xcopy "%~dp0data" "%TABULA_DATA%\" /E /I /Y /Q >nul
 )
