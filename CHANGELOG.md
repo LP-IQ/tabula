@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## v6.3.3 — 30/11/2026
+- Trilha: aceita link direto para um arquivo de áudio em outro site (`https://…/faixa.mp3`, `.ogg`, `.opus`…), que toca
+  como um áudio enviado, sem o player do YouTube.
+- A ajuda da trava do YouTube troca o "testar fora da Tábula" (abrir o player sozinho dá sempre "erro de
+  configuração", porque o YouTube exige saber de que site o vídeo é chamado) por "Abrir no YouTube", e indica onde
+  achar música livre para baixar.
+
 ## v6.3.2 — 30/11/2026
 - Trilha: o player do YouTube agora usa o modo de privacidade (youtube-nocookie.com), que costuma cair menos na trava
   "Sign in to confirm you're not a bot"; se travar, a aba oferece tentar pelo youtube.com (fica guardado no

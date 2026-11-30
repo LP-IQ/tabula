@@ -445,8 +445,9 @@ Para memórias, pistas, cartas e mapas do tesouro que só um jogador deve ver.
 A aba **🎵 Trilha** (no Deep Space, **Áudio**) toca música e som ambiente para a mesa inteira, no mesmo ponto para
 todos, o telão também.
 
-- 👑 **Montar a lista**: cole um **link do YouTube** (vídeo, `youtu.be`, Shorts ou YouTube Music) e clique
-  **＋ Pôr na lista**, ou **♫ Enviar áudio…** (MP3, OGG, WAV, M4A ou FLAC, até 40 MB). Dá para dar nome, mudar a
+- 👑 **Montar a lista**: cole um **link do YouTube** (vídeo, `youtu.be`, Shorts ou YouTube Music) ou um **link direto
+  para um arquivo de áudio** (`https://…/chuva.mp3`, `.ogg`…) e clique **＋ Pôr na lista**, ou **♫ Enviar áudio…**
+  (MP3, OGG, WAV, M4A ou FLAC, até 40 MB). Dá para dar nome, mudar a
   ordem (↑ ↓) e tirar (✕). As faixas do YouTube sem nome ganham o título do vídeo quando tocam.
 - 👑 **Tocar**: **▶** ao lado da faixa toca para todos; depois **Pausar**, **Continuar**, **Do começo** e **Parar**.
   Com **Repetir a faixa** marcado, ela toca em loop (bom para ambiente); desmarcado, a lista segue para a próxima.
@@ -462,10 +463,12 @@ todos, o telão também.
   reconhece o navegador. Entre na sua conta do YouTube nesse navegador (o botão **Sign in** no próprio vídeo) e
   recarregue a página; se continuar, desligue a VPN e libere o site da mesa no bloqueador de anúncios ou na proteção
   contra rastreamento (o YouTube precisa dos cookies dele). Cada jogador com o problema faz o mesmo no aparelho
-  dele. A aba também oferece **Tentar pelo youtube.com** (ou pelo modo de privacidade, o padrão) e
-  **Testar o vídeo fora da Tábula**: se o teste também pedir "Sign in", a trava é da rede ou do navegador, e outra
-  rede (o 4G do celular, por exemplo) ou outro navegador costuma passar. Se não resolver, use **♫ Enviar áudio…**:
-  o arquivo toca sem depender do YouTube.
+  dele. A aba também oferece **Tentar pelo youtube.com** (ou pelo modo de privacidade, o padrão). A trava costuma
+  depender da rede ou do navegador: outra rede (o 4G do celular, por exemplo) ou outro navegador costuma passar. Se
+  não resolver, use **♫ Enviar áudio…**: o arquivo toca sem depender do YouTube.
+- **Onde achar música livre para baixar**: a Biblioteca de áudio do YouTube Studio, o Pixabay Music e o Tabletop
+  Audio (ambientes feitos para RPG). Confira a licença de cada um. A Tábula não tira o áudio de vídeos do YouTube:
+  isso vai contra as regras do YouTube e esbarra na mesma trava.
 
 ## Biblioteca: magias e itens
 

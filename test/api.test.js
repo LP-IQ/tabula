@@ -421,12 +421,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // ---------- v6.3: trilha sonora
   for (const [u, ok] of [['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s', 1], ['https://youtu.be/dQw4w9WgXcQ?si=x', 1],
     ['https://music.youtube.com/watch?v=dQw4w9WgXcQ', 1], ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 1],
-    ['https://exemplo.com/video', 0], ['javascript:alert(1)', 0], ['/uploads/../server.js', 0]]) {
+    ['https://exemplo.com/video', 0], ['javascript:alert(1)', 0], ['/uploads/../server.js', 0],
+    ['https://exemplo.com/sons/chuva.mp3', 1], ['http://exemplo.com/chuva.mp3', 0]]) {
     check(!!(await call(gm, 'music:add', { url: u })).ok === !!ok, `trilha: link ${ok ? 'aceito' : 'recusado'} (${u.slice(0, 40)})`);
   }
   check(!(await call(p, 'music:add', { url: 'https://youtu.be/dQw4w9WgXcQ' })).ok, 'jogador NÃO mexe na lista da trilha');
   await wait(40);
-  check(gm.last.music.list.length === 4 && p.last.music.list === undefined, 'a lista é do mestre; o jogador não recebe');
+  check(gm.last.music.list.length === 5 && p.last.music.list === undefined, 'a lista é do mestre; o jogador não recebe');
   const mp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(200)]);
   const upMp3 = await upImg(mp3, 'audio/mpeg', 'chuva.mp3');
   const fakeMp3 = await upImg(Buffer.from('<html></html>'), 'audio/mpeg', 'falso.mp3');

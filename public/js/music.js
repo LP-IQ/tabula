@@ -263,12 +263,12 @@ export function renderMusic(s) {
       h('div', { class: 'row gap wrap' },
         h('button', { class: 'btn sm', type: 'button', onclick: switchHost },
           `Tentar pelo ${ytHostName === HOSTS[0] ? 'youtube.com' : 'modo de privacidade (youtube-nocookie)'}`),
-        h('a', { class: 'btn sm ghost', href: `https://www.youtube.com/embed/${m.now.src}`, target: '_blank', rel: 'noopener' }, 'Testar o vídeo fora da Tábula')),
-      h('p', { class: 'tiny' }, 'Se o teste fora da Tábula também pedir "Sign in", a trava é da internet ou do navegador (outra rede, outro navegador ou o 4G do celular costumam passar).'),
+        h('a', { class: 'btn sm ghost', href: `https://www.youtube.com/watch?v=${m.now.src}`, target: '_blank', rel: 'noopener' }, 'Abrir no YouTube')),
+      h('p', { class: 'tiny' }, 'A trava costuma depender da internet ou do navegador: outra rede (o 4G do celular), outro navegador ou desligar a VPN costumam passar.'),
       gm ? 'Se nada disso der, envie a música como arquivo de áudio: toca para todos sem depender do YouTube.' : 'Se não resolver, avise o mestre.') : null);
 
   if (!gm) { setKids(listEl); return; }
-  const url = h('input', { placeholder: 'Link do YouTube (música, ambiente, chuva…)', 'aria-label': 'Link do YouTube' });
+  const url = h('input', { placeholder: 'Link do YouTube ou de um arquivo de áudio (.mp3, .ogg…)', 'aria-label': 'Link da faixa' });
   const title = h('input', { placeholder: 'Nome (opcional)', 'aria-label': 'Nome da faixa', maxlength: '120' });
   const add = async (e) => {
     e.preventDefault();
@@ -307,5 +307,5 @@ export function renderMusic(s) {
       h('div', { class: 'row gap wrap' },
         h('button', { class: 'btn primary sm', type: 'submit' }, '＋ Pôr na lista'),
         h('button', { class: 'btn sm', type: 'button', onclick: sendFile, title: 'MP3, OGG, WAV, M4A ou FLAC (até 40 MB)' }, '♫ Enviar áudio…'))),
-    h('p', { class: 'muted tiny' }, 'Vídeos do YouTube podem ter anúncio para quem não tem YouTube Premium, e alguns não deixam tocar fora do YouTube. Um áudio enviado toca sem anúncio e funciona sem internet.'));
+    h('p', { class: 'muted tiny' }, 'Vídeos do YouTube podem ter anúncio para quem não tem YouTube Premium, e alguns não deixam tocar fora do YouTube. Um áudio enviado (ou um link direto para um .mp3/.ogg) toca sem anúncio; o enviado funciona até sem internet. Músicas livres para baixar: a Biblioteca de áudio do YouTube Studio, o Pixabay Music e o Tabletop Audio (confira a licença de cada um).'));
 }

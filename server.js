@@ -52,6 +52,8 @@ const modelUrl = (v) => {
 };
 // Trilha sonora: um vídeo do YouTube (pelo id de 11 caracteres) ou um áudio enviado para a mesa
 const AUDIO_RE = /^\/uploads\/[a-f0-9]+\.(mp3|ogg|wav|m4a|flac)$/;
+// link direto para um arquivo de áudio em outro site (https, terminando em .mp3, .ogg…)
+const AUDIO_URL_RE = /^https:\/\/[^\s"'<>]{1,1000}\.(mp3|ogg|oga|opus|wav|m4a|flac|webm)(\?[^\s"'<>]*)?$/i;
 function youtubeId(v) {
   const s = String(v ?? '').trim();
   if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
@@ -1420,10 +1422,10 @@ const handlers = {
     if (m.list.length >= 100) throw new Error('A lista já tem 100 faixas: tire alguma antes');
     const src = String(p.url ?? '').trim();
     let item;
-    if (AUDIO_RE.test(src)) item = { kind: 'file', src };
+    if (AUDIO_RE.test(src) || AUDIO_URL_RE.test(src)) item = { kind: 'file', src };
     else {
       const id = youtubeId(src);
-      if (!id) throw new Error('Não reconheci esse link. Cole o link de um vídeo do YouTube (ou envie um arquivo de áudio).');
+      if (!id) throw new Error('Não reconheci esse link. Cole o link de um vídeo do YouTube ou de um arquivo de áudio (.mp3, .ogg…), ou envie o arquivo.');
       item = { kind: 'yt', src: id };
     }
     Object.assign(item, { id: uid(), title: str(p.title, 120).trim(), addedAt: Date.now() });
