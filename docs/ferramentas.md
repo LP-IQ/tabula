@@ -464,8 +464,10 @@ todos, o telão também.
   recarregue a página; se continuar, desligue a VPN e libere o site da mesa no bloqueador de anúncios ou na proteção
   contra rastreamento (o YouTube precisa dos cookies dele). Cada jogador com o problema faz o mesmo no aparelho
   dele. A aba também oferece **Tentar pelo youtube.com** (ou pelo modo de privacidade, o padrão). A trava costuma
-  depender da rede ou do navegador: outra rede (o 4G do celular, por exemplo) ou outro navegador costuma passar. Se
-  não resolver, use **♫ Enviar áudio…**: o arquivo toca sem depender do YouTube.
+  depender da rede ou do navegador: outra rede (o 4G do celular, por exemplo) ou outro navegador costuma passar. Para
+  saber de que lado está a trava, abra o [Teste do YouTube](https://lp-iq.github.io/tabula/teste-youtube.html): ele
+  toca um vídeo do mesmo jeito que a Trilha, fora da mesa. Se não resolver, use **♫ Enviar áudio…**: o arquivo toca
+  sem depender do YouTube.
 - **Onde achar música livre para baixar**: a Biblioteca de áudio do YouTube Studio, o Pixabay Music e o Tabletop
   Audio (ambientes feitos para RPG). Confira a licença de cada um. A Tábula não tira o áudio de vídeos do YouTube:
   isso vai contra as regras do YouTube e esbarra na mesma trava.

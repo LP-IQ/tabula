@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do YouTube · Tábula</title>
+<meta name="description" content="Confere se o player do YouTube toca neste navegador e nesta internet, fora da mesa.">
+<link rel="stylesheet" href="site.css">
+<style>
+  body { background: var(--lapis-deep); }
+  main { max-width: 760px; margin: 40px auto 80px; padding: 0 16px; }
+  .page { padding: 32px clamp(18px, 5vw, 48px) 40px; border-radius: 4px; }
+  h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 0 0 10px; }
+  .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 22px 0; }
+  .box { background: #fff8e4; border: 1px solid #2b201633; padding: 10px; border-radius: 4px; }
+  .box h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  .frame { aspect-ratio: 16 / 9; background: #000; }
+  .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .st { margin: 8px 0 0; font-size: .95rem; }
+  .ok { color: #2f6b2a; font-weight: 700; }
+  .bad { color: var(--rubric); font-weight: 700; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  form input { flex: 1; min-width: 220px; font: inherit; padding: 8px 10px; border: 1px solid #2b201655; border-radius: 3px; background: #fffdf5; }
+  form button { font: inherit; padding: 8px 14px; border: 0; border-radius: 3px; background: var(--rubric); color: #fff; cursor: pointer; }
+  #verdict { font-size: 1.05rem; padding: 12px 14px; border-left: 4px solid var(--gold); background: #fff8e4; }
+</style>
+</head>
+<body>
+<main>
+  <article class="page">
+    <h1>Teste do YouTube</h1>
+    <p>Esta página toca um vídeo do YouTube do mesmo jeito que a aba <b>Trilha</b> da Tábula, só que fora da mesa.
+      Ela serve para saber se a trava "Sign in to confirm you're not a bot" vem da mesa ou do seu navegador e da sua
+      internet. Clique em ▶ nos dois players.</p>
+    <form id="f"><input id="u" aria-label="Link do YouTube" placeholder="Cole um link do YouTube (opcional)"><button>Testar este link</button></form>
+    <div class="players">
+      <div class="box"><h2>Modo de privacidade (o padrão da Tábula)</h2><div class="frame"><div id="p0"></div></div><p class="st" id="s0">Carregando…</p></div>
+      <div class="box"><h2>youtube.com</h2><div class="frame"><div id="p1"></div></div><p class="st" id="s1">Carregando…</p></div>
+    </div>
+    <p id="verdict">Clique em ▶ num dos players.</p>
+    <h2>Como ler o resultado</h2>
+    <ul>
+      <li><b>Tocou aqui</b>: o YouTube funciona neste navegador e nesta internet. Atualize a mesa e use na Trilha o
+        endereço que tocou (o botão "Tentar pelo…" aparece na aba quando o YouTube trava).</li>
+      <li><b>Pediu "Sign in" aqui também</b>: a trava é do YouTube com este navegador ou esta internet, e nenhuma
+        mudança na mesa resolve. Tente outra rede (o 4G do celular), outro navegador, desligar a VPN, ou liberar os
+        cookies do YouTube no bloqueador ou na proteção contra rastreamento. Ou use áudios enviados na Trilha.</li>
+    </ul>
+    <p><a href="manual.html#trilha-sonora">Voltar ao manual: Trilha sonora</a></p>
+  </article>
+</main>
+<script>
+  const HOSTS = ['https://www.youtube-nocookie.com', 'https://www.youtube.com'];
+  const STATE = { '-1': 'não começou', 0: 'acabou', 1: 'tocando', 2: 'pausado', 3: 'carregando', 5: 'pronto para tocar' };
+  const ERR = { 2: 'link inválido', 5: 'erro do player', 100: 'vídeo não existe ou é privado', 101: 'o dono não deixa tocar fora do YouTube', 150: 'o dono não deixa tocar fora do YouTube', 153: 'erro de configuração (sem endereço de origem)' };
+  let id = 'dQw4w9WgXcQ', players = [], played = [false, false];
+  const parse = (s) => {
+    s = s.trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    try {
+      const u = new URL(s), host = u.hostname.replace(/^(www|m|music)\./, '');
+      const v = host === 'youtu.be' ? u.pathname.slice(1).split('/')[0] : u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/) || [])[1];
+      return /^[A-Za-z0-9_-]{11}$/.test(v || '') ? v : null;
+    } catch { return null; }
+  };
+  function verdict() {
+    const v = document.getElementById('verdict');
+    if (played[0] || played[1]) v.innerHTML = '<span class="ok">Tocou aqui.</span> O YouTube funciona neste navegador e nesta internet' + (played[0] && played[1] ? '.' : played[0] ? ', pelo modo de privacidade.' : ', pelo youtube.com.');
+  }
+  function make(i) {
+    const st = document.getElementById('s' + i);
+    st.textContent = 'Carregando…';
+    players[i] = new YT.Player('p' + i, {
+      width: '100%', height: '100%', videoId: id, host: HOSTS[i],
+      playerVars: { rel: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: () => { st.textContent = 'Pronto. Clique em ▶.'; },
+        onStateChange: (e) => {
+          st.textContent = 'Estado: ' + (STATE[e.data] || e.data);
+          if (e.data === 1) { played[i] = true; st.innerHTML = '<span class="ok">Tocando ✓</span>'; verdict(); }
+        },
+        onError: (e) => { st.innerHTML = '<span class="bad">Erro ' + e.data + '</span>: ' + (ERR[e.data] || 'desconhecido'); },
+      },
+    });
+  }
+  window.onYouTubeIframeAPIReady = () => { make(0); make(1); };
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = parse(document.getElementById('u').value);
+    if (!v) return alert('Não reconheci esse link do YouTube.');
+    id = v; played = [false, false];
+    document.getElementById('verdict').textContent = 'Clique em ▶ num dos players.';
+    players.forEach((p, i) => p.loadVideoById ? p.cueVideoById(id) : make(i));
+  });
+  setTimeout(() => {
+    if (!window.YT || !window.YT.Player) {
+      document.getElementById('verdict').innerHTML = '<span class="bad">O YouTube nem carregou.</span> Esta internet ou um bloqueador está barrando o youtube.com.';
+    }
+  }, 8000);
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
+</body>
+</html>

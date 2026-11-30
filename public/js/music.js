@@ -263,7 +263,7 @@ export function renderMusic(s) {
       h('div', { class: 'row gap wrap' },
         h('button', { class: 'btn sm', type: 'button', onclick: switchHost },
           `Tentar pelo ${ytHostName === HOSTS[0] ? 'youtube.com' : 'modo de privacidade (youtube-nocookie)'}`),
-        h('a', { class: 'btn sm ghost', href: `https://www.youtube.com/watch?v=${m.now.src}`, target: '_blank', rel: 'noopener' }, 'Abrir no YouTube')),
+        h('a', { class: 'btn sm ghost', href: 'https://lp-iq.github.io/tabula/teste-youtube.html', target: '_blank', rel: 'noopener', title: 'Toca um vídeo do mesmo jeito que a Trilha, fora da mesa' }, 'Teste do YouTube')),
       h('p', { class: 'tiny' }, 'A trava costuma depender da internet ou do navegador: outra rede (o 4G do celular), outro navegador ou desligar a VPN costumam passar.'),
       gm ? 'Se nada disso der, envie a música como arquivo de áudio: toca para todos sem depender do YouTube.' : 'Se não resolver, avise o mestre.') : null);
 

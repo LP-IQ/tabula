@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v6.3.4 — 30/11/2026
+- **Teste do YouTube** (https://lp-iq.github.io/tabula/teste-youtube.html): toca um vídeo do mesmo jeito que a Trilha,
+  pelos dois endereços (modo de privacidade e youtube.com), fora da mesa, e diz se tocou. Serve para saber se a trava
+  "not a bot" vem da mesa ou do navegador e da internet. A ajuda da Trilha aponta para ele.
+
 ## v6.3.3 — 30/11/2026
 - Trilha: aceita link direto para um arquivo de áudio em outro site (`https://…/faixa.mp3`, `.ogg`, `.opus`…), que toca
   como um áudio enviado, sem o player do YouTube.
