@@ -23,11 +23,11 @@ const mobile = window.matchMedia('(max-width: 820px)');
 const TABS = [
   { id: 'map', label: 'Mapa', icon: '🗺', mobileOnly: true },
   { id: 'sheet', label: 'Ficha', icon: '📜' },
-  { id: 'chat', label: 'Dados', icon: '🎲' },
-  { id: 'init', label: 'Iniciativa', icon: '⚔' },
-  { id: 'handouts', label: 'Segredos', icon: '✉' },
-  { id: 'journal', label: 'Diário', icon: '📖' },
-  { id: 'compendium', label: 'Compêndio', icon: '📚' },
+  { id: 'chat', label: 'Dados', icon: '🎲', ds: ['Canal', '📡'] },
+  { id: 'init', label: 'Iniciativa', icon: '⚔', ds: ['Combate', '⚔'] },
+  { id: 'handouts', label: 'Segredos', icon: '✉', ds: ['Arquivos', '🗂'] },
+  { id: 'journal', label: 'Diário', icon: '📖', ds: ['Diário', '📓'] },
+  { id: 'compendium', label: 'Compêndio', icon: '📚', dndOnly: true },
   { id: 'bestiary', label: 'Bestiário', icon: '🐉', gmOnly: true, dndOnly: true },
   { id: 'gm', label: 'Mestre', icon: '👑', gmOnly: true },
 ];
@@ -37,7 +37,11 @@ let unreadChat = 0;
 
 const system = () => app.state?.campaign?.system || 'dnd5e';
 function visibleTabs() {
-  return TABS.filter((t) => (!t.gmOnly || app.isGM) && (!t.dndOnly || system() === 'dnd5e'));
+  const ds = system() === 'deepspace';
+  // No Deep Space as abas ganham nomes de bordo (Iniciativa vira Combate etc.) e o compêndio sai:
+  // as regras do sistema ficam no botão 📖 Regras da ficha
+  return TABS.filter((t) => (!t.gmOnly || app.isGM) && (!t.dndOnly || !ds))
+    .map((t) => (ds && t.ds ? { ...t, label: t.ds[0], icon: t.ds[1] } : t));
 }
 
 // Cada sistema de jogo tem o próprio visual (o CSS troca as cores e as fontes por body[data-system])

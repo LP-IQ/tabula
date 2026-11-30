@@ -229,7 +229,7 @@ function hpState(hp, hpMax) {
 function viewFor(u) {
   const d = D();
   const gm = u.role === 'gm';
-  const users = d.users.map((x) => ({ id: x.id, name: x.name, role: x.role, color: x.color, online: online.has(x.id) }));
+  const users = d.users.map((x) => ({ id: x.id, name: x.name, role: x.role, color: x.color, dice: x.dice || null, online: online.has(x.id) }));
 
   const ds = isDS();
   const characters = d.characters.map((c) => (gm || c.ownerId === u.id ? c : {
@@ -574,6 +574,16 @@ const handlers = {
     if (p.password !== undefined) Object.assign(u, hashPw(validPassword(p.password)));
     if (p.role !== undefined && u.id !== user.id) u.role = ['gm', 'player', 'viewer'].includes(p.role) ? p.role : u.role;
     if (p.color !== undefined && /^#[0-9a-f]{6}$/i.test(p.color)) u.color = p.color;
+  },
+  // Aparência dos dados 3D de quem pede (todos veem os dados dele assim). null = a cor do jogador.
+  'user:dice'(user, p) {
+    const u = D().users.find((x) => x.id === user.id);
+    if (!u) throw new Error('Usuário não encontrado');
+    const hex = (v) => (v == null || v === '' ? null : /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : undefined);
+    const body = hex(p.body), ink = hex(p.ink);
+    if (body === undefined || ink === undefined) throw new Error('Cor inválida');
+    const mat = ['plastico', 'metal', 'cristal', 'pedra', 'neon'].includes(p.mat) ? p.mat : 'plastico';
+    u.dice = { body, ink, mat };
   },
   'user:delete'(user, p) {
     requireGM(user);

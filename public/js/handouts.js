@@ -1,5 +1,5 @@
 // Segredos (handouts): textos/imagens que o mestre libera para um jogador, alguns ou todos.
-import { app, emit } from './core.js';
+import { app, emit, sysText } from './core.js';
 import { $, h, chooseAndUpload, isEditingIn, setKids, toast } from './util.js';
 
 const pane = $('#pane-handouts');
@@ -31,7 +31,7 @@ function openImage(src) {
 function playerView(state) {
   const seen = seenSet();
   return [
-    h('div', { class: 'pane-title' }, h('h2', {}, 'Segredos'), h('span', { class: 'muted small' }, 'Só você vê o que é seu')),
+    h('div', { class: 'pane-title' }, h('h2', {}, sysText('Segredos', 'Arquivos')), h('span', { class: 'muted small' }, 'Só você vê o que é seu')),
     state.handouts.length ? null : h('p', { class: 'muted empty-state' }, 'Nada por aqui… ainda.'),
     state.handouts.map((x) => h('article', { class: 'handout' + (seen.has(x.id) ? '' : ' new') },
       h('header', {}, h('h3', {}, x.title), h('time', {}, dateLabel(x.createdAt))),
@@ -174,7 +174,7 @@ export function renderHandouts(state, isActive) {
     form.fillDest();
     const list = gmList(state);
     if (!pane.contains(form.el)) {
-      setKids(pane, h('div', { class: 'pane-title' }, h('h2', {}, 'Segredos')), form.el, list);
+      setKids(pane, h('div', { class: 'pane-title' }, h('h2', {}, sysText('Segredos', 'Arquivos'))), form.el, list);
     } else {
       $('#handout-list', pane).replaceWith(list);
     }

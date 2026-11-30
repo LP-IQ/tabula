@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## v6.1 — 29/11/2026
+**Novidades**
+- **Dados 3D**: toda rolagem joga dados 3D (d4, d6, d8, d10, d12, d20; o d100 como dois d10) no meio do mapa, para
+  todos que podem ver a rolagem, o telão também. O resultado continua vindo do servidor e o cartão aparece quando
+  os dados param. Dado descartado (vantagem, desvantagem, 4d6kh3) fica apagado. Até 14 dados por rolagem.
+  **Dados 3D** liga e desliga em cada aparelho (começa desligado se o sistema pede menos movimento).
+- **🎨 Meus dados**: estilos prontos, cor do dado, cor dos números e material (plástico, metal, cristal, pedra,
+  neon), com prévia e **Testar**. Todos veem os dados de cada um como ele escolheu (`user:dice`).
+- **Deep Space**: abas com nomes de bordo (Canal, Combate, Arquivos, Diário de bordo); sem a aba do compêndio, as
+  regras, profissões e itens ficam no botão **📖 Regras** da ficha (janela no computador, tela cheia no celular).
+
+**Correções**
+- A tela de entrada (configuração da mesa e login) cortava o cartão em telas baixas, como num notebook com zoom de
+  125%: agora o cartão fica mais compacto e a página rola.
+
 ## v6.0 — 27/11/2026
 **Novidades**
 - **Várias campanhas na mesma mesa**, cada uma com fichas, cenas, chat, diário, compêndio, iniciativa, calendário e

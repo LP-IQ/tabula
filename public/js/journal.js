@@ -1,5 +1,5 @@
 // Diário do grupo: todos leem e escrevem; cada um edita/apaga o que escreveu (o mestre pode tudo).
-import { app, emit } from './core.js';
+import { app, emit, sysText } from './core.js';
 import { $, h, avatar, chooseAndUpload, openImage, setKids, isEditingIn } from './util.js';
 
 const pane = $('#pane-journal');
@@ -81,7 +81,7 @@ export function renderJournal(state) {
     if (canWrite && !form) buildForm();
     listEl = h('div', { class: 'stack' });
     setKids(pane,
-      h('div', { class: 'pane-title' }, h('h2', {}, 'Diário do grupo'), h('span', { class: 'muted small' }, 'Todos leem e escrevem')),
+      h('div', { class: 'pane-title' }, h('h2', {}, sysText('Diário do grupo', 'Diário de bordo')), h('span', { class: 'muted small' }, 'Todos leem e escrevem')),
       canWrite ? form.el : null,
       listEl);
   }

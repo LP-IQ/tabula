@@ -10,6 +10,8 @@ Bem-vindo à mesa! Não precisa instalar nada: só o navegador (PC ou celular).
 2. Escolha seu nome na lista e digite a senha que o mestre te passou.
 
 No celular, as abas ficam embaixo: **Mapa · Ficha · Dados · Iniciativa · Segredos · Diário · Compêndio**.
+Numa campanha de Deep Space elas mudam de nome: **Mapa · Ficha · Canal · Combate · Arquivos · Diário** (as regras do
+sistema ficam no botão **📖 Regras** da ficha).
 
 ## Mapa
 
@@ -78,6 +80,10 @@ No celular, as abas ficam embaixo: **Mapa · Ficha · Dados · Iniciativa · Seg
 - 20 natural fica verde; 1 natural, vermelho.
 - Toda rolagem (sua, dos outros e do mestre) aparece num **cartão ao lado do mapa** por alguns segundos.
   Para desligar: *Dados → Rolagens na tela*.
+- Os dados também **caem na tela em 3D** e o cartão aparece quando eles param. Para desligar neste aparelho:
+  *Dados → Dados 3D*.
+- **🎨 Meus dados** muda a cor, a cor dos números e o material (plástico, metal, cristal, pedra ou neon) dos seus
+  dados. Todos na mesa veem os seus dados assim.
 
 ## Iniciativa
 

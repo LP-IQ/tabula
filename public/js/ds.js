@@ -4,6 +4,7 @@ import { app, emit, bus } from './core.js';
 import { h, debounce, chooseAndUpload, avatar, isEditingIn, toast, setKids, openModal } from './util.js';
 import { focusToken } from './map.js';
 import { modelControls } from './model-ui.js';
+import { openWindow, isMobile } from './windows.js';
 
 // ------------------------------------------------------------------ dados
 export let DSD = null;
@@ -379,6 +380,7 @@ export function createDsSheet(pane, opts = {}) {
                 else toast('Esse personagem não está na cena atual');
               },
             }, '◎ Achar no mapa'),
+            h('button', { class: 'link', title: 'Testes, profissões, itens e níveis de acesso', onclick: openRules }, '📖 Regras'),
             opts.inWindow ? null : h('button', {
               class: 'link desk-only', title: 'Abrir esta ficha numa janela por cima do mapa',
               onclick: () => document.body.dispatchEvent(new CustomEvent('open-char', { detail: c.id })),
@@ -472,7 +474,21 @@ export function dsTokenParts(t, sceneId, upd) {
     notes);
 }
 
-// ------------------------------------------------------------------ compêndio: a nave
+// ------------------------------------------------------------------ regras (o Deep Space não tem compêndio)
+// No computador abre numa janela que fica por cima do mapa; no celular, por cima da tela
+export function openRules() {
+  if (isMobile()) {
+    // começa do topo (sem isso o foco ia para o primeiro botão lá no meio da lista)
+    const m = openModal('Regras do Deep Space', shipBrowser());
+    m.el.querySelector('.modal-head button')?.focus();
+    m.body.scrollTop = 0;
+    m.el.querySelector('.modal').scrollTop = 0;
+    return m;
+  }
+  openWindow({ key: 'ds-rules', title: '📖 Regras do Deep Space', content: shipBrowser(), width: 460, height: 640 });
+}
+
+// ------------------------------------------------------------------ regras, profissões e itens da nave
 export function shipBrowser() {
   const mine = () => (app.isGM ? app.state.characters : app.myCharacters());
   const give = async (id) => {

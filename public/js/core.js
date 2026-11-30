@@ -54,3 +54,6 @@ export function rollD20(bonus, label) {
   setAdv('normal');
   return doRoll(formula, label + suffix);
 }
+
+// Nome de uma coisa da mesa no sistema da campanha aberta: sysText('Iniciativa', 'Combate')
+export const sysText = (dnd, ds) => (app.state?.campaign?.system === 'deepspace' ? ds : dnd);

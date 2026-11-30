@@ -16,6 +16,7 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 [Multiclasse](#multiclasse) ·
 [Equipamento e mochila](#equipamento-e-mochila) ·
 [Dados](#dados) ·
+[Meus dados](#-meus-dados) ·
 [Iniciativa](#iniciativa) ·
 [Segredos e fila de memórias](#segredos-e-fila-de-memórias) ·
 [Diário e compêndio](#diário-e-compêndio) ·
@@ -366,7 +367,23 @@ No computador, **arraste** itens da mochila para os espaços, de um espaço para
 
 - **Rolagem secreta**: só você e o mestre veem. 👑 Para o mestre, **rolagem oculta**: só ele vê.
 - Toda rolagem aparece num **cartão ao lado do painel**, para todos que podem vê-la. Desligue em **Rolagens na tela**.
-- Os dados são rolados no servidor, então ninguém consegue "escolher" o resultado.
+- Os resultados também aparecem como **dados 3D** que caem no meio do mapa, para todos que podem ver a rolagem
+  (o telão também). O cartão só aparece quando os dados param. Desligue em **Dados 3D** (vale só para o aparelho em
+  que você desligou). Numa rolagem com vantagem ou desvantagem, o dado descartado fica apagado. O d100 cai como dois
+  d10 (dezenas e unidades). Rolagens com mais de 14 dados mostram só os 14 primeiros.
+- Os dados são rolados no servidor, então ninguém consegue "escolher" o resultado: a animação só mostra o número
+  que o servidor sorteou.
+
+### 🎨 Meus dados
+
+Na aba Dados (no Deep Space, **Canal**), **🎨 Meus dados** abre o editor dos seus dados 3D:
+
+- **Estilos prontos**: Minha cor (a sua cor na mesa, o padrão), Marfim, Obsidiana, Ouro, Rubi, Gelo, Jade e
+  Casco da nave.
+- **Dado** e **Números**: as duas cores, do jeito que quiser.
+- **Material**: Plástico, Metal, Cristal, Pedra ou Neon (os números brilham).
+- **🎲 Testar** joga dados de mentira só na sua tela; **Salvar** guarda. Todos na mesa passam a ver os **seus**
+  dados com essa aparência.
 - No **Deep Space**, o d10 vem primeiro e não há vantagem nem desvantagem. Os testes com atributo e perícia saem da
   ficha (veja [Deep Space](#deep-space)).
 
@@ -492,7 +509,8 @@ A data e a hora do mundo ficam no topo da tela, para todos. 👑 Clique nelas pa
 
 Nas campanhas de **Deep Space**, a mesa muda de cara: casco escuro e luz âmbar de painel. A ficha passa a ser a do
 sistema, os testes são de **d10** e o mapa ganha **áreas restritas**. O resto continua igual: mapa, névoa, Vista 3D,
-desenhos, segredos, diário, compêndio de páginas, iniciativa e telão. A aba do Bestiário some (ela é do D&D).
+dados 3D, desenhos, segredos, diário, iniciativa e telão, só que com nomes de bordo nas abas (veja
+[Abas e regras](#abas-e-regras)). As abas do Compêndio e do Bestiário somem (elas são do D&D).
 
 ### A ficha
 
@@ -539,8 +557,8 @@ também vale para os testes.
   marque **⚕ Super KitPS: 2º teste no turno** e uma carga é gasta sozinha.
 - **Chave de Autorização Especial**: abre as áreas **Especiais** do mapa, para quem estiver com ela (dá para passar a
   chave para outro personagem).
-- **📚 Compêndio → 🧰 Regras e itens**: como funcionam os testes, as profissões e os itens da nave, com
-  **＋ Mochila** para pegar um item.
+- **📖 Regras** (na ficha): como funcionam os testes, as profissões e os itens da nave, com **＋ Mochila** para
+  pegar um item.
 
 ### Áreas restritas (👑)
 
@@ -561,9 +579,15 @@ Toque no token de um NPC para marcar a **Saúde** e a **Sanidade** dele, rolar u
 escrever **notas** e trocar a imagem. Os jogadores veem a barra do token e se ele caiu, mas não as trilhas. Um
 tripulante importante pode virar **personagem sem dono**, com a ficha completa.
 
-### Iniciativa e relógio
+### Abas e regras
 
-- A iniciativa rola **1d10**, com **+1** para quem tem **Velocidade** como especialização.
+No Deep Space as abas têm nomes de bordo: **Canal** (dados e conversa), **Combate** (a iniciativa), **Arquivos**
+(os segredos) e **Diário** (o diário de bordo). Não há compêndio: as regras do sistema ficam no botão
+**📖 Regras** da ficha (no computador abre numa janela por cima do mapa).
+
+### Combate e relógio
+
+- A ordem do combate rola **1d10**, com **+1** para quem tem **Velocidade** como especialização.
 - O relógio do topo usa o calendário comum, no ano 2219. 👑 Troque o ano e os nomes dos meses na janela do relógio.
   Não há descansos.
 

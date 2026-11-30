@@ -8,6 +8,37 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.1 — Dados 3D (29/11/2026)
+
+<img src="img/dados-3d.png" alt="Dados 3D de d4 a d20 e um d100 caídos no meio do mapa" width="380" align="right">
+
+**Os dados caem na mesa.** Toda rolagem agora joga dados 3D no meio do mapa, na tela de todos que podem ver aquela
+rolagem (o telão também): d4, d6, d8, d10, d12, d20 e o d100 como dois d10. O resultado continua sendo sorteado no
+servidor; os dados só rolam até mostrar o número certo, e o cartão com a conta aparece quando eles param. Na
+vantagem e na desvantagem, o dado descartado fica apagado.
+
+**Cada um com os seus dados.** Em **🎨 Meus dados** você escolhe um estilo pronto (Marfim, Obsidiana, Ouro, Rubi,
+Gelo, Jade, Casco da nave) ou as suas cores e o material: plástico, metal, cristal, pedra ou neon. Todos veem os
+seus dados do jeito que você escolheu. Sem escolher nada, eles saem na sua cor da mesa.
+
+**Deep Space com cara de nave.** As abas ganharam nomes de bordo: **Canal** (dados e conversa), **Combate**,
+**Arquivos** e **Diário de bordo**. O compêndio saiu; as regras, profissões e itens do sistema ficam no botão
+**📖 Regras** da ficha.
+
+**A tela de entrada cabe em telas baixas.** Num notebook com zoom de 125% não precisa mais diminuir o zoom para
+entrar: o cartão fica mais compacto e, se ainda assim não couber, a página rola.
+
+**Experimente:**
+1. Na aba **Dados** (ou **Canal**), clique em **🎨 Meus dados**, escolha um estilo e clique em **🎲 Testar**.
+2. **Salve** e role um d20: os outros veem os seus dados com a cor que você escolheu.
+3. Para desligar a animação num aparelho, desmarque **Dados 3D**.
+
+<br clear="right">
+
+Veja no manual: [Dados](ferramentas.md#dados) e [Meus dados](ferramentas.md#-meus-dados)
+
+---
+
 ## v6.0 — Campanhas e Deep Space (27/11/2026)
 
 <img src="img/deep-space.png" alt="Ficha do Deep Space com um teste de d10 que passou" width="380" align="right">

@@ -35,8 +35,11 @@ public/js/
   ds.js              Deep Space: ficha (createDsSheet), teste, trilhas, itens, painel do NPC, compêndio da nave
   campaigns.js       escolher/criar campanha (tela depois do login e seção do painel do mestre)
   map3d.js           Vista 3D (three.js): tabuleiro, miniaturas .glb ou de papelão, câmera, arrasto — só carrega ao ligar
+  dice3d.js          dados 3D (three.js): formas d4–d20, números nas faces, animação que termina no resultado do
+                     servidor, estilos e materiais, prévia do editor — só carrega na primeira rolagem
+  dice-ui.js         liga/desliga os dados 3D (localStorage) e o editor 🎨 Meus dados (user:dice)
   model-ui.js        controles da miniatura 3D (enviar .glb, tamanho, giro) usados na ficha, no token e no bestiário
-public/vendor/three/ three.js 0.170 (MIT) e os complementos usados (OrbitControls, GLTFLoader, Draco, Meshopt)
+public/vendor/three/ three.js 0.170 (MIT) e os complementos usados (OrbitControls, GLTFLoader, Draco, Meshopt, RoomEnvironment)
 public/modelos/      miniatura de exemplo (gerada por tools/gerar-miniatura-exemplo.py)
   gm.js              painel do mestre (cenas, tokens, usuários, backups)
   bestiary.js        bestiário: bloco de estatísticas, editor, biblioteca SRD, ajuste de ND, colocar no mapa
@@ -167,6 +170,20 @@ com as próprias fichas) e o Deep Space (profissão, teste, itens com cargas, á
 - Os `.bat` precisam de CRLF; o `.gitattributes` os guarda como estão (`-text`), e o ZIP do GitHub sai certo.
 - Os `.sh` precisam de LF e da permissão de execução: ao criar um novo, `git update-index --chmod=+x arquivo.sh`.
   O `instalar.sh` e o `atualizar.sh` também rodam `chmod +x *.sh`, para o caso de o descompactador tirar a permissão.
+
+## Dados 3D
+
+- O servidor continua sorteando tudo (`server/dice.js`). Quando chega uma mensagem de rolagem, `chat.js` chama
+  `throwFor(m)` (`dice-ui.js`), que carrega `dice3d.js` e joga os dados das partes `dice` da rolagem
+  (`diceFromRoll`: o d100 vira dois d10, dezenas e unidades; dados de outros tamanhos não aparecem).
+- Cada dado é um poliedro montado a partir dos vértices (`hull`), com um material por face e o número desenhado num
+  canvas. Para cada valor há uma orientação final (`target`): a face (no d4, o vértice) para cima e o número de pé.
+  A animação rola o dado pelo chão até essa orientação, então o número que fica para cima é sempre o do servidor.
+  `selfCheck()` confere isso para todos os dados e valores (tem que dar `worst: 0`).
+- O relógio da animação começa no primeiro quadro desenhado (no primeiro dado, o navegador ainda prepara os
+  materiais). `tuning.hold` é quanto tempo os dados ficam parados; os testes aumentam para tirar foto.
+- A aparência fica no usuário (`users[].dice = { body, ink, mat }`, `null` = cor do jogador), mudada por
+  `user:dice` e enviada a todos em `state.users`, para cada um ver os dados dos outros como eles escolheram.
 
 ## Página do projeto
 

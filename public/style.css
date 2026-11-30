@@ -102,7 +102,7 @@ label.row { flex-direction: row; align-items: center; gap: 8px; }
 /* ----------------------------------------------------------- login */
 .login {
   height: 100%;
-  display: grid; place-items: center;
+  display: flex; overflow-y: auto;   /* tela baixa: a página rola, em vez de cortar o cartão */
   padding: 20px;
   background:
     radial-gradient(1200px 600px at 50% -10%, #3a2e1a55, transparent 60%),
@@ -110,6 +110,7 @@ label.row { flex-direction: row; align-items: center; gap: 8px; }
     var(--bg);
 }
 .login-card {
+  margin: auto;                       /* centraliza sem cortar quando não cabe */
   width: min(380px, 100%);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -119,6 +120,18 @@ label.row { flex-direction: row; align-items: center; gap: 8px; }
   box-shadow: 0 20px 60px #0008;
 }
 .login-card form { display: flex; flex-direction: column; gap: 14px; }
+/* notebook com a tela pequena (ou zoom de 125%): tudo mais junto */
+@media (max-height: 760px) {
+  .login { padding: 10px; }
+  .login-card { padding: 18px 22px; gap: 10px; border-radius: 12px; }
+  .login-card form { gap: 10px; }
+  .login-card .brand h1 { font-size: 1.5rem; }
+  .login-card .brand svg { width: 28px; height: 28px; }
+  .login-card .hint { padding: 7px 10px; font-size: .85rem; }
+  .login-card .sys-blurb, .login-card .hint.small { display: none; }
+  .login-card .sys-option { padding: 8px 10px; }
+}
+.login-card > p { margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--gold); }
 .brand svg { width: 34px; height: 34px; }
 .brand h1 { font-size: 1.9rem; color: var(--text); }
@@ -1357,3 +1370,23 @@ button.ds-mark:hover { background: var(--panel-2); }
 .ds-tp .row select { flex: 1; min-width: 0; }
 body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a1005; }
 .sys-option .sys-mark.sys-dnd b { display: none; }
+
+/* =====================================================================
+   Dados 3D: a tela onde os dados caem e o editor "Meus dados"
+   ===================================================================== */
+.dice3d { position: fixed; inset: 0; z-index: 145; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.dice3d.on { opacity: 1; }
+.dice-preview { height: 150px; border-radius: var(--radius); background: radial-gradient(circle at 50% 40%, #ffffff14, transparent 70%), var(--bg-2, #00000030); overflow: hidden; }
+.dice-preview canvas { display: block; width: 100% !important; height: 100% !important; }
+.dice-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.dice-preset {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px;
+  background: none; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .78rem; color: var(--muted);
+}
+.dice-preset:hover { border-color: var(--gold); color: var(--text); }
+.dice-preset .swatch {
+  width: 30px; height: 30px; display: grid; place-items: center; font: 700 .72rem var(--display);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.dice-editor input[type=color] { width: 54px; height: 32px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+.dice-editor .seg-btn.on { color: var(--gold); }

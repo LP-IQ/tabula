@@ -21,7 +21,7 @@ e os guias para ler no navegador.
 | 🎒 **Equipamento** | Boneco com os espaços do corpo (cabeça, mãos, anéis, armadura…), mochila, armas de duas mãos e versáteis, sintonia (3 itens), carga e **CA e ataques calculados pelo equipamento**. Cada item tem um desenho do tipo dele, trocável pela arte final |
 | ⧉ **Ficha em janela** | A ficha abre numa janela por cima do mapa (dois cliques no token); o mestre pode abrir várias lado a lado |
 | 🔮 **Mais na ficha** | Multiclasse, PV pela classe (rolar ou média a cada nível), condições (aparecem no token), inspiração, testes contra a morte, espaços de magia, dados de vida, XP e moedas, aspecto mágico e anel |
-| 🎲 **Dados** | Rolados no servidor: `1d20+5`, `2d6+1d4`, vantagem/desvantagem, rolagem secreta. Cada rolagem aparece num pop-up para todos |
+| 🎲 **Dados** | Rolados no servidor: `1d20+5`, `2d6+1d4`, vantagem/desvantagem, rolagem secreta. Os dados **caem na tela em 3D** para todos, com a cor e o material que cada jogador escolheu, e o resultado aparece num cartão |
 | ⚔ **Iniciativa** | Ordem de turnos visível no topo do mapa para todos |
 | ✉ **Segredos** | Textos e imagens que o mestre libera só para um jogador (ou alguns, ou todos), e uma **fila de memórias** para liberar uma por vez |
 | 🕰 **Calendário** | Data e hora do mundo no topo (Harptos por padrão, editável), descanso curto e longo para o grupo |
@@ -81,4 +81,4 @@ Código sob licença MIT. A biblioteca de monstros, magias e itens (`public/data
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/legalcode).
 Dados estruturados do projeto [5e-bits/5e-database](https://github.com/5e-bits/5e-database) (MIT).
 A tradução das magias e do equipamento para o português é da Tábula e segue a mesma licença CC-BY-4.0.
-A Vista 3D usa o [three.js](https://threejs.org) 0.170 (licença MIT), incluído em `public/vendor/three`.
+A Vista 3D e os dados 3D usam o [three.js](https://threejs.org) 0.170 (licença MIT), incluído em `public/vendor/three`.

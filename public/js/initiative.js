@@ -1,5 +1,5 @@
 // Rastreador de iniciativa (Initiative Tracker).
-import { app, emit } from './core.js';
+import { app, emit, sysText } from './core.js';
 import { $, h, avatar, isEditingIn, setKids } from './util.js';
 
 const pane = $('#pane-init');
@@ -71,7 +71,7 @@ export function renderInitiative(state) {
 
   setKids(pane, 
     h('div', { class: 'pane-title' },
-      h('h2', {}, 'Iniciativa'),
+      h('h2', {}, sysText('Iniciativa', 'Combate')),
       h('span', { class: 'chip' + (ini.active ? ' live' : '') }, ini.active ? `Rodada ${ini.round}` : 'Fora de combate')),
     myTurn ? h('div', { class: 'your-turn' }, 'É a sua vez!') : null,
     list,

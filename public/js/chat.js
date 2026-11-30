@@ -1,6 +1,7 @@
 // Dados e conversa: rolagens compartilhadas, mensagens, rolagem secreta.
 import { app, emit, doRoll, rollD20, bus, setAdv, setPrivate } from './core.js';
 import { $, h, timeLabel, setKids } from './util.js';
+import { dice3dOn, setDice3d, throwFor, openDiceEditor } from './dice-ui.js';
 
 const pane = $('#pane-chat');
 let log, input, privToggle;
@@ -39,7 +40,12 @@ export function initChat(unreadCb) {
           h('input', {
             type: 'checkbox', checked: popupsOn(),
             onchange: (e) => { try { localStorage.setItem('tabula.popups', e.target.checked ? '1' : '0'); } catch { /* ok */ } },
-          }), 'Rolagens na tela'))),
+          }), 'Rolagens na tela'),
+        h('label', { class: 'mini toggle', title: 'Os dados caem na tela a cada rolagem (vale só neste aparelho)' },
+          h('input', { type: 'checkbox', checked: dice3dOn(), onchange: (e) => setDice3d(e.target.checked) }), 'Dados 3D'),
+        app.state?.me?.role !== 'viewer' ? h('button', {
+          class: 'btn ghost sm', type: 'button', title: 'Cor, números e material dos seus dados', onclick: openDiceEditor,
+        }, '🎨 Meus dados') : null)),
     h('form', {
       class: 'chat-form',
       onsubmit: (e) => { e.preventDefault(); send(); },
@@ -129,8 +135,12 @@ function popupsOn() {
   try { return localStorage.getItem('tabula.popups') !== '0'; } catch { return true; }
 }
 let popBox = null;
-function showRollPopup(m) {
-  if (m.type !== 'roll' || !popupsOn()) return;
+async function showRollPopup(m) {
+  if (m.type !== 'roll') return;
+  // com os dados 3D, o cartão aparece quando eles param (para não estragar a surpresa)
+  const wait = await throwFor(m);
+  if (!popupsOn()) return;
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait + 120));
   if (!popBox) {
     popBox = h('div', { class: 'roll-pops', 'aria-live': 'polite' });
     document.body.append(popBox);

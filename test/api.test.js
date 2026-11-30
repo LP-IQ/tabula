@@ -515,6 +515,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const st = await (await fetch(URL + '/api/status')).json();
   check(st.campaign.system === 'dnd5e' && st.campaign.name, 'a tela de entrada sabe o sistema da campanha aberta');
 
+  // ---------- v6.1: dados 3D (aparência de cada jogador)
+  check((await call(p, 'user:dice', { body: '#B3122E', ink: '#fff4e0', mat: 'cristal' })).ok, 'jogador escolhe a aparência dos dados');
+  await wait(40);
+  const pd = gm.last.users.find((u) => u.id === p.last.me.id).dice;
+  check(pd && pd.body === '#b3122e' && pd.mat === 'cristal', 'o mestre vê os dados do jogador com a aparência escolhida');
+  check(!(await call(p, 'user:dice', { body: 'vermelho' })).ok, 'cor inválida é recusada');
+  check((await call(p, 'user:dice', { body: null, ink: null, mat: 'xyz' })).ok && (await wait(30), p.last.users.find((u) => u.id === p.last.me.id).dice.mat === 'plastico'),
+    'sem cor volta para a cor do jogador; material desconhecido vira plástico');
+
   a.close();
   gm.close(); p.close();
   server.close();
