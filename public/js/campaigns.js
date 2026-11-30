@@ -5,7 +5,7 @@ import { h, setKids, toast } from './util.js';
 
 export const SYSTEMS = [
   { id: 'dnd5e', name: 'D&D 5e', blurb: 'Fichas com classes e magias, bestiário do SRD, d20.' },
-  { id: 'deepspace', name: 'Deep Space', blurb: 'Tripulação da nave de carga, testes de d10, Saúde e Sanidade, áreas restritas.' },
+  { id: 'deepspace', name: 'Deep Space', blurb: 'Tripulação da nave de carga, testes de d10, Saúde e Sanidade, áreas restritas.', by: 'criado por João Salvador' },
 ];
 const SYS = Object.fromEntries(SYSTEMS.map((s) => [s.id, s]));
 const when = (ts) => (ts ? new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'nunca aberta');
@@ -27,7 +27,8 @@ export function systemChoice(name = 'sys', selected = 'dnd5e') {
       h('input', { type: 'radio', name, value: s.id, checked: s.id === selected }),
       systemMark(s.id),
       h('span', { class: 'sys-name' }, s.name),
-      h('span', { class: 'sys-blurb' }, s.blurb))));
+      h('span', { class: 'sys-blurb' }, s.blurb),
+      s.by ? h('span', { class: 'sys-by' }, s.by) : null)));
   return fixSvg(wrap);
 }
 const chosen = (root, name = 'sys') => root.querySelector(`input[name="${name}"]:checked`)?.value || 'dnd5e';

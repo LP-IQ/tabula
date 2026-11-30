@@ -1177,6 +1177,8 @@ body.viewer .map3d-hint { display: none; }
 .sys-option .sys-mark.sys-dnd svg { width: 26px; height: 26px; }
 .sys-name { font-weight: 700; }
 .sys-blurb { font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.sys-by { font-size: .72rem; color: var(--muted); font-style: italic; }
+.ds-credit { margin: 0; font-style: italic; }
 .sys-option.dnd5e { background: linear-gradient(140deg, #2a2133, #1d1922); }
 .sys-option.deepspace { background: linear-gradient(140deg, #131b22, #0b1015); border-radius: 4px; }
 .sys-option:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }

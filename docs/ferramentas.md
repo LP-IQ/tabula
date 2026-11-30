@@ -34,7 +34,7 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 ![Tela "Qual campanha hoje?" com uma campanha de Deep Space e uma de D&D 5e](img/campanhas.png)
 
 A mesa guarda **várias campanhas**, e cada uma é de um **sistema de jogo**: **D&D 5e** ou **Deep Space** (o sistema
-de ficção científica de um amigo do grupo, com a ficha e os testes dele; veja o capítulo [Deep Space](#deep-space)).
+de ficção científica criado por João Salvador, com a ficha e os testes dele; veja o capítulo [Deep Space](#deep-space)).
 Só uma campanha fica aberta por vez, e os jogadores entram sempre na que estiver aberta.
 
 - **Depois de entrar**, o mestre vê **Qual campanha hoje?**. Toque numa campanha para abri-la. A que já está aberta
@@ -519,6 +519,9 @@ A data e a hora do mundo ficam no topo da tela, para todos. 👑 Clique nelas pa
 ## Deep Space
 
 ![Ficha do Deep Space com o teste de Força + Mecânica e o cartão "Passou" ao lado do mapa](img/deep-space.png)
+
+> O **Deep Space** é um sistema criado por **João Salvador**, inspirado em outros sistemas de RPG. A Tábula só
+> traz as regras dele para a mesa.
 
 Nas campanhas de **Deep Space**, a mesa muda de cara: casco escuro e luz âmbar de painel. A ficha passa a ser a do
 sistema, os testes são de **d10** e o mapa ganha **áreas restritas**. O resto continua igual: mapa, névoa, Vista 3D,

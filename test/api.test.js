@@ -180,6 +180,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await wait(50);
   check(!p.last.scene.tokens.some((t) => t.name === 'Espreitador') && p.last.scene.tokens.some((t) => t.characterId === cT.id),
     'névoa esconde NPC do jogador, mas não o próprio personagem');
+  {
+    const moved = [];
+    p.on('token:moved', (m) => moved.push(m));
+    const esp = gm.last.scene.tokens.find((t) => t.name === 'Espreitador');
+    await call(gm, 'token:move', { sceneId: sid, id: esp.id, x: 1410, y: 1400 });
+    await wait(50);
+    check(!moved.some((m) => m.id === esp.id), 'jogador não recebe o movimento de NPC debaixo da névoa');
+    p.off('token:moved');
+  }
   await call(gm, 'fog:op', { sceneId: sid, op: 'reveal', shape: 'rect', x: 1300, y: 1300, w: 300, h: 300 });
   await wait(50);
   check(p.last.scene.tokens.some((t) => t.name === 'Espreitador'), 'revelar a área mostra o NPC');
@@ -393,6 +402,22 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const badUp = await upGlb(Buffer.from('isto nao e um modelo'), 'falso.glb');
   check(goodUp.status === 200 && /^\/uploads\/[a-f0-9]+\.glb$/.test(goodUp.body.url) && badUp.status === 400,
     'envio de modelo .glb: arquivo de verdade aceito, arquivo falso com extensão .glb recusado');
+  // imagens: a assinatura do arquivo precisa bater com o tipo
+  const upImg = async (buf, type, name) => {
+    const fd = new FormData();
+    fd.append('file', new Blob([buf], { type }), name);
+    const r = await fetch(URL + '/api/upload', { method: 'POST', headers: { 'x-token': lp.body.token }, body: fd });
+    return { status: r.status, body: await r.json() };
+  };
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ffff3f0005fe02fea7d6a4a00000000049454e44ae426082', 'hex');
+  const okPng = await upImg(png, 'image/png', 'ponto.png');
+  const fakePng = await upImg(Buffer.from('<html><script>alert(1)</script></html>'), 'image/png', 'falso.png');
+  check(okPng.status === 200 && fakePng.status === 400, 'imagem: PNG de verdade aceito, página disfarçada de PNG recusada');
+  const pngAsJpg = await upImg(png, 'image/jpeg', 'foto.jpg');
+  check(pngAsJpg.status === 200 && pngAsJpg.body.url.endsWith('.png'), 'PNG com nome de .jpg é aceito e guardado como .png');
+  const hdr = await fetch(URL + okPng.body.url);
+  check(hdr.headers.get('x-content-type-options') === 'nosniff' && hdr.headers.get('x-frame-options') === 'DENY',
+    'arquivos e páginas vão com nosniff e sem permissão para abrir dentro de outro site');
   const served = await fetch(URL + goodUp.body.url);
   check(served.ok && (await served.arrayBuffer()).byteLength === realGlb.length, 'o modelo enviado é servido de volta');
   await call(p, 'character:update', { id: cT.id, patch: { model: goodUp.body.url, modelScale: 9, modelTurn: 100 } });

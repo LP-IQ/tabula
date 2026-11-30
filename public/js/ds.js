@@ -1,4 +1,5 @@
-// Deep Space (sistema do amigo do grupo): dados, ficha, teste de d10, trilhas e itens da nave.
+// Deep Space — sistema criado por João Salvador, inspirado em outros sistemas de RPG. Aqui: dados, ficha,
+// teste de d10, trilhas e itens da nave.
 // Os nomes, profissões e itens vêm de /data/deepspace.json (o mesmo arquivo que o servidor usa).
 import { app, emit, bus } from './core.js';
 import { h, debounce, chooseAndUpload, avatar, isEditingIn, toast, setKids, openModal } from './util.js';
@@ -506,6 +507,7 @@ export function shipBrowser() {
     if (await emit('item:addMany', { charId: target.id, items: [catalogItem(id)] })) toast(`${ITEM[id].name} na mochila de ${target.name}`, 'ok');
   };
   return h('div', { class: 'stack ds-ref' },
+    h('p', { class: 'ds-credit muted small' }, 'Deep Space é um sistema criado por João Salvador, inspirado em outros sistemas de RPG. A Tábula só traz as regras dele para a mesa.'),
     h('details', { class: 'block', open: true }, h('summary', {}, 'Como funcionam os testes'),
       h('div', { class: 'stack small' },
         h('p', {}, 'Todo teste é 1d10 com um ', h('b', {}, 'atributo'), ' mais uma ', h('b', {}, 'perícia, habilidade ou sentido'),

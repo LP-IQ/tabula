@@ -303,6 +303,12 @@ function canSeeMsg(user, m) {
 // --------------------------------------------------------------- app http
 const app = express();
 app.disable('x-powered-by');
+// o navegador não "adivinha" o tipo de um arquivo enviado e a mesa não abre dentro de outro site
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
 const smallJson = express.json({ limit: '1mb' });
 app.use((req, res, next) => (req.path === '/api/restore' ? next() : smallJson(req, res, next)));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -373,6 +379,16 @@ const EXT = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 
 const isGlb = (file) => /\.glb$/i.test(file.originalname || '')
   && ['model/gltf-binary', 'application/octet-stream', ''].includes(file.mimetype || '');
 const fileExt = (file) => EXT[file.mimetype] || (isGlb(file) ? '.glb' : null);
+// Tipo real do arquivo pela assinatura (primeiros bytes); null se não for nenhum dos aceitos
+function sniffType(b) {
+  const at = (s, off = 0) => b.length >= off + s.length && b.toString('latin1', off, off + s.length) === s;
+  if (at('glTF')) return '.glb';
+  if (at('\x89PNG\r\n\x1a\n')) return '.png';
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return '.jpg';
+  if (at('GIF87a') || at('GIF89a')) return '.gif';
+  if (at('RIFF') && at('WEBP', 8)) return '.webp';
+  return null;
+}
 const upload = multer({
   storage: multer.diskStorage({
     destination: store.UPLOADS,
@@ -388,21 +404,26 @@ app.post('/api/upload', auth, (req, res) => {
       return res.status(400).json({ error: msg });
     }
     if (!req.file) return res.status(400).json({ error: 'Envie uma imagem PNG, JPG, WEBP ou GIF (ou um modelo 3D .glb)' });
-    if (req.file.filename.endsWith('.glb')) {
-      // confere a assinatura do arquivo ("glTF" nos 4 primeiros bytes)
-      let head = Buffer.alloc(0);
-      try {
-        const fd = fs.openSync(req.file.path, 'r');
-        head = Buffer.alloc(4);
-        fs.readSync(fd, head, 0, 4, 0);
-        fs.closeSync(fd);
-      } catch { /* trata como inválido */ }
-      if (head.toString('latin1') !== 'glTF') {
-        fs.rm(req.file.path, () => {});
-        return res.status(400).json({ error: 'Esse arquivo não é um modelo .glb válido' });
-      }
+    // confere a assinatura do arquivo: o tipo que o navegador diz não basta
+    let head = Buffer.alloc(12);
+    try {
+      const fd = fs.openSync(req.file.path, 'r');
+      fs.readSync(fd, head, 0, 12, 0);
+      fs.closeSync(fd);
+    } catch { head = Buffer.alloc(0); }
+    const isModel = req.file.filename.endsWith('.glb');
+    const real = sniffType(head);
+    if (!real || (real === '.glb') !== isModel) {
+      fs.rm(req.file.path, () => {});
+      return res.status(400).json({ error: isModel ? 'Esse arquivo não é um modelo .glb válido' : 'Esse arquivo não é uma imagem válida' });
     }
-    res.json({ url: '/uploads/' + req.file.filename });
+    // imagem com a extensão trocada (um PNG chamado .jpg, por exemplo): guarda com a extensão certa
+    let name = req.file.filename;
+    if (!name.endsWith(real)) {
+      const fixed = name.replace(/\.[a-z]+$/, real);
+      try { fs.renameSync(req.file.path, path.join(store.UPLOADS, fixed)); name = fixed; } catch { /* fica como veio */ }
+    }
+    res.json({ url: '/uploads/' + name });
   });
 });
 
@@ -1000,7 +1021,10 @@ const handlers = {
     t.x = nx;
     t.y = ny;
     const msg = { sceneId: p.sceneId, id: t.id, x: t.x, y: t.y, by: user.id };
-    eachSocket((s, u) => { if (!t.hidden || u.role === 'gm') s.emit('token:moved', msg); });
+    // jogador não fica sabendo onde está um NPC oculto ou debaixo da névoa (o estado completo já esconde)
+    const sc = findScene(p.sceneId);
+    const covered = !t.characterId && world.isCovered(sc.fog, t.x + (t.size * sc.gridSize) / 2, t.y + (t.size * sc.gridSize) / 2);
+    eachSocket((s, u) => { if (u.role === 'gm' || (!t.hidden && !covered)) s.emit('token:moved', msg); });
     store.save();
     return { silent: true };
   },

@@ -32,7 +32,7 @@ e os guias para ler no navegador.
 | ⬆ **Atualizar** | `atualizar.bat` (ou `./atualizar.sh`) baixa a versão nova do GitHub sem mexer na campanha; o mestre é avisado quando sai uma |
 | 📺 **Telão** | Usuário que só vê o mapa, para uma TV no jogo presencial |
 | 🗂 **Campanhas** | Várias campanhas guardadas na mesma mesa, cada uma com fichas, mapas e backups próprios; o mestre escolhe qual abrir ao entrar |
-| 🚀 **Deep Space** | Além do D&D 5e, o sistema de ficção científica de um amigo do grupo: ficha própria, testes de d10, Saúde e Sanidade, itens da nave e áreas restritas no mapa, com visual de nave |
+| 🚀 **Deep Space** | Além do D&D 5e, o sistema de ficção científica criado por **João Salvador**, inspirado em outros sistemas de RPG: ficha própria, testes de d10, Saúde e Sanidade, itens da nave e áreas restritas no mapa, com visual de nave |
 
 <img src="docs/img/celular-v5.png" alt="Jogador no celular" width="260" align="right">
 
@@ -82,5 +82,8 @@ Código sob licença MIT. A biblioteca de monstros, magias e itens (`public/data
 Dados estruturados do projeto [5e-bits/5e-database](https://github.com/5e-bits/5e-database) (MIT).
 A tradução das magias e do equipamento para o português é da Tábula e segue a mesma licença CC-BY-4.0.
 A Vista 3D e os dados 3D usam o [three.js](https://threejs.org) 0.170 (licença MIT), incluído em `public/vendor/three`.
+O **Deep Space** é criação de **João Salvador**, inspirado em outros sistemas de RPG; a Tábula só traz as regras dele
+para a mesa.
+
 As miniaturas da galeria são de domínio público (CC0): [KayKit](https://kaylousberg.com), de Kay Lousberg, e
 [Quaternius](https://quaternius.com).

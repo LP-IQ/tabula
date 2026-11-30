@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## v6.2.1 — 30/11/2026
+- **Crédito do Deep Space**: o sistema é criação de **João Salvador**, inspirado em outros sistemas de RPG. O crédito
+  aparece na escolha do sistema, nas regras (📖 Regras) e na documentação.
+- **Revisão de segurança** (nenhuma porta dos fundos encontrada; veja "Segurança" em `docs/desenvolvimento.md`):
+  - envio de imagem confere a assinatura do arquivo (antes valia o tipo que o navegador dizia), como já era com o .glb;
+  - cabeçalhos `X-Content-Type-Options: nosniff` e `X-Frame-Options: DENY` em tudo que a mesa serve;
+  - o movimento de um NPC debaixo da névoa não é mais enviado aos jogadores (só o estado completo escondia);
+  - multer 2.5 e body-parser 1.20.9 (corrigem duas falhas de negação de serviço conhecidas).
+
 ## v6.2 — 29/11/2026
 **Novidades**
 - **Galeria de miniaturas 3D** (🧊 Galeria…, na ficha, no painel do token e no bestiário): 24 modelos CC0 animados,

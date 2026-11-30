@@ -171,6 +171,27 @@ com as próprias fichas) e o Deep Space (profissão, teste, itens com cargas, á
 - Os `.sh` precisam de LF e da permissão de execução: ao criar um novo, `git update-index --chmod=+x arquivo.sh`.
   O `instalar.sh` e o `atualizar.sh` também rodam `chmod +x *.sh`, para o caso de o descompactador tirar a permissão.
 
+## Segurança
+
+O que a mesa faz pela rede, para quem quiser conferir:
+
+- **Para fora** ela só faz uma chamada: a cada 6 horas lê o `package.json` do repositório no GitHub para ver se há
+  versão nova (só o número; nada é baixado nem executado). `TABULA_NO_UPDATE_CHECK=1` desliga. Os scripts
+  `atualizar` baixam o zip do repositório `LP-IQ/tabula` e os `online` baixam o `cloudflared` da própria Cloudflare
+  (GitHub oficial ou winget). Não há telemetria nem chamada para outro lugar.
+- **Para dentro**: tudo passa por login (senha com scrypt e sal; sessão com token aleatório de 192 bits). Só
+  `/api/status` (nomes dos usuários, para a tela de entrada), `/api/setup` (só funciona com a mesa vazia) e
+  `/api/login` (8 erros seguidos travam aquele endereço por um minuto) respondem sem login. Os envios ficam em
+  `/uploads` com nomes aleatórios de 128 bits.
+- **Permissões** são conferidas no servidor em cada ação: jogador só mexe no que é dele, o telão só olha, e o que é
+  do mestre (PV dos NPCs, tokens ocultos, o que está debaixo da névoa, segredos dos outros) nem chega ao navegador
+  do jogador. Backups e exportações não levam usuários nem senhas.
+- **No navegador**, nada do que os jogadores escrevem vira HTML (tudo entra como texto), então uma mensagem ou uma
+  ficha não consegue rodar código na tela dos outros.
+- **Cuidados que ficam com vocês**: a mesa aceita senha de 4 caracteres — com o link do `online` na internet, usem
+  senhas maiores; quem tem acesso de escrita ao repositório no GitHub entrega código a todos que rodam `atualizar`,
+  então vale ligar a verificação em duas etapas na conta.
+
 ## Galeria de miniaturas
 
 - Os modelos de `public/modelos/galeria/` saem de pacotes CC0 (KayKit e Quaternius) por

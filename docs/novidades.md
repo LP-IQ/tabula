@@ -76,7 +76,7 @@ cenas, chat, compêndio e backups. Logo depois de entrar, o mestre escolhe **qua
 entram sempre na que estiver aberta. A campanha que vocês já tinham virou **Campanha principal**, com tudo dentro.
 
 **E cada campanha tem o seu sistema.** Além do D&D 5e, dá para jogar **Deep Space**, o sistema de ficção científica
-criado por um amigo do grupo. A mesa troca de cara (casco escuro e luz âmbar de painel, com o letreiro do sistema),
+criado por **João Salvador** (inspirado em outros sistemas de RPG). A mesa troca de cara (casco escuro e luz âmbar de painel, com o letreiro do sistema),
 a ficha passa a ser a dele e os testes são de d10:
 
 - **Ficha**: profissão (que marca as especializações, dá o nível de acesso e as ferramentas iniciais), 2 atributos e
