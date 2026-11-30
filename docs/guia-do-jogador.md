@@ -9,8 +9,8 @@ Bem-vindo à mesa! Não precisa instalar nada: só o navegador (PC ou celular).
 1. Abra o link que o mestre mandou. **Ele muda a cada sessão.**
 2. Escolha seu nome na lista e digite a senha que o mestre te passou.
 
-No celular, as abas ficam embaixo: **Mapa · Ficha · Dados · Iniciativa · Segredos · Diário · Compêndio**.
-Numa campanha de Deep Space elas mudam de nome: **Mapa · Ficha · Canal · Combate · Arquivos · Diário** (as regras do
+No celular, as abas ficam embaixo: **Mapa · Ficha · Dados · Iniciativa · Segredos · Diário · Trilha · Compêndio**.
+Numa campanha de Deep Space elas mudam de nome: **Mapa · Ficha · Canal · Combate · Arquivos · Diário · Áudio** (as regras do
 sistema ficam no botão **📖 Regras** da ficha).
 
 ## Mapa
@@ -82,6 +82,8 @@ sistema ficam no botão **📖 Regras** da ficha).
   Para desligar: *Dados → Rolagens na tela*.
 - Os dados também **caem na tela em 3D** e o cartão aparece quando eles param. Para desligar neste aparelho:
   *Dados → Dados 3D*.
+- A **trilha sonora** que o mestre põe toca sozinha. Para baixar o volume, vá à aba **Trilha**; para tirar o som
+  só no seu aparelho, clique no **♪** da barra de cima.
 - **🎨 Meus dados** muda a cor, a cor dos números e o material (plástico, metal, cristal, pedra ou neon) dos seus
   dados. Todos na mesa veem os seus dados assim.
 

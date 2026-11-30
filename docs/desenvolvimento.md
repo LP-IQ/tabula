@@ -175,8 +175,9 @@ com as próprias fichas) e o Deep Space (profissão, teste, itens com cargas, á
 
 O que a mesa faz pela rede, para quem quiser conferir:
 
-- **Para fora** ela só faz uma chamada: a cada 6 horas lê o `package.json` do repositório no GitHub para ver se há
-  versão nova (só o número; nada é baixado nem executado). `TABULA_NO_UPDATE_CHECK=1` desliga. Os scripts
+- **Para fora** o servidor só faz uma chamada: a cada 6 horas lê o `package.json` do repositório no GitHub para ver se
+  há versão nova (só o número; nada é baixado nem executado). Os navegadores só falam com o YouTube quando o mestre
+  toca uma faixa do YouTube na trilha sonora (o player oficial do YouTube é carregado nessa hora). `TABULA_NO_UPDATE_CHECK=1` desliga. Os scripts
   `atualizar` baixam o zip do repositório `LP-IQ/tabula` e os `online` baixam o `cloudflared` da própria Cloudflare
   (GitHub oficial ou winget). Não há telemetria nem chamada para outro lugar.
 - **Para dentro**: tudo passa por login (senha com scrypt e sal; sessão com token aleatório de 192 bits). Só

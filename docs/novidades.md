@@ -8,6 +8,23 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.3 — Trilha sonora (30/11/2026)
+
+**Música e ambiente para a mesa.** A aba **🎵 Trilha** (no Deep Space, **Áudio**) toca para todo mundo, no mesmo
+ponto: o mestre cola links do YouTube ou envia arquivos de áudio, monta a lista e escolhe o que toca. Pode repetir uma
+faixa (chuva, taverna, o zumbido da nave) ou deixar a lista seguir.
+
+**Cada um no seu volume.** O volume vale só para o seu aparelho, e o **♪** da barra de cima tira o som num clique.
+
+**Experimente:**
+1. 👑 Na aba **Trilha**, cole o link de um vídeo do YouTube e clique **＋ Pôr na lista**.
+2. 👑 Clique **▶**: a música começa na tela de todos.
+3. Se o seu navegador pedir, toque em **🔊 Toque para ouvir a trilha**.
+
+Veja no manual: [Trilha sonora](ferramentas.md#trilha-sonora)
+
+---
+
 ## v6.2 — Miniaturas prontas (29/11/2026)
 
 <img src="img/miniaturas.png" alt="Vista 3D com cavaleiro, esqueletos e aranha, e a galeria de miniaturas do Deep Space" width="380" align="right">

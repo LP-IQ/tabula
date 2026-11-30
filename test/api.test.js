@@ -418,6 +418,37 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const hdr = await fetch(URL + okPng.body.url);
   check(hdr.headers.get('x-content-type-options') === 'nosniff' && hdr.headers.get('x-frame-options') === 'DENY',
     'arquivos e páginas vão com nosniff e sem permissão para abrir dentro de outro site');
+  // ---------- v6.3: trilha sonora
+  for (const [u, ok] of [['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s', 1], ['https://youtu.be/dQw4w9WgXcQ?si=x', 1],
+    ['https://music.youtube.com/watch?v=dQw4w9WgXcQ', 1], ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 1],
+    ['https://exemplo.com/video', 0], ['javascript:alert(1)', 0], ['/uploads/../server.js', 0]]) {
+    check(!!(await call(gm, 'music:add', { url: u })).ok === !!ok, `trilha: link ${ok ? 'aceito' : 'recusado'} (${u.slice(0, 40)})`);
+  }
+  check(!(await call(p, 'music:add', { url: 'https://youtu.be/dQw4w9WgXcQ' })).ok, 'jogador NÃO mexe na lista da trilha');
+  await wait(40);
+  check(gm.last.music.list.length === 4 && p.last.music.list === undefined, 'a lista é do mestre; o jogador não recebe');
+  const mp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(200)]);
+  const upMp3 = await upImg(mp3, 'audio/mpeg', 'chuva.mp3');
+  const fakeMp3 = await upImg(Buffer.from('<html></html>'), 'audio/mpeg', 'falso.mp3');
+  check(upMp3.status === 200 && upMp3.body.url.endsWith('.mp3') && fakeMp3.status === 400, 'áudio: MP3 de verdade aceito, arquivo falso recusado');
+  check((await call(gm, 'music:add', { url: upMp3.body.url, title: 'Chuva' })).ok, 'áudio enviado entra na lista');
+  await wait(40);
+  const first = gm.last.music.list[0];
+  await call(gm, 'music:play', { id: first.id });
+  await wait(40);
+  check(p.last.music.now && p.last.music.now.src === 'dQw4w9WgXcQ' && p.last.music.now.playing, 'o jogador recebe a faixa que está tocando');
+  check(!(await call(p, 'music:pause')).ok, 'jogador NÃO pausa a trilha');
+  await call(gm, 'music:pause');
+  await wait(40);
+  check(gm.last.music.now.playing === false && gm.last.music.now.offset >= 0, 'pausar guarda o ponto da música');
+  await call(gm, 'music:resume');
+  await call(gm, 'music:next', { from: first.id });   // não pula: tocou menos de 3 s
+  await wait(40);
+  check(gm.last.music.now.id === first.id, 'aviso de fim de faixa antes da hora é ignorado');
+  await call(gm, 'music:stop');
+  await wait(40);
+  check(p.last.music.now === null, 'parar desliga para todos');
+
   const served = await fetch(URL + goodUp.body.url);
   check(served.ok && (await served.arrayBuffer()).byteLength === realGlb.length, 'o modelo enviado é servido de volta');
   await call(p, 'character:update', { id: cT.id, patch: { model: goodUp.body.url, modelScale: 9, modelTurn: 100 } });

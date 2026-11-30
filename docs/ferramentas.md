@@ -17,6 +17,7 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 [Equipamento e mochila](#equipamento-e-mochila) ·
 [Dados](#dados) ·
 [Meus dados](#-meus-dados) ·
+[Trilha sonora](#trilha-sonora) ·
 [Iniciativa](#iniciativa) ·
 [Segredos e fila de memórias](#segredos-e-fila-de-memórias) ·
 [Diário e compêndio](#diário-e-compêndio) ·
@@ -439,6 +440,25 @@ Para memórias, pistas, cartas e mapas do tesouro que só um jogador deve ver.
 
 ---
 
+## Trilha sonora
+
+A aba **🎵 Trilha** (no Deep Space, **Áudio**) toca música e som ambiente para a mesa inteira, no mesmo ponto para
+todos, o telão também.
+
+- 👑 **Montar a lista**: cole um **link do YouTube** (vídeo, `youtu.be`, Shorts ou YouTube Music) e clique
+  **＋ Pôr na lista**, ou **♫ Enviar áudio…** (MP3, OGG, WAV, M4A ou FLAC, até 40 MB). Dá para dar nome, mudar a
+  ordem (↑ ↓) e tirar (✕). As faixas do YouTube sem nome ganham o título do vídeo quando tocam.
+- 👑 **Tocar**: **▶** ao lado da faixa toca para todos; depois **Pausar**, **Continuar**, **Do começo** e **Parar**.
+  Com **Repetir a faixa** marcado, ela toca em loop (bom para ambiente); desmarcado, a lista segue para a próxima.
+- **Cada um** controla o próprio volume na aba, ou clica no **♪** da barra de cima para tirar o som só no seu
+  aparelho.
+- Se o navegador não deixar a música começar sozinha (comum no celular e no telão), aparece
+  **🔊 Toque para ouvir a trilha**: um toque e pronto.
+- **YouTube ou arquivo?** O YouTube é prático, mas quem não tem YouTube Premium pode ouvir anúncios, alguns vídeos não
+  deixam tocar fora do YouTube (a Tábula avisa) e precisa de internet. Um **áudio enviado** toca sem anúncio, em loop
+  perfeito e até numa mesa sem internet. O vídeo do YouTube aparece na aba Trilha, como as regras do YouTube pedem;
+  a música continua quando você troca de aba.
+
 ## Biblioteca: magias e itens
 
 No **📚 Compêndio**, as abas **✨ Magias** e **🎒 Itens** trazem o conteúdo do *SRD 5.1* (a parte das regras que a
@@ -597,8 +617,9 @@ tripulante importante pode virar **personagem sem dono**, com a ficha completa.
 
 ### Abas e regras
 
-No Deep Space as abas têm nomes e ícones de bordo (radar, crachá, antena, mira, chip, terminal): **Canal** (dados e
-conversa), **Combate** (a iniciativa), **Arquivos** (os segredos) e **Diário** (o diário de bordo). Não há compêndio: as regras do sistema ficam no botão
+No Deep Space as abas têm nomes e ícones de bordo (radar, crachá, antena, mira, chip, terminal, alto-falante):
+**Canal** (dados e conversa), **Combate** (a iniciativa), **Arquivos** (os segredos), **Diário** (o diário de bordo) e
+**Áudio** (a trilha sonora). Não há compêndio: as regras do sistema ficam no botão
 **📖 Regras** da ficha (no computador abre numa janela por cima do mapa).
 
 ### Combate e relógio

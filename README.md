@@ -13,6 +13,7 @@ e os guias para ler no navegador.
 | | |
 |---|---|
 | 🗺 **Mapa** | Imagem de fundo enviada pelo mestre, grade ajustável, zoom e arrasto (mouse, trackpad ou dedos) |
+| 🎵 **Trilha sonora** | O mestre toca músicas e sons ambiente (links do YouTube ou arquivos de áudio) para todos, no mesmo ponto; cada um com o próprio volume |
 | 🧊 **Vista 3D** | O mapa vira um tabuleiro em 3D: miniaturas com sombra (24 prontas e animadas na galeria, um .glb seu ou a imagem do token em pé), câmera livre, névoa no chão, cada um liga para si |
 | 🌫 **Névoa de guerra** | O mestre revela e esconde partes do mapa; monstros na névoa nem chegam aos jogadores |
 | 📏 **Régua e áreas** | Régua em metros e áreas de magia (esfera, cone, linha, cubo), desenho livre e setas, que todos veem |

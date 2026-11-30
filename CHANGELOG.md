@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v6.3 — 30/11/2026
+- **Trilha sonora** (aba 🎵 Trilha; no Deep Space, Áudio): o mestre monta uma lista com links do YouTube ou áudios
+  enviados (MP3, OGG, WAV, M4A, FLAC) e escolhe o que toca; toca para todos no mesmo ponto (telão também), com
+  pausar, continuar, do começo, parar e repetir (ou seguir a lista). Cada um tem o próprio volume e o ♪ da barra de
+  cima tira o som só no seu aparelho. Se o navegador barrar o som, aparece "Toque para ouvir a trilha".
+  O player do YouTube fica à vista na aba (regras do YouTube); faixas que não deixam tocar fora do YouTube avisam o
+  mestre. Envio de áudio confere a assinatura do arquivo, como as imagens.
+
 ## v6.2.1 — 30/11/2026
 - **Crédito do Deep Space**: o sistema é criação de **João Salvador**, inspirado em outros sistemas de RPG. O crédito
   aparece na escolha do sistema, nas regras (📖 Regras) e na documentação.

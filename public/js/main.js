@@ -15,6 +15,7 @@ import { onMeasure } from './tools.js';
 import { renderClock, renderUpdate } from './calendar.js';
 import { loadDs, DSD } from './ds.js';
 import { openCampaignPicker, systemChoice, systemMark } from './campaigns.js';
+import { renderMusic, applyMusic } from './music.js';
 
 const TOKEN_KEY = 'tabula.token';
 const mobile = window.matchMedia('(max-width: 820px)');
@@ -28,6 +29,7 @@ const DS_ICON = {
   init: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   handouts: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>',
   journal: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 9l2.5 2L7 13M11.5 13H15"/><path d="M8 21h8M12 17v4"/>',
+  music: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   gm: '<path d="M12 3l1.9 3.9 4.3.6-3.1 3 .7 4.3L12 12.8l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/><path d="M6 17l6 3 6-3M6 20.5l6 3 6-3" transform="translate(0 -2.5)"/>',
 };
 const dsIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DS_ICON[id]}</svg>`;
@@ -39,6 +41,7 @@ const TABS = [
   { id: 'init', label: 'Iniciativa', icon: '⚔', ds: ['Combate'] },
   { id: 'handouts', label: 'Segredos', icon: '✉', ds: ['Arquivos'] },
   { id: 'journal', label: 'Diário', icon: '📖', ds: ['Diário'] },
+  { id: 'music', label: 'Trilha', icon: '🎵', ds: ['Áudio'] },
   { id: 'compendium', label: 'Compêndio', icon: '📚', dndOnly: true },
   { id: 'bestiary', label: 'Bestiário', icon: '🐉', gmOnly: true, dndOnly: true },
   { id: 'gm', label: 'Mestre', icon: '👑', gmOnly: true, ds: ['Mestre'] },
@@ -161,6 +164,8 @@ function renderAll() {
   renderClock(s);
   renderUpdate(s);
   renderMap(s);
+  renderMusic(s);           // a trilha toca para todos, o telão também
+  applyMusic(s.music);
   if (s.me.role !== 'viewer') {
     renderSheet(s);
     renderSheetWindows(s);

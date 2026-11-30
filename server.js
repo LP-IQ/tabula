@@ -50,6 +50,23 @@ const modelUrl = (v) => {
   if (/^https:\/\/[^\s"'<>]{1,1000}\.glb(\?[^\s"'<>]*)?$/i.test(s)) return s;
   throw new Error('Modelo 3D inválido (use um arquivo .glb)');
 };
+// Trilha sonora: um vídeo do YouTube (pelo id de 11 caracteres) ou um áudio enviado para a mesa
+const AUDIO_RE = /^\/uploads\/[a-f0-9]+\.(mp3|ogg|wav|m4a|flac)$/;
+function youtubeId(v) {
+  const s = String(v ?? '').trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  let u;
+  try { u = new URL(s); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?#]+)/) || [])[1] || null;
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+// posição atual (em segundos) da faixa que está tocando
+const musicPos = (now) => (now ? now.offset + (now.playing ? (Date.now() - now.startedAt) / 1000 : 0) : 0);
 const modelScale = (v) => Math.round(num(v, 0.2, 5, 1) * 100) / 100;
 const modelTurn = (v) => ((Math.round(num(v, -720, 720, 0) / 15) * 15) % 360 + 360) % 360;
 const abilityMod = (score) => Math.floor((score - 10) / 2);
@@ -172,6 +189,8 @@ function migrate() {
   if (!d.calendar && isDS()) d.calendar = world.shipCalendar();
   d.calendar = world.normalizeCalendar(d.calendar);
   if (!d.rules) d.rules = { hp: 'choose' };
+  if (!d.music || typeof d.music !== 'object') d.music = { list: [], now: null, loop: true };
+  if (!Array.isArray(d.music.list)) d.music.list = [];
   for (const h of d.handouts) if (h.queuedFor === undefined) { h.queuedFor = null; h.order = 0; }
 }
 migrate();
@@ -290,6 +309,17 @@ function viewFor(u) {
     compendium,
     monsters: gm ? d.monsters : [],
     calendar: d.calendar,
+    // trilha: todo mundo recebe o que está tocando; a lista é do mestre
+    music: (() => {
+      const m = d.music || { list: [], now: null, loop: true };
+      const item = m.now && m.list.find((x) => x.id === m.now.id);
+      return {
+        now: item ? { ...m.now, kind: item.kind, src: item.src, title: item.title } : null,
+        loop: !!m.loop,
+        list: gm ? m.list : undefined,
+        serverNow: Date.now(),
+      };
+    })(),
     rules: d.rules || { hp: 'choose' },
     update: gm && latestVersion && newer(latestVersion, pkg.version) ? { current: pkg.version, latest: latestVersion, script: UPDATE_SCRIPT } : null,
   };
@@ -375,10 +405,20 @@ app.post('/api/logout', auth, (req, res) => {
 });
 
 const EXT = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif' };
+// áudio da trilha sonora
+const AUDIO_EXT = {
+  'audio/mpeg': '.mp3', 'audio/mp3': '.mp3', 'audio/ogg': '.ogg', 'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/wave': '.wav',
+  'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/aac': '.m4a', 'audio/flac': '.flac', 'audio/x-flac': '.flac',
+};
+const KIND = { '.png': 'img', '.jpg': 'img', '.webp': 'img', '.gif': 'img', '.glb': 'model', '.mp3': 'audio', '.ogg': 'audio', '.wav': 'audio', '.m4a': 'audio', '.flac': 'audio' };
 // Modelos 3D (.glb): o navegador costuma mandar como "application/octet-stream", então vale a extensão
 const isGlb = (file) => /\.glb$/i.test(file.originalname || '')
   && ['model/gltf-binary', 'application/octet-stream', ''].includes(file.mimetype || '');
-const fileExt = (file) => EXT[file.mimetype] || (isGlb(file) ? '.glb' : null);
+const AUDIO_NAME = /\.(mp3|ogg|oga|wav|m4a|flac)$/i;
+const fileExt = (file) => EXT[file.mimetype] || AUDIO_EXT[file.mimetype] || (isGlb(file) ? '.glb' : null)
+  // alguns navegadores mandam áudio sem tipo: vale a extensão (a assinatura é conferida depois)
+  || (AUDIO_NAME.test(file.originalname || '') && ['application/octet-stream', ''].includes(file.mimetype || '')
+    ? '.' + file.originalname.split('.').pop().toLowerCase().replace('oga', 'ogg') : null);
 // Tipo real do arquivo pela assinatura (primeiros bytes); null se não for nenhum dos aceitos
 function sniffType(b) {
   const at = (s, off = 0) => b.length >= off + s.length && b.toString('latin1', off, off + s.length) === s;
@@ -387,6 +427,11 @@ function sniffType(b) {
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return '.jpg';
   if (at('GIF87a') || at('GIF89a')) return '.gif';
   if (at('RIFF') && at('WEBP', 8)) return '.webp';
+  if (at('ID3') || (b.length >= 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return '.mp3';
+  if (at('OggS')) return '.ogg';
+  if (at('RIFF') && at('WAVE', 8)) return '.wav';
+  if (at('ftyp', 4)) return '.m4a';
+  if (at('fLaC')) return '.flac';
   return null;
 }
 const upload = multer({
@@ -403,7 +448,7 @@ app.post('/api/upload', auth, (req, res) => {
       const msg = err.code === 'LIMIT_FILE_SIZE' ? 'Arquivo grande demais (máx. 40 MB)' : err.message;
       return res.status(400).json({ error: msg });
     }
-    if (!req.file) return res.status(400).json({ error: 'Envie uma imagem PNG, JPG, WEBP ou GIF (ou um modelo 3D .glb)' });
+    if (!req.file) return res.status(400).json({ error: 'Envie uma imagem PNG, JPG, WEBP ou GIF (ou um modelo 3D .glb, ou um áudio MP3, OGG, WAV, M4A ou FLAC)' });
     // confere a assinatura do arquivo: o tipo que o navegador diz não basta
     let head = Buffer.alloc(12);
     try {
@@ -411,13 +456,14 @@ app.post('/api/upload', auth, (req, res) => {
       fs.readSync(fd, head, 0, 12, 0);
       fs.closeSync(fd);
     } catch { head = Buffer.alloc(0); }
-    const isModel = req.file.filename.endsWith('.glb');
+    const claimed = KIND[path.extname(req.file.filename)];
     const real = sniffType(head);
-    if (!real || (real === '.glb') !== isModel) {
+    if (!real || KIND[real] !== claimed) {
       fs.rm(req.file.path, () => {});
-      return res.status(400).json({ error: isModel ? 'Esse arquivo não é um modelo .glb válido' : 'Esse arquivo não é uma imagem válida' });
+      const what = { model: 'um modelo .glb válido', audio: 'um áudio válido (MP3, OGG, WAV, M4A ou FLAC)', img: 'uma imagem válida' }[claimed];
+      return res.status(400).json({ error: `Esse arquivo não é ${what}` });
     }
-    // imagem com a extensão trocada (um PNG chamado .jpg, por exemplo): guarda com a extensão certa
+    // arquivo com a extensão trocada (um PNG chamado .jpg, por exemplo): guarda com a extensão certa
     let name = req.file.filename;
     if (!name.endsWith(real)) {
       const fixed = name.replace(/\.[a-z]+$/, real);
@@ -1365,6 +1411,84 @@ const handlers = {
   },
 
   // ---------- calendário e descansos
+  // ---------------------------------------------------------- trilha sonora (o mestre comanda)
+  'music:add'(user, p) {
+    requireGM(user);
+    const m = D().music;
+    if (m.list.length >= 100) throw new Error('A lista já tem 100 faixas: tire alguma antes');
+    const src = String(p.url ?? '').trim();
+    let item;
+    if (AUDIO_RE.test(src)) item = { kind: 'file', src };
+    else {
+      const id = youtubeId(src);
+      if (!id) throw new Error('Não reconheci esse link. Cole o link de um vídeo do YouTube (ou envie um arquivo de áudio).');
+      item = { kind: 'yt', src: id };
+    }
+    Object.assign(item, { id: uid(), title: str(p.title, 120).trim(), addedAt: Date.now() });
+    m.list.push(item);
+    return { id: item.id };
+  },
+  'music:rename'(user, p) {
+    requireGM(user);
+    const it = D().music.list.find((x) => x.id === p.id);
+    if (!it) throw new Error('Faixa não encontrada');
+    it.title = str(p.title, 120).trim();
+  },
+  'music:move'(user, p) {
+    requireGM(user);
+    const l = D().music.list, i = l.findIndex((x) => x.id === p.id), j = i + (p.dir === -1 ? -1 : 1);
+    if (i < 0 || j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]];
+  },
+  'music:remove'(user, p) {
+    requireGM(user);
+    const m = D().music;
+    m.list = m.list.filter((x) => x.id !== p.id);
+    if (m.now?.id === p.id) m.now = null;
+  },
+  'music:play'(user, p) {
+    requireGM(user);
+    const m = D().music;
+    if (!m.list.some((x) => x.id === p.id)) throw new Error('Faixa não encontrada');
+    m.now = { id: p.id, playing: true, offset: 0, startedAt: Date.now() };
+  },
+  'music:pause'(user) {
+    requireGM(user);
+    const n = D().music.now;
+    if (!n || !n.playing) return;
+    n.offset = musicPos(n);
+    n.playing = false;
+  },
+  'music:resume'(user) {
+    requireGM(user);
+    const n = D().music.now;
+    if (!n || n.playing) return;
+    n.startedAt = Date.now();
+    n.playing = true;
+  },
+  'music:seek'(user, p) {
+    requireGM(user);
+    const n = D().music.now;
+    if (!n) return;
+    n.offset = num(p.t, 0, 24 * 3600);
+    n.startedAt = Date.now();
+  },
+  'music:stop'(user) {
+    requireGM(user);
+    D().music.now = null;
+  },
+  'music:loop'(user, p) {
+    requireGM(user);
+    D().music.loop = !!p.on;
+  },
+  // a faixa acabou (sem repetir): passa para a próxima da lista. Qualquer tela avisa; "from" evita pular duas
+  'music:next'(user, p) {
+    const m = D().music;
+    if (!m.now || m.now.id !== p.from || !m.now.playing || musicPos(m.now) < 3) return { silent: true };
+    const i = m.list.findIndex((x) => x.id === m.now.id);
+    const next = m.list[i + 1];
+    m.now = next ? { id: next.id, playing: true, offset: 0, startedAt: Date.now() } : null;
+  },
   'calendar:advance'(user, p) {
     requireGM(user);
     const before = world.describe(D().calendar);
