@@ -458,6 +458,11 @@ todos, o telão também.
   deixam tocar fora do YouTube (a Tábula avisa) e precisa de internet. Um **áudio enviado** toca sem anúncio, em loop
   perfeito e até numa mesa sem internet. O vídeo do YouTube aparece na aba Trilha, como as regras do YouTube pedem;
   a música continua quando você troca de aba.
+- **"Sign in to confirm you're not a bot" no vídeo**: é uma trava do próprio YouTube, que aparece quando ele não
+  reconhece o navegador. Entre na sua conta do YouTube nesse navegador (o botão **Sign in** no próprio vídeo) e
+  recarregue a página; se continuar, desligue a VPN e libere o site da mesa no bloqueador de anúncios ou na proteção
+  contra rastreamento (o YouTube precisa dos cookies dele). Cada jogador com o problema faz o mesmo no aparelho
+  dele. Se não resolver, use **♫ Enviar áudio…**: o arquivo toca sem depender do YouTube.
 
 ## Biblioteca: magias e itens
 

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v6.3.1 — 30/11/2026
+- Trilha: quando o YouTube não deixa tocar nem depois do toque (a trava "Sign in to confirm you're not a bot", VPN ou
+  bloqueador), a aba Trilha explica o que fazer e sugere enviar a música como arquivo, em vez de insistir no
+  "Toque para ouvir".
+
 ## v6.3 — 30/11/2026
 - **Trilha sonora** (aba 🎵 Trilha; no Deep Space, Áudio): o mestre monta uma lista com links do YouTube ou áudios
   enviados (MP3, OGG, WAV, M4A, FLAC) e escolhe o que toca; toca para todos no mesmo ponto (telão também), com

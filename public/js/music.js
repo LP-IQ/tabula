@@ -41,6 +41,7 @@ let cur = null;         // { id, kind, src, title, playing, offset, startedAt }
 let skew = 0;           // relógio do servidor - relógio daqui
 let loop = true;
 let blocked = false;    // o navegador não deixou tocar sozinho: precisa de um toque
+let ytTrouble = false;  // nem com o toque o YouTube tocou (ex.: "Sign in to confirm you're not a bot")
 const expected = () => (cur ? cur.offset + (cur.playing ? (Date.now() + skew - cur.startedAt) / 1000 : 0) : 0);
 
 export function applyMusic(m) {
@@ -126,7 +127,7 @@ function syncYT(force) {
 
 function onYTState(e) {
   // 0 = acabou, 1 = tocando
-  if (e.data === 1) setBlocked(false);
+  if (e.data === 1) { setBlocked(false); setTrouble(false); }
   if (e.data === 0 && cur?.kind === 'yt' && cur.playing) {
     if (loop) { yt.seekTo(0, true); yt.playVideo(); } else ended();
   }
@@ -169,9 +170,21 @@ const unlock = h('button', {
   onclick: () => {
     setBlocked(false);
     if (cur?.kind === 'file') playAudio();
-    else if (yt && ytReady) { yt.unMute(); if (muted) yt.mute(); yt.playVideo(); }
+    else if (yt && ytReady) {
+      yt.unMute(); if (muted) yt.mute(); yt.playVideo();
+      // se nem assim tocar, o problema é do lado do YouTube (login, VPN, bloqueador): explica na aba
+      const id = cur?.id;
+      setTimeout(() => { if (cur?.id === id && cur?.playing && ![1, 3].includes(yt.getPlayerState?.())) setTrouble(true); }, 5000);
+    }
   },
 }, '🔊 Toque para ouvir a trilha');
+function setTrouble(t) {
+  if (ytTrouble === t) return;
+  ytTrouble = t;
+  if (t) toast('O YouTube não deixou tocar a trilha aqui. Veja a aba Trilha.', 'error', 7000);
+  lastKey = '';
+  if (app.state) renderMusic(app.state);
+}
 document.body.append(unlock);
 function setBlocked(b) { blocked = b && !muted; unlock.hidden = !blocked; }
 
@@ -201,7 +214,8 @@ export function renderMusic(s) {
   if (!built) build();
   const m = s.music || {};
   const gm = app.isGM;
-  const key = JSON.stringify([m.now, m.loop, m.list, gm, volume, muted]);
+  const key = JSON.stringify([m.now, m.loop, m.list, gm, volume, muted, ytTrouble]);
+  if (m.now?.kind !== 'yt' && ytTrouble) ytTrouble = false;
   if (key === lastKey) return;
   lastKey = key;
   stage.classList.toggle('yt', m.now?.kind === 'yt');
@@ -224,7 +238,14 @@ export function renderMusic(s) {
     h('div', { class: 'row gap music-vol' },
       h('button', { class: 'btn sm ghost', type: 'button', title: muted ? 'Ligar o som' : 'Sem som (só aqui)', onclick: () => setVolume(volume, !muted) }, muted ? '🔇' : '🔊'),
       vol, h('span', { class: 'small muted' }, `${volume}%`)),
-    h('p', { class: 'muted tiny' }, 'O volume vale só para você, neste aparelho.'));
+    h('p', { class: 'muted tiny' }, 'O volume vale só para você, neste aparelho.'),
+    ytTrouble && m.now?.kind === 'yt' ? h('div', { class: 'hint music-help' },
+      h('b', {}, 'O YouTube não deixou tocar aqui. '),
+      'Se no vídeo aparece "Sign in to confirm you\'re not a bot", é uma trava do próprio YouTube, não da Tábula. Costuma resolver:',
+      h('ul', {},
+        h('li', {}, 'entrar na sua conta do YouTube neste navegador (o botão "Sign in" no próprio vídeo) e recarregar a página;'),
+        h('li', {}, 'desligar VPN e liberar este site no bloqueador de anúncios ou na proteção contra rastreamento do navegador (o YouTube precisa dos cookies dele).')),
+      gm ? 'Se nada disso der, envie a música como arquivo de áudio: toca para todos sem depender do YouTube.' : 'Se não resolver, avise o mestre.') : null);
 
   if (!gm) { setKids(listEl); return; }
   const url = h('input', { placeholder: 'Link do YouTube (música, ambiente, chuva…)', 'aria-label': 'Link do YouTube' });
