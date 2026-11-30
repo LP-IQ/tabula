@@ -337,6 +337,8 @@ app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  // o player do YouTube precisa saber de que site vem (só o endereço da mesa, sem o caminho)
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
 });
 const smallJson = express.json({ limit: '1mb' });

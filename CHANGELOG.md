@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v6.3.2 — 30/11/2026
+- Trilha: o player do YouTube agora usa o modo de privacidade (youtube-nocookie.com), que costuma cair menos na trava
+  "Sign in to confirm you're not a bot"; se travar, a aba oferece tentar pelo youtube.com (fica guardado no
+  aparelho) e um teste do vídeo fora da Tábula, para saber se a trava é da rede ou do navegador.
+- Cabeçalho `Referrer-Policy: strict-origin-when-cross-origin` explícito (o YouTube pede o endereço de origem).
+
 ## v6.3.1 — 30/11/2026
 - Trilha: quando o YouTube não deixa tocar nem depois do toque (a trava "Sign in to confirm you're not a bot", VPN ou
   bloqueador), a aba Trilha explica o que fazer e sugere enviar a música como arquivo, em vez de insistir no

@@ -462,7 +462,10 @@ todos, o telão também.
   reconhece o navegador. Entre na sua conta do YouTube nesse navegador (o botão **Sign in** no próprio vídeo) e
   recarregue a página; se continuar, desligue a VPN e libere o site da mesa no bloqueador de anúncios ou na proteção
   contra rastreamento (o YouTube precisa dos cookies dele). Cada jogador com o problema faz o mesmo no aparelho
-  dele. Se não resolver, use **♫ Enviar áudio…**: o arquivo toca sem depender do YouTube.
+  dele. A aba também oferece **Tentar pelo youtube.com** (ou pelo modo de privacidade, o padrão) e
+  **Testar o vídeo fora da Tábula**: se o teste também pedir "Sign in", a trava é da rede ou do navegador, e outra
+  rede (o 4G do celular, por exemplo) ou outro navegador costuma passar. Se não resolver, use **♫ Enviar áudio…**:
+  o arquivo toca sem depender do YouTube.
 
 ## Biblioteca: magias e itens
 

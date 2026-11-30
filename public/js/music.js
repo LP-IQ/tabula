@@ -23,6 +23,21 @@ const effVol = () => (muted ? 0 : volume);
 
 // ------------------------------------------------------------------ YouTube
 let ytApi = null, yt = null, ytReady = false, ytVideo = '';
+// Endereço do player: o modo de privacidade (youtube-nocookie.com) costuma cair menos na trava "not a bot";
+// se ele travar, dá para trocar pelo youtube.com na própria aba (fica guardado neste aparelho)
+const HOSTS = ['https://www.youtube-nocookie.com', 'https://www.youtube.com'];
+let ytHostName = HOSTS.includes(load('tabula.ythost', '')) ? load('tabula.ythost', '') : HOSTS[0];
+function switchHost() {
+  ytHostName = ytHostName === HOSTS[0] ? HOSTS[1] : HOSTS[0];
+  keep('tabula.ythost', ytHostName);
+  try { yt?.destroy(); } catch { /* ok */ }
+  yt = null; ytReady = false; ytVideo = '';
+  ytHost.replaceChildren();
+  ytTrouble = false;
+  lastKey = '';
+  if (app.state) renderMusic(app.state);
+  startYT(false);
+}
 function loadYT() {
   if (ytApi) return ytApi;
   ytApi = new Promise((resolve, reject) => {
@@ -89,7 +104,7 @@ async function startYT(sameTrack) {
     const el = h('div');
     ytHost.append(el);
     yt = new YT.Player(el, {
-      width: '100%', height: '100%', videoId: cur.src,
+      width: '100%', height: '100%', videoId: cur.src, host: ytHostName,
       playerVars: { autoplay: cur.playing ? 1 : 0, start: want, rel: 0, playsinline: 1, modestbranding: 1, origin: location.origin },
       events: {
         onReady: () => { ytReady = true; yt.setVolume(volume); if (muted) yt.mute(); syncYT(true); },
@@ -245,6 +260,11 @@ export function renderMusic(s) {
       h('ul', {},
         h('li', {}, 'entrar na sua conta do YouTube neste navegador (o botão "Sign in" no próprio vídeo) e recarregar a página;'),
         h('li', {}, 'desligar VPN e liberar este site no bloqueador de anúncios ou na proteção contra rastreamento do navegador (o YouTube precisa dos cookies dele).')),
+      h('div', { class: 'row gap wrap' },
+        h('button', { class: 'btn sm', type: 'button', onclick: switchHost },
+          `Tentar pelo ${ytHostName === HOSTS[0] ? 'youtube.com' : 'modo de privacidade (youtube-nocookie)'}`),
+        h('a', { class: 'btn sm ghost', href: `https://www.youtube.com/embed/${m.now.src}`, target: '_blank', rel: 'noopener' }, 'Testar o vídeo fora da Tábula')),
+      h('p', { class: 'tiny' }, 'Se o teste fora da Tábula também pedir "Sign in", a trava é da internet ou do navegador (outra rede, outro navegador ou o 4G do celular costumam passar).'),
       gm ? 'Se nada disso der, envie a música como arquivo de áudio: toca para todos sem depender do YouTube.' : 'Se não resolver, avise o mestre.') : null);
 
   if (!gm) { setKids(listEl); return; }
