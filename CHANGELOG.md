@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v6.3.5 — 30/11/2026
+- Teste do YouTube: um terceiro player que faz como a mesa (começa sozinho, comandado de fora) e a página também
+  servida pela própria mesa (`/teste-youtube.html`, botão "Teste pela mesa" na ajuda da Trilha), para comparar o
+  mesmo teste no GitHub e no endereço da mesa.
+- Trilha: o player do YouTube não usa mais o `autoplay` da URL; começa pelo comando de tocar quando fica pronto.
+
 ## v6.3.4 — 30/11/2026
 - **Teste do YouTube** (https://lp-iq.github.io/tabula/teste-youtube.html): toca um vídeo do mesmo jeito que a Trilha,
   pelos dois endereços (modo de privacidade e youtube.com), fora da mesa, e diz se tocou. Serve para saber se a trava

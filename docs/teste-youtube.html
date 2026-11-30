@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teste do YouTube · Tábula</title>
 <meta name="description" content="Confere se o player do YouTube toca neste navegador e nesta internet, fora da mesa.">
-<link rel="stylesheet" href="site.css">
 <style>
-  body { background: var(--lapis-deep); }
+  :root { --lapis-deep: #131f3e; --rubric: #a8321f; --gold: #c9a13b; }
+  body { background: var(--lapis-deep); margin: 0; font: 17px/1.6 Georgia, serif; color: #2b2016; }
+  .page { background: #f0e3c4; }
+  h1, h2 { font-family: Georgia, serif; }
   main { max-width: 760px; margin: 40px auto 80px; padding: 0 16px; }
   .page { padding: 32px clamp(18px, 5vw, 48px) 40px; border-radius: 4px; }
   h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 0 0 10px; }
@@ -36,7 +38,10 @@
     <div class="players">
       <div class="box"><h2>Modo de privacidade (o padrão da Tábula)</h2><div class="frame"><div id="p0"></div></div><p class="st" id="s0">Carregando…</p></div>
       <div class="box"><h2>youtube.com</h2><div class="frame"><div id="p1"></div></div><p class="st" id="s1">Carregando…</p></div>
+      <div class="box"><h2>Como a Tábula: começa sozinho</h2><div class="frame"><div id="p2"></div></div><p class="st" id="s2">Carregando…</p>
+        <p class="st"><button type="button" id="b2">▶ Tocar pelo botão de fora</button></p></div>
     </div>
+    <p class="st">Endereço desta página: <b id="where"></b></p>
     <p id="verdict">Clique em ▶ num dos players.</p>
     <h2>Como ler o resultado</h2>
     <ul>
@@ -46,14 +51,15 @@
         mudança na mesa resolve. Tente outra rede (o 4G do celular), outro navegador, desligar a VPN, ou liberar os
         cookies do YouTube no bloqueador ou na proteção contra rastreamento. Ou use áudios enviados na Trilha.</li>
     </ul>
-    <p><a href="manual.html#trilha-sonora">Voltar ao manual: Trilha sonora</a></p>
+    <p><a href="https://lp-iq.github.io/tabula/manual.html#trilha-sonora">Voltar ao manual: Trilha sonora</a></p>
   </article>
 </main>
 <script>
   const HOSTS = ['https://www.youtube-nocookie.com', 'https://www.youtube.com'];
   const STATE = { '-1': 'não começou', 0: 'acabou', 1: 'tocando', 2: 'pausado', 3: 'carregando', 5: 'pronto para tocar' };
   const ERR = { 2: 'link inválido', 5: 'erro do player', 100: 'vídeo não existe ou é privado', 101: 'o dono não deixa tocar fora do YouTube', 150: 'o dono não deixa tocar fora do YouTube', 153: 'erro de configuração (sem endereço de origem)' };
-  let id = 'dQw4w9WgXcQ', players = [], played = [false, false];
+  let id = 'dQw4w9WgXcQ', players = [], played = [false, false, false];
+  document.getElementById('where').textContent = location.origin;
   const parse = (s) => {
     s = s.trim();
     if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
@@ -65,16 +71,18 @@
   };
   function verdict() {
     const v = document.getElementById('verdict');
-    if (played[0] || played[1]) v.innerHTML = '<span class="ok">Tocou aqui.</span> O YouTube funciona neste navegador e nesta internet' + (played[0] && played[1] ? '.' : played[0] ? ', pelo modo de privacidade.' : ', pelo youtube.com.');
+    const names = ['modo de privacidade', 'youtube.com', 'começando sozinho'].filter((n, i) => played[i]);
+    if (names.length) v.innerHTML = '<span class="ok">Tocou aqui</span> (' + names.join(', ') + ').';
   }
   function make(i) {
     const st = document.getElementById('s' + i);
     st.textContent = 'Carregando…';
+    const auto = i === 2;   // o terceiro faz como a mesa: começa sozinho, comandado de fora
     players[i] = new YT.Player('p' + i, {
-      width: '100%', height: '100%', videoId: id, host: HOSTS[i],
-      playerVars: { rel: 0, playsinline: 1, origin: location.origin },
+      width: '100%', height: '100%', videoId: id, host: HOSTS[auto ? 0 : i],
+      playerVars: { rel: 0, playsinline: 1, origin: location.origin, ...(auto ? { autoplay: 1, start: 0 } : {}) },
       events: {
-        onReady: () => { st.textContent = 'Pronto. Clique em ▶.'; },
+        onReady: (e) => { st.textContent = auto ? 'Pronto: tentando tocar sozinho…' : 'Pronto. Clique em ▶.'; if (auto) e.target.playVideo(); },
         onStateChange: (e) => {
           st.textContent = 'Estado: ' + (STATE[e.data] || e.data);
           if (e.data === 1) { played[i] = true; st.innerHTML = '<span class="ok">Tocando ✓</span>'; verdict(); }
@@ -83,12 +91,13 @@
       },
     });
   }
-  window.onYouTubeIframeAPIReady = () => { make(0); make(1); };
+  window.onYouTubeIframeAPIReady = () => { make(0); make(1); make(2); };
+  document.getElementById('b2').addEventListener('click', () => players[2]?.playVideo?.());
   document.getElementById('f').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = parse(document.getElementById('u').value);
     if (!v) return alert('Não reconheci esse link do YouTube.');
-    id = v; played = [false, false];
+    id = v; played = [false, false, false];
     document.getElementById('verdict').textContent = 'Clique em ▶ num dos players.';
     players.forEach((p, i) => p.loadVideoById ? p.cueVideoById(id) : make(i));
   });
