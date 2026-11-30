@@ -96,23 +96,36 @@ mestre jogar em 2D e a TV mostrar em 3D, por exemplo.
 
 **Como cada token aparece:**
 - **Com modelo 3D** (arquivo `.glb`): a miniatura de verdade, com sombra, virada para onde anda. Se o modelo tiver
-  animações chamadas *idle* (parado) e *walk* (andando), elas tocam sozinhas.
-- **Sem modelo**: a imagem do token **em pé**, como uma miniatura de papelão, sempre virada para a câmera, numa base da
-  cor do jogador. Ela dá um pulinho enquanto anda.
-- Base **vermelha escura**: o monstro está com metade da vida ou menos. Com **0 PV** a miniatura **tomba**.
+  animações de *idle* (parado), *walk* (andando) e *death* (caindo), elas tocam sozinhas.
+- **Sem modelo**: a imagem do token **em pé**, como uma miniatura de papelão, sempre virada para a câmera. Ela dá um
+  pulinho enquanto anda. No **Deep Space** ela vira um **holograma** projetado pela base, na cor do jogador, que
+  tremula de vez em quando.
+- A **base** é escura, com um aro na cor do jogador (no Deep Space, sextavada, de metal e com o aro aceso). Aro
+  **vermelho**: o monstro está com metade da vida ou menos. Com **0 PV** a miniatura cai: os modelos com animação de
+  morte desabam, os outros **tombam** (e o holograma apaga).
 - Anel **dourado pulsando**: é o turno dele na iniciativa. Anel **branco**: token selecionado.
 - 👑 Tokens ocultos aparecem **transparentes** para o mestre (os jogadores não os veem).
 - A **névoa de guerra** cobre o chão (para o mestre, meio transparente), e os desenhos salvos aparecem no chão.
 
 **Pôr um modelo 3D:**
-- **Personagem**: na ficha, em **Miniatura 3D**, clique **Enviar .glb…**. **Usar o exemplo** põe um aventureiro
-  simples que vem com a Tábula, só para experimentar.
+- **Personagem**: na ficha, em **Miniatura 3D**, clique **🧊 Galeria…** e escolha uma miniatura pronta, ou
+  **Enviar .glb…** para usar um modelo seu.
+- A **galeria** vem com a Tábula, com miniaturas de domínio público (CC0) e animadas:
+  - **D&D**: Cavaleiro, Maga, Ladina, Patrulheira encapuzada e Bárbaro; esqueletos (guerreiro, mago, lacaio e ladino),
+    aranha gigante, rato gigante e serpente.
+  - **Deep Space**: a tripulação (Astronauta, Técnica, Operário de carga, Segurança, Chefe de bordo) e o que anda pelos
+    corredores: tripulantes infectados, o Rastejante, o Rato do porão, o Drone de segurança, o Robô de carga e a
+    Sentinela.
+  - Os modelos do outro sistema ficam no fim da galeria. Créditos: [KayKit](https://kaylousberg.com), de Kay
+    Lousberg, e [Quaternius](https://quaternius.com).
 - 👑 **NPC ou monstro**: clique no token e use **🧊 Miniatura 3D** no painel; ou ponha o modelo na **ficha do
   bestiário**, e todos os tokens dessa ficha passam a usá-lo.
 - **Tamanho** ajusta a altura (modelos vêm em escalas diferentes) e **↺ ↻** viram a miniatura de 45 em 45 graus,
   para quando ela anda "de costas".
-- Onde arranjar modelos: arquivos **.glb** (glTF binário) — há muitos gratuitos no Sketchfab (veja a licença de cada
-  um), e o Blender exporta qualquer modelo para .glb. Modelos para impressão 3D (.stl) vêm sem cor e precisam ser
+- Onde arranjar outros modelos: arquivos **.glb** (glTF binário) — há muitos gratuitos no Sketchfab, no
+  Quaternius e no KayKit (veja a licença de cada um), e o Blender exporta qualquer modelo para .glb. Sites que
+  geram um modelo 3D a partir de uma imagem também exportam .glb: dá para transformar a arte do personagem numa
+  miniatura. Modelos para impressão 3D (.stl) vêm sem cor e precisam ser
   convertidos antes. Limite de 40 MB por arquivo; modelos leves (até uns 5 MB) carregam mais rápido nos celulares.
 
 **Ferramentas:** régua, desenho e névoa continuam na vista 2D — desligue o 3D para usá-las (o que você fizer aparece
@@ -581,8 +594,8 @@ tripulante importante pode virar **personagem sem dono**, com a ficha completa.
 
 ### Abas e regras
 
-No Deep Space as abas têm nomes de bordo: **Canal** (dados e conversa), **Combate** (a iniciativa), **Arquivos**
-(os segredos) e **Diário** (o diário de bordo). Não há compêndio: as regras do sistema ficam no botão
+No Deep Space as abas têm nomes e ícones de bordo (radar, crachá, antena, mira, chip, terminal): **Canal** (dados e
+conversa), **Combate** (a iniciativa), **Arquivos** (os segredos) e **Diário** (o diário de bordo). Não há compêndio: as regras do sistema ficam no botão
 **📖 Regras** da ficha (no computador abre numa janela por cima do mapa).
 
 ### Combate e relógio

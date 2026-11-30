@@ -1,0 +1,10 @@
+Miniaturas da galeria da Tábula — todas de domínio público (CC0 1.0,
+http://creativecommons.org/publicdomain/zero/1.0/).
+
+- KayKit Adventurers e KayKit Skeletons, de Kay Lousberg (www.kaylousberg.com):
+  cavaleiro, maga, ladina, patrulheira, bárbaro e os quatro esqueletos.
+- Quaternius (quaternius.com): Ultimate Modular Men/Women, Cyberpunk Game Kit e
+  Easy Enemy Pack — a tripulação, os infectados, as criaturas e os robôs.
+
+A Tábula só reduziu as animações (parado, andando, caindo), ajustou poses e
+cores e comprimiu as malhas (tools/galeria/montar.mjs).

@@ -20,16 +20,28 @@ const TOKEN_KEY = 'tabula.token';
 const mobile = window.matchMedia('(max-width: 820px)');
 
 // ------------------------------------------------------------------- abas
+// Ícones de bordo do Deep Space: traço fino na cor do tema, como os painéis da nave (24×24, currentColor)
+const DS_ICON = {
+  map: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" opacity=".55"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/><path d="M12 12l5.5-5.5"/><circle cx="15.5" cy="9" r="1.2" fill="currentColor" stroke="none"/>',
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v3h6V3"/><circle cx="12" cy="11" r="2.6"/><path d="M7.5 18c.8-2.2 2.5-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/>',
+  chat: '<path d="M12 21v-9"/><path d="M9 21h6"/><circle cx="12" cy="10" r="1.6"/><path d="M8.5 6.5a5 5 0 0 0 0 7M15.5 6.5a5 5 0 0 1 0 7"/><path d="M5.6 3.6a9 9 0 0 0 0 12.8M18.4 3.6a9 9 0 0 1 0 12.8"/>',
+  init: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  handouts: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>',
+  journal: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 9l2.5 2L7 13M11.5 13H15"/><path d="M8 21h8M12 17v4"/>',
+  gm: '<path d="M12 3l1.9 3.9 4.3.6-3.1 3 .7 4.3L12 12.8l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/><path d="M6 17l6 3 6-3M6 20.5l6 3 6-3" transform="translate(0 -2.5)"/>',
+};
+const dsIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DS_ICON[id]}</svg>`;
+
 const TABS = [
-  { id: 'map', label: 'Mapa', icon: '🗺', mobileOnly: true },
-  { id: 'sheet', label: 'Ficha', icon: '📜' },
-  { id: 'chat', label: 'Dados', icon: '🎲', ds: ['Canal', '📡'] },
-  { id: 'init', label: 'Iniciativa', icon: '⚔', ds: ['Combate', '⚔'] },
-  { id: 'handouts', label: 'Segredos', icon: '✉', ds: ['Arquivos', '🗂'] },
-  { id: 'journal', label: 'Diário', icon: '📖', ds: ['Diário', '📓'] },
+  { id: 'map', label: 'Mapa', icon: '🗺', mobileOnly: true, ds: ['Mapa'] },
+  { id: 'sheet', label: 'Ficha', icon: '📜', ds: ['Ficha'] },
+  { id: 'chat', label: 'Dados', icon: '🎲', ds: ['Canal'] },
+  { id: 'init', label: 'Iniciativa', icon: '⚔', ds: ['Combate'] },
+  { id: 'handouts', label: 'Segredos', icon: '✉', ds: ['Arquivos'] },
+  { id: 'journal', label: 'Diário', icon: '📖', ds: ['Diário'] },
   { id: 'compendium', label: 'Compêndio', icon: '📚', dndOnly: true },
   { id: 'bestiary', label: 'Bestiário', icon: '🐉', gmOnly: true, dndOnly: true },
-  { id: 'gm', label: 'Mestre', icon: '👑', gmOnly: true },
+  { id: 'gm', label: 'Mestre', icon: '👑', gmOnly: true, ds: ['Mestre'] },
 ];
 let sideTab = localStorage.getItem('tabula.tab') || 'sheet';
 let mobileTab = 'map';
@@ -41,7 +53,7 @@ function visibleTabs() {
   // No Deep Space as abas ganham nomes de bordo (Iniciativa vira Combate etc.) e o compêndio sai:
   // as regras do sistema ficam no botão 📖 Regras da ficha
   return TABS.filter((t) => (!t.gmOnly || app.isGM) && (!t.dndOnly || !ds))
-    .map((t) => (ds && t.ds ? { ...t, label: t.ds[0], icon: t.ds[1] } : t));
+    .map((t) => (ds && t.ds ? { ...t, label: t.ds[0], svg: dsIcon(t.id) } : t));
 }
 
 // Cada sistema de jogo tem o próprio visual (o CSS troca as cores e as fontes por body[data-system])
@@ -94,7 +106,8 @@ function layoutTabs() {
   const mk = (t, cur) => h('button', {
     class: 'tab' + (t.id === cur ? ' active' : ''), role: 'tab', 'aria-selected': String(t.id === cur),
     onclick: () => selectTab(t.id),
-  }, h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon), h('span', { class: 'tab-label' }, t.label),
+  }, t.svg ? Object.assign(h('span', { class: 'tab-icon svg', 'aria-hidden': 'true' }), { innerHTML: t.svg }) : h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon),
+  h('span', { class: 'tab-label' }, t.label),
   badgeFor(t.id) ? h('span', { class: 'badge' }, String(badgeFor(t.id))) : null);
 
   setKids($('#tabs'), ...visibleTabs().filter((t) => !t.mobileOnly).map((t) => mk(t, sideTab)));

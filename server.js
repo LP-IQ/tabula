@@ -46,7 +46,7 @@ const imgUrl = (v) => {
 const modelUrl = (v) => {
   const s = String(v ?? '');
   if (s === '') return '';
-  if (/^\/uploads\/[a-f0-9]+\.glb$/.test(s) || /^\/modelos\/[a-z0-9-]+\.glb$/.test(s)) return s;
+  if (/^\/uploads\/[a-f0-9]+\.glb$/.test(s) || /^\/modelos\/(galeria\/)?[a-z0-9-]+\.glb$/.test(s)) return s;
   if (/^https:\/\/[^\s"'<>]{1,1000}\.glb(\?[^\s"'<>]*)?$/i.test(s)) return s;
   throw new Error('Modelo 3D inválido (use um arquivo .glb)');
 };

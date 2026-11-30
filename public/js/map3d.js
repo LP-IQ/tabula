@@ -100,6 +100,59 @@ function cardCanvas(info, im) {
   ctx.restore();
   return cv;
 }
+// Deep Space: sem modelo, a miniatura é um holograma projetado pela base — a imagem em tons de uma cor só,
+// com linhas de varredura e borda acesa (fundo transparente; o material soma luz)
+function holoCanvas(info, im) {
+  const W = 256, H = Math.round(256 * CARD_H / CARD_W);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  let drawn = false;
+  if (im) {
+    try {
+      const s = Math.max(W / im.width, H / im.height);
+      const w = im.width * s, h = im.height * s;
+      ctx.drawImage(im, (W - w) / 2, (H - h) * 0.25, w, h);
+      const d = ctx.getImageData(0, 0, W, H);
+      // tons de cinza → intensidade da luz (o tom vem da cor do material)
+      for (let i = 0; i < d.data.length; i += 4) {
+        const l = (d.data[i] * 0.3 + d.data[i + 1] * 0.59 + d.data[i + 2] * 0.11) / 255;
+        const v = Math.round(40 + Math.pow(l, 0.8) * 215);
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+        d.data[i + 3] = 255;
+      }
+      ctx.putImageData(d, 0, 0);
+      drawn = true;
+    } catch { ctx.clearRect(0, 0, W, H); }
+  }
+  if (!drawn) {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgba(255,255,255,.34)');
+    bg.addColorStop(1, 'rgba(255,255,255,.12)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.font = `700 ${Math.round(W * 0.34)}px 'Chakra Petch', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(initials(info.name), W / 2, H / 2);
+  }
+  // linhas de varredura, borda acesa e o pé que some na base
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let y = 0; y < H; y += 4) { ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.fillRect(0, y, W, 2); }
+  const fade = ctx.createLinearGradient(0, H * 0.78, 0, H);
+  fade.addColorStop(0, 'rgba(0,0,0,0)');
+  fade.addColorStop(1, 'rgba(0,0,0,.85)');
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(3, 3, W - 6, H * 0.8);
+  return cv;
+}
+const isDSView = () => document.body.dataset.system === 'deepspace';
+
 // Etiqueta acima da miniatura: nome, barra de vida e condições
 function labelCanvas(info, hp, conds) {
   const W = 512, H = 150;
@@ -391,12 +444,25 @@ export function start(host, api) {
   const ringGeo = new THREE.TorusGeometry(1, 0.045, 8, 48);
   function makeRec(t) {
     const group = new THREE.Group();
+    const ds = isDSView();
+    // base escura com um aro na cor do jogador; no Deep Space, sextavada, de metal, com o aro aceso
     const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.47, 0.5, BASE_H, 40),
-      new THREE.MeshStandardMaterial({ color: '#555', roughness: 0.55, metalness: 0.15 }));
+      ds ? new THREE.CylinderGeometry(0.46, 0.5, BASE_H, 6) : new THREE.CylinderGeometry(0.47, 0.5, BASE_H, 40),
+      new THREE.MeshStandardMaterial(ds ? { color: '#1b2229', roughness: 0.35, metalness: 0.8 } : { color: '#221d26', roughness: 0.7, metalness: 0.05 }));
     base.position.y = BASE_H / 2;
     base.castShadow = true;
     base.receiveShadow = true;
+    const rim = new THREE.Mesh(
+      ds ? new THREE.TorusGeometry(0.43, 0.022, 6, 6) : new THREE.TorusGeometry(0.485, 0.03, 8, 48),
+      new THREE.MeshStandardMaterial(ds ? { color: '#000', emissive: '#ffffff', emissiveIntensity: 1.3, roughness: 0.4 } : { color: '#ffffff', roughness: 0.45, metalness: 0.3 }));
+    rim.rotation.x = Math.PI / 2;
+    if (ds) rim.rotation.z = Math.PI / 6;
+    rim.position.y = BASE_H / 2 - (ds ? 0 : 0.012);
+    base.add(rim);
+    // projetor do holograma (só aparece no Deep Space, sem modelo)
+    const beam = ds ? new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.12, 0.3, 6, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })) : null;
+    if (beam) { beam.position.y = BASE_H + 0.15; beam.renderOrder = 3; }
     const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9 }));
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.02;
@@ -411,9 +477,10 @@ export function start(host, api) {
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
     label.renderOrder = 10;
     group.add(base, ring, yaw, pick, label);
+    if (beam) group.add(beam);
     tokensRoot.add(group);
     const rec = {
-      id: t.id, group, base, ring, yaw, tilt, pick, label, card: null, model: null, modelUrl: '', mixer: null,
+      id: t.id, group, base, rim, beam, ds, ring, yaw, tilt, pick, label, card: null, model: null, modelUrl: '', mixer: null,
       actions: {}, walking: false, figH: CARD_H, size: t.size, cardKey: '', labelKey: '', look: 0, facing: 0,
       pos: new THREE.Vector3(), target: new THREE.Vector3(), placed: false, down: false, opacity: 1,
     };
@@ -436,10 +503,12 @@ export function start(host, api) {
     rec.cardKey = key;
     const apply = (im) => {
       if (rec.cardKey !== key || st.stopped) return;
-      const tex = canvasTexture(cardCanvas(info, im));
+      const tex = canvasTexture(rec.ds ? holoCanvas(info, im) : cardCanvas(info, im));
       if (!rec.card) {
-        rec.card = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W, CARD_H),
-          new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, toneMapped: false }));
+        rec.card = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W, CARD_H), rec.ds
+          ? new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: info.color, toneMapped: false })
+          : new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, toneMapped: false }));
+        if (rec.ds) rec.card.renderOrder = 4;
         rec.card.position.y = CARD_H / 2 + 0.02;
         rec.card.castShadow = true;
         rec.tilt.add(rec.card);
@@ -449,6 +518,8 @@ export function start(host, api) {
         rec.card.material.needsUpdate = true;
       }
       rec.card.visible = !rec.model;
+      if (rec.ds) { rec.card.material.color.set(info.color).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(2.2); rec.card.castShadow = false; rec.card.position.y = CARD_H / 2 + 0.08; }
+      if (rec.beam) rec.beam.visible = !rec.model;
       applyOpacity(rec, rec.opacity, true);
       mark();
     };
@@ -463,10 +534,11 @@ export function start(host, api) {
     if (rec.model) {
       rec.tilt.remove(rec.model);
       rec.mixer?.stopAllAction();
-      rec.model = null; rec.mixer = null; rec.actions = {};
+      rec.model = null; rec.mixer = null; rec.actions = {}; rec.dead = false;
     }
     rec.figH = CARD_H;
     if (rec.card) rec.card.visible = true;
+    if (rec.beam) rec.beam.visible = true;
     if (!url) { mark(); return; }
     loadModel(url).then((gltf) => {
       if (rec.modelKey !== key || st.stopped) return;
@@ -477,12 +549,15 @@ export function start(host, api) {
         o.receiveShadow = true;
         o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
       });
-      // ajusta o tamanho: altura de miniatura, sem passar da base (criaturas largas)
+      // ajusta o tamanho: altura de miniatura, sem passar muito da base (criaturas largas). Os ossos da cópia
+      // precisam estar no lugar antes de medir (senão a caixa sai gigante em modelos com armadura em escala 100)
+      obj.updateMatrixWorld(true);
+      obj.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingBox(); } });
       const box = new THREE.Box3().setFromObject(obj);
       const sz = box.getSize(new THREE.Vector3());
       const hgt = sz.y || 1;
       const foot = Math.max(sz.x, sz.z) || 1;
-      let k = Math.min(MODEL_H / hgt, 1.15 / foot) * (scale || 1);
+      let k = Math.min(MODEL_H / hgt, 1.6 / foot) * (scale || 1);   // arma ou perna pode passar um pouco da base
       if (!Number.isFinite(k) || k <= 0) k = 1;
       const center = box.getCenter(new THREE.Vector3());
       const holder = new THREE.Group();
@@ -493,15 +568,24 @@ export function start(host, api) {
       rec.model = holder;
       rec.figH = hgt * k;
       if (rec.card) rec.card.visible = false;
+      if (rec.beam) rec.beam.visible = false;
       // animações: parado (idle) e andando (walk), se o modelo tiver
       if (gltf.animations?.length) {
         rec.mixer = new THREE.AnimationMixer(obj);
         const find = (re) => gltf.animations.find((a) => re.test(a.name));
-        const idle = find(/idle|stand|parad|breath/i) || gltf.animations[0];
-        const walk = find(/walk|run|andar|correr/i);
+        const idle = find(/^idle$/i) || find(/(^|[|_ ])idle$/i) || find(/idle|stand|parad|breath/i) || gltf.animations[0];
+        const walk = find(/^walk$/i) || find(/walking_a|(^|[|_ ])walk$/i) || find(/walk|run|andar|correr/i);
+        const death = find(/^death$/i) || find(/death_a$|(^|[|_ ])(death|dead)$/i) || find(/death|dead|die|morr/i);
         rec.actions.idle = rec.mixer.clipAction(idle);
         if (walk && walk !== idle) rec.actions.walk = rec.mixer.clipAction(walk);
+        if (death && death !== idle && death !== walk) {
+          // caído com 0 PV: toca a animação de morte uma vez e fica no chão (em vez de tombar a miniatura)
+          rec.actions.death = rec.mixer.clipAction(death);
+          rec.actions.death.setLoop(THREE.LoopOnce, 1);
+          rec.actions.death.clampWhenFinished = true;
+        }
         rec.actions.idle.play();
+        rec.dead = false;
       }
       applyOpacity(rec, rec.opacity, true);
       placeLabel(rec);
@@ -518,7 +602,8 @@ export function start(host, api) {
     if (rec.opacity === a && !force) return;
     rec.opacity = a;
     rec.group.traverse((o) => {
-      if (o === rec.pick || o === rec.label || o === rec.ring) return;
+      if (o === rec.pick || o === rec.label || o === rec.ring || o === rec.beam) return;
+      if (rec.ds && o === rec.card) { o.material.opacity = a * 0.85; return; }   // holograma: sempre transparente
       const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
       for (const m of mats) {
         m.transparent = a < 1 || m === rec.card?.material;
@@ -575,7 +660,9 @@ export function start(host, api) {
         rec.label.material.map = canvasTexture(labelCanvas(info, showHp ? { ratio } : null, conds));
         rec.label.material.needsUpdate = true;
       }
-      rec.base.material.color.set(npcState === 'bloodied' ? '#7a2222' : info.color);
+      const rimColor = npcState === 'bloodied' ? '#c2352b' : info.color;
+      if (rec.ds) { rec.rim.material.emissive.set(rimColor); if (rec.beam) rec.beam.material.color.set(info.color); }
+      else rec.rim.material.color.set(rimColor);
       applyOpacity(rec, t.hidden ? 0.45 : 1);
       rec.isCurrent = !!cur && (cur.tokenId === t.id || (!!t.characterId && cur.characterId === t.characterId));
       placeLabel(rec);
@@ -608,7 +695,13 @@ export function start(host, api) {
       rec.group.position.copy(rec.pos);
       // pulinho da miniatura de papelão enquanto anda
       rec.tilt.position.y = BASE_H + (moving && !rec.model ? Math.abs(Math.sin(now * 14)) * 0.12 : 0);
-      if (rec.actions.walk && moving !== rec.walking) {
+      if (rec.actions.death && rec.down !== rec.dead) {
+        rec.dead = rec.down;
+        const live = rec.walking && rec.actions.walk ? rec.actions.walk : rec.actions.idle;
+        if (rec.dead) { rec.actions.death.reset().play(); live.crossFadeTo(rec.actions.death, 0.2, false); }
+        else { live.reset().play(); rec.actions.death.crossFadeTo(live, 0.35, false); }
+      }
+      if (rec.actions.walk && moving !== rec.walking && !rec.dead) {
         rec.walking = moving;
         const [a, b] = moving ? [rec.actions.idle, rec.actions.walk] : [rec.actions.walk, rec.actions.idle];
         b.reset().play();
@@ -624,7 +717,14 @@ export function start(host, api) {
         rec.yaw.rotation.y = Math.atan2(camera.position.x - rec.pos.x, camera.position.z - rec.pos.z);
       }
       // cai deitado com 0 PV
-      const tiltWant = rec.down ? -Math.PI / 2 * 0.92 : 0;
+      const tiltWant = rec.down && !rec.actions.death ? -Math.PI / 2 * 0.92 : 0;
+      // holograma: tremula de leve e apaga quando o tripulante cai
+      if (rec.ds && rec.card?.visible) {
+        const flick = 0.82 + Math.sin(now * 23 + rec.pos.x * 7) * 0.05 + (Math.sin(now * 3.1 + rec.pos.z) > 0.985 ? -0.35 : 0);
+        rec.card.material.opacity = rec.opacity * flick * (rec.down ? 0.45 : 1);
+        if (rec.beam) rec.beam.material.opacity = 0.22 * rec.opacity * (rec.down ? 0.4 : 1);
+        ambient = true;
+      }
       const td = tiltWant - rec.tilt.rotation.x;
       if (Math.abs(td) > 0.002) { rec.tilt.rotation.x += td * Math.min(1, dt * 8); busy = true; }
       // anel: turno atual (dourado, pulsando) ou selecionado (branco)

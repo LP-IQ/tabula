@@ -1,5 +1,22 @@
 # Histórico de versões
 
+## v6.2 — 29/11/2026
+**Novidades**
+- **Galeria de miniaturas 3D** (🧊 Galeria…, na ficha, no painel do token e no bestiário): 24 modelos CC0 animados,
+  12 para D&D (KayKit: heróis e esqueletos; Quaternius: aranha, rato, serpente) e 12 para o Deep Space (Quaternius:
+  tripulação com os braços abaixados, tripulantes infectados, criaturas e robôs com cores próprias). Ficam em
+  `public/modelos/galeria` (4,5 MB), montados por `tools/galeria/montar.mjs` (só Idle, Walk e Death, malha comprimida
+  com meshopt) e fotografados por `tools/galeria/fotos.py`.
+- **Vista 3D**: base escura com aro na cor do jogador (Deep Space: sextavada, de metal, aro aceso); holograma no lugar
+  da miniatura de papelão no Deep Space; animação de morte com 0 PV quando o modelo tem uma; escolhe as animações
+  pelo nome exato primeiro (Idle, Walk, Death).
+- **Deep Space**: ícones de bordo desenhados para as abas.
+
+**Correções**
+- Vista 3D: modelos com armadura em escala 100 (comuns em exportações do Blender/FBX) apareciam minúsculos, porque a
+  medida era feita antes de os ossos da cópia estarem no lugar.
+- Painel do token: o bloco "Miniatura 3D" ficava espremido numa coluna estreita.
+
 ## v6.1 — 29/11/2026
 **Novidades**
 - **Dados 3D**: toda rolagem joga dados 3D (d4, d6, d8, d10, d12, d20; o d100 como dois d10) no meio do mapa, para

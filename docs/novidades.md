@@ -8,6 +8,34 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.2 — Miniaturas prontas (29/11/2026)
+
+<img src="img/miniaturas.png" alt="Vista 3D com cavaleiro, esqueletos e aranha, e a galeria de miniaturas do Deep Space" width="380" align="right">
+
+**Uma galeria de miniaturas 3D.** Na ficha (ou no painel do token, para o mestre), **🧊 Galeria…** mostra 24
+miniaturas prontas, de domínio público, que já andam e caem sozinhas:
+
+- **D&D**: Cavaleiro, Maga, Ladina, Patrulheira e Bárbaro; quatro esqueletos, aranha e rato gigantes e uma serpente.
+- **Deep Space**: a tripulação (Astronauta, Técnica, Operário de carga, Segurança, Chefe de bordo) e o que anda pelos
+  corredores: tripulantes infectados, o Rastejante, o Rato do porão e três robôs da nave.
+
+**Miniaturas mais bonitas.** As bases ficaram escuras, com um aro na cor do jogador; no Deep Space são sextavadas, de
+metal, com o aro aceso. Quem não tem modelo, no Deep Space, vira um **holograma** projetado pela base. Com 0 PV, as
+miniaturas com animação desabam no chão em vez de tombar.
+
+**Ícones de bordo.** No Deep Space, as abas ganharam ícones próprios: radar, crachá, antena, mira, chip e terminal.
+
+**Experimente:**
+1. Na ficha, abra **Miniatura 3D → 🧊 Galeria…** e escolha uma miniatura.
+2. Ligue o **3D** no canto do mapa e arraste o seu token: ele anda até lá.
+3. 👑 Dê dano num monstro até 0 PV e veja ele cair.
+
+<br clear="right">
+
+Veja no manual: [Vista 3D](ferramentas.md#vista-3d)
+
+---
+
 ## v6.1 — Dados 3D (29/11/2026)
 
 <img src="img/dados-3d.png" alt="Dados 3D de d4 a d20 e um d100 caídos no meio do mapa" width="380" align="right">

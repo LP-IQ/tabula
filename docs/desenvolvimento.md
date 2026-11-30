@@ -171,6 +171,17 @@ com as próprias fichas) e o Deep Space (profissão, teste, itens com cargas, á
 - Os `.sh` precisam de LF e da permissão de execução: ao criar um novo, `git update-index --chmod=+x arquivo.sh`.
   O `instalar.sh` e o `atualizar.sh` também rodam `chmod +x *.sh`, para o caso de o descompactador tirar a permissão.
 
+## Galeria de miniaturas
+
+- Os modelos de `public/modelos/galeria/` saem de pacotes CC0 (KayKit e Quaternius) por
+  `tools/galeria/montar.mjs`: ficam só as animações Idle, Walk e Death (renomeadas), os personagens modulares do
+  Quaternius ganham pose (braços abaixados, ou a pose de infectado), as versões do Deep Space ganham cores, e a malha
+  é comprimida com meshopt. Ele também escreve `public/data/galeria.json` (nome, sistema, tipo, créditos).
+  Para rodar: `cd tools/galeria && npm install`, depois `node montar.mjs <kaykit-adventures> <kaykit-skeletons>
+  <pasta public/glb do quaternius-showcase>`.
+- `tools/galeria/fotos.py` abre `fotos.html` num navegador sem tela e salva a foto de cada modelo (`.webp`).
+- O servidor aceita `/modelos/galeria/<id>.glb` como modelo; a interface está em `model-ui.js` (`openGallery`).
+
 ## Dados 3D
 
 - O servidor continua sorteando tudo (`server/dice.js`). Quando chega uma mensagem de rolagem, `chat.js` chama

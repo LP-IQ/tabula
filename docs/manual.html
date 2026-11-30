@@ -162,22 +162,35 @@ mestre jogar em 2D e a TV mostrar em 3D, por exemplo.</p>
 </table></div>
 <p><strong>Como cada token aparece:</strong>
 - <strong>Com modelo 3D</strong> (arquivo <code>.glb</code>): a miniatura de verdade, com sombra, virada para onde anda. Se o modelo tiver
-  animações chamadas <em>idle</em> (parado) e <em>walk</em> (andando), elas tocam sozinhas.
-- <strong>Sem modelo</strong>: a imagem do token <strong>em pé</strong>, como uma miniatura de papelão, sempre virada para a câmera, numa base da
-  cor do jogador. Ela dá um pulinho enquanto anda.
-- Base <strong>vermelha escura</strong>: o monstro está com metade da vida ou menos. Com <strong>0 PV</strong> a miniatura <strong>tomba</strong>.
+  animações de <em>idle</em> (parado), <em>walk</em> (andando) e <em>death</em> (caindo), elas tocam sozinhas.
+- <strong>Sem modelo</strong>: a imagem do token <strong>em pé</strong>, como uma miniatura de papelão, sempre virada para a câmera. Ela dá um
+  pulinho enquanto anda. No <strong>Deep Space</strong> ela vira um <strong>holograma</strong> projetado pela base, na cor do jogador, que
+  tremula de vez em quando.
+- A <strong>base</strong> é escura, com um aro na cor do jogador (no Deep Space, sextavada, de metal e com o aro aceso). Aro
+  <strong>vermelho</strong>: o monstro está com metade da vida ou menos. Com <strong>0 PV</strong> a miniatura cai: os modelos com animação de
+  morte desabam, os outros <strong>tombam</strong> (e o holograma apaga).
 - Anel <strong>dourado pulsando</strong>: é o turno dele na iniciativa. Anel <strong>branco</strong>: token selecionado.
 - 👑 Tokens ocultos aparecem <strong>transparentes</strong> para o mestre (os jogadores não os veem).
 - A <strong>névoa de guerra</strong> cobre o chão (para o mestre, meio transparente), e os desenhos salvos aparecem no chão.</p>
 <p><strong>Pôr um modelo 3D:</strong>
-- <strong>Personagem</strong>: na ficha, em <strong>Miniatura 3D</strong>, clique <strong>Enviar .glb…</strong>. <strong>Usar o exemplo</strong> põe um aventureiro
-  simples que vem com a Tábula, só para experimentar.
+- <strong>Personagem</strong>: na ficha, em <strong>Miniatura 3D</strong>, clique <strong>🧊 Galeria…</strong> e escolha uma miniatura pronta, ou
+  <strong>Enviar .glb…</strong> para usar um modelo seu.
+- A <strong>galeria</strong> vem com a Tábula, com miniaturas de domínio público (CC0) e animadas:
+  - <strong>D&amp;D</strong>: Cavaleiro, Maga, Ladina, Patrulheira encapuzada e Bárbaro; esqueletos (guerreiro, mago, lacaio e ladino),
+    aranha gigante, rato gigante e serpente.
+  - <strong>Deep Space</strong>: a tripulação (Astronauta, Técnica, Operário de carga, Segurança, Chefe de bordo) e o que anda pelos
+    corredores: tripulantes infectados, o Rastejante, o Rato do porão, o Drone de segurança, o Robô de carga e a
+    Sentinela.
+  - Os modelos do outro sistema ficam no fim da galeria. Créditos: <a href="https://kaylousberg.com">KayKit</a>, de Kay
+    Lousberg, e <a href="https://quaternius.com">Quaternius</a>.
 - 👑 <strong>NPC ou monstro</strong>: clique no token e use <strong>🧊 Miniatura 3D</strong> no painel; ou ponha o modelo na <strong>ficha do
   bestiário</strong>, e todos os tokens dessa ficha passam a usá-lo.
 - <strong>Tamanho</strong> ajusta a altura (modelos vêm em escalas diferentes) e <strong>↺ ↻</strong> viram a miniatura de 45 em 45 graus,
   para quando ela anda "de costas".
-- Onde arranjar modelos: arquivos <strong>.glb</strong> (glTF binário) — há muitos gratuitos no Sketchfab (veja a licença de cada
-  um), e o Blender exporta qualquer modelo para .glb. Modelos para impressão 3D (.stl) vêm sem cor e precisam ser
+- Onde arranjar outros modelos: arquivos <strong>.glb</strong> (glTF binário) — há muitos gratuitos no Sketchfab, no
+  Quaternius e no KayKit (veja a licença de cada um), e o Blender exporta qualquer modelo para .glb. Sites que
+  geram um modelo 3D a partir de uma imagem também exportam .glb: dá para transformar a arte do personagem numa
+  miniatura. Modelos para impressão 3D (.stl) vêm sem cor e precisam ser
   convertidos antes. Limite de 40 MB por arquivo; modelos leves (até uns 5 MB) carregam mais rápido nos celulares.</p>
 <p><strong>Ferramentas:</strong> régua, desenho e névoa continuam na vista 2D — desligue o 3D para usá-las (o que você fizer aparece
 no 3D na hora). Num celular mais simples, a vista 3D gasta mais bateria; o 2D continua leve como sempre.</p>
@@ -718,8 +731,8 @@ Vista 3D.</p>
 escrever <strong>notas</strong> e trocar a imagem. Os jogadores veem a barra do token e se ele caiu, mas não as trilhas. Um
 tripulante importante pode virar <strong>personagem sem dono</strong>, com a ficha completa.</p>
 <h3 id="abas-e-regras">Abas e regras</h3>
-<p>No Deep Space as abas têm nomes de bordo: <strong>Canal</strong> (dados e conversa), <strong>Combate</strong> (a iniciativa), <strong>Arquivos</strong>
-(os segredos) e <strong>Diário</strong> (o diário de bordo). Não há compêndio: as regras do sistema ficam no botão
+<p>No Deep Space as abas têm nomes e ícones de bordo (radar, crachá, antena, mira, chip, terminal): <strong>Canal</strong> (dados e
+conversa), <strong>Combate</strong> (a iniciativa), <strong>Arquivos</strong> (os segredos) e <strong>Diário</strong> (o diário de bordo). Não há compêndio: as regras do sistema ficam no botão
 <strong>📖 Regras</strong> da ficha (no computador abre numa janela por cima do mapa).</p>
 <h3 id="combate-e-relógio">Combate e relógio</h3>
 <ul>

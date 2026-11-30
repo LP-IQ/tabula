@@ -1,0 +1,312 @@
+{
+ "_licenca": "Modelos CC0 (domínio público): KayKit (Kay Lousberg, kaylousberg.com) e Quaternius (quaternius.com).",
+ "modelos": [
+  {
+   "id": "cavaleiro",
+   "name": "Cavaleiro",
+   "sys": "dnd5e",
+   "kind": "heroi",
+   "url": "/modelos/galeria/cavaleiro.glb",
+   "thumb": "/modelos/galeria/cavaleiro.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "maga",
+   "name": "Maga",
+   "sys": "dnd5e",
+   "kind": "heroi",
+   "url": "/modelos/galeria/maga.glb",
+   "thumb": "/modelos/galeria/maga.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "ladina",
+   "name": "Ladina",
+   "sys": "dnd5e",
+   "kind": "heroi",
+   "url": "/modelos/galeria/ladina.glb",
+   "thumb": "/modelos/galeria/ladina.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "patrulheira",
+   "name": "Patrulheira encapuzada",
+   "sys": "dnd5e",
+   "kind": "heroi",
+   "url": "/modelos/galeria/patrulheira.glb",
+   "thumb": "/modelos/galeria/patrulheira.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "barbaro",
+   "name": "Bárbaro",
+   "sys": "dnd5e",
+   "kind": "heroi",
+   "url": "/modelos/galeria/barbaro.glb",
+   "thumb": "/modelos/galeria/barbaro.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "esqueleto-guerreiro",
+   "name": "Esqueleto guerreiro",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/esqueleto-guerreiro.glb",
+   "thumb": "/modelos/galeria/esqueleto-guerreiro.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "esqueleto-mago",
+   "name": "Esqueleto mago",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/esqueleto-mago.glb",
+   "thumb": "/modelos/galeria/esqueleto-mago.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "esqueleto-lacaio",
+   "name": "Esqueleto lacaio",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/esqueleto-lacaio.glb",
+   "thumb": "/modelos/galeria/esqueleto-lacaio.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "esqueleto-ladino",
+   "name": "Esqueleto ladino",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/esqueleto-ladino.glb",
+   "thumb": "/modelos/galeria/esqueleto-ladino.webp",
+   "credit": "KayKit · Kay Lousberg",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "aranha-gigante",
+   "name": "Aranha gigante",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/aranha-gigante.glb",
+   "thumb": "/modelos/galeria/aranha-gigante.webp",
+   "credit": "Quaternius",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "rato-gigante",
+   "name": "Rato gigante",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/rato-gigante.glb",
+   "thumb": "/modelos/galeria/rato-gigante.webp",
+   "credit": "Quaternius",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "serpente",
+   "name": "Serpente",
+   "sys": "dnd5e",
+   "kind": "criatura",
+   "url": "/modelos/galeria/serpente.glb",
+   "thumb": "/modelos/galeria/serpente.webp",
+   "credit": "Quaternius",
+   "anims": [
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "astronauta",
+   "name": "Astronauta",
+   "sys": "deepspace",
+   "kind": "heroi",
+   "url": "/modelos/galeria/astronauta.glb",
+   "thumb": "/modelos/galeria/astronauta.webp",
+   "credit": "Quaternius",
+   "anims": []
+  },
+  {
+   "id": "tecnica",
+   "name": "Técnica",
+   "sys": "deepspace",
+   "kind": "heroi",
+   "url": "/modelos/galeria/tecnica.glb",
+   "thumb": "/modelos/galeria/tecnica.webp",
+   "credit": "Quaternius",
+   "anims": []
+  },
+  {
+   "id": "operario",
+   "name": "Operário de carga",
+   "sys": "deepspace",
+   "kind": "heroi",
+   "url": "/modelos/galeria/operario.glb",
+   "thumb": "/modelos/galeria/operario.webp",
+   "credit": "Quaternius",
+   "anims": []
+  },
+  {
+   "id": "seguranca",
+   "name": "Segurança",
+   "sys": "deepspace",
+   "kind": "heroi",
+   "url": "/modelos/galeria/seguranca.glb",
+   "thumb": "/modelos/galeria/seguranca.webp",
+   "credit": "Quaternius",
+   "anims": []
+  },
+  {
+   "id": "chefe-de-bordo",
+   "name": "Chefe de bordo",
+   "sys": "deepspace",
+   "kind": "heroi",
+   "url": "/modelos/galeria/chefe-de-bordo.glb",
+   "thumb": "/modelos/galeria/chefe-de-bordo.webp",
+   "credit": "Quaternius",
+   "anims": []
+  },
+  {
+   "id": "infectado",
+   "name": "Tripulante infectado",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/infectado.glb",
+   "thumb": "/modelos/galeria/infectado.webp",
+   "credit": "Quaternius (cores e pose da Tábula)",
+   "anims": []
+  },
+  {
+   "id": "infectada",
+   "name": "Técnica infectada",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/infectada.glb",
+   "thumb": "/modelos/galeria/infectada.webp",
+   "credit": "Quaternius (cores e pose da Tábula)",
+   "anims": []
+  },
+  {
+   "id": "rastejante",
+   "name": "Rastejante",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/rastejante.glb",
+   "thumb": "/modelos/galeria/rastejante.webp",
+   "credit": "Quaternius (cores da Tábula)",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "rato-do-porao",
+   "name": "Rato do porão",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/rato-do-porao.glb",
+   "thumb": "/modelos/galeria/rato-do-porao.webp",
+   "credit": "Quaternius (cores da Tábula)",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "drone",
+   "name": "Drone de segurança",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/drone.glb",
+   "thumb": "/modelos/galeria/drone.webp",
+   "credit": "Quaternius (cores da Tábula)",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "robo-de-carga",
+   "name": "Robô de carga",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/robo-de-carga.glb",
+   "thumb": "/modelos/galeria/robo-de-carga.webp",
+   "credit": "Quaternius (cores da Tábula)",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  },
+  {
+   "id": "sentinela",
+   "name": "Sentinela",
+   "sys": "deepspace",
+   "kind": "criatura",
+   "url": "/modelos/galeria/sentinela.glb",
+   "thumb": "/modelos/galeria/sentinela.webp",
+   "credit": "Quaternius (cores da Tábula)",
+   "anims": [
+    "Death",
+    "Idle",
+    "Walk"
+   ]
+  }
+ ]
+}
