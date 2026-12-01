@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v6.4 — 01/12/2026
+- **Tema de grimório para o D&D** (só nas campanhas de D&D 5e; o Deep Space continua com o visual de nave):
+  painéis de couro escuro com filete de bronze, títulos das abas em letra gótica dourada (Grenze Gotisch),
+  rótulos em versalete (Alegreya SC), botões principais em folha de ouro, mesa de madeira escura em volta do mapa e
+  mapa em branco de pergaminho velho. As rolagens chegam num **bilhete de pergaminho**, com o total em tinta e o
+  crítico em verde ou vermelho de rubrica. A entrada usa a capa azul-lápis estrelada do site, com o cartão de velino.
+- Ícones desenhados para as abas do D&D: mapa, pergaminho, d20, espadas cruzadas, carta lacrada, livro aberto,
+  alaúde, tomos, caveira e coroa.
+- Fontes novas na mesa (licença OFL, em `public/fonts`): Grenze Gotisch e Alegreya SC.
+
 ## v6.3.5 — 30/11/2026
 - Teste do YouTube: um terceiro player que faz como a mesa (começa sozinho, comandado de fora) e a página também
   servida pela própria mesa (`/teste-youtube.html`, botão "Teste pela mesa" na ajuda da Trilha), para comparar o

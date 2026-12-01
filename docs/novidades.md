@@ -8,6 +8,20 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.4 — Grimório (01/12/2026)
+
+<img src="img/grimorio.png" alt="A mesa de D&D com o tema de grimório: painéis de couro, bilhete de pergaminho com a rolagem e a entrada azul-lápis" width="380" align="right">
+
+**O D&D ganhou cara de grimório.** Nas campanhas de D&D, a mesa troca o cinza pelo couro escuro com filete de bronze,
+os títulos viram letra gótica dourada e o mapa fica sobre um tampo de madeira. As abas ganharam ícones desenhados
+(d20, espadas cruzadas, carta lacrada, alaúde, caveira, coroa…). As rolagens chegam num **bilhete de pergaminho**,
+com o crítico em verde e a falha crítica em vermelho de rubrica. A tela de entrada usa a capa azul-lápis estrelada do
+site. O Deep Space continua com o visual de nave.
+
+<br clear="right">
+
+---
+
 ## v6.3 — Trilha sonora (30/11/2026)
 
 **Música e ambiente para a mesa.** A aba **🎵 Trilha** (no Deep Space, **Áudio**) toca para todo mundo, no mesmo

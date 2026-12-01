@@ -32,6 +32,20 @@ const DS_ICON = {
   music: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   gm: '<path d="M12 3l1.9 3.9 4.3.6-3.1 3 .7 4.3L12 12.8l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/><path d="M6 17l6 3 6-3M6 20.5l6 3 6-3" transform="translate(0 -2.5)"/>',
 };
+// Ícones do D&D: o mesmo traço fino, com cara de grimório (mapa, pergaminho, d20, espadas, carta lacrada…)
+const DND_ICON = {
+  map: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5L15 20.5l-6-2.5-6 2.5z"/><path d="M9 4v14M15 6.5v14" opacity=".55"/><path d="M16.5 10.5l2 2M18.5 10.5l-2 2"/>',
+  sheet: '<path d="M8 4h10.5a2 2 0 0 1 0 4H17v10a2.5 2.5 0 0 1-2.5 2.5H6a2 2 0 0 1 0-4h1V6.5A2.5 2.5 0 0 1 9.5 4"/><path d="M6 16.5h8.5"/><path d="M10 9.5h4M10 12.5h4"/>',
+  chat: '<path d="M12 2.6l8.2 4.7v9.4L12 21.4l-8.2-4.7V7.3z"/><path d="M12 7.2l4.4 7.4H7.6z"/><path d="M12 2.6v4.6M3.8 7.3l3.8 7.3M20.2 7.3l-3.8 7.3M3.8 16.7l3.8-2.1M20.2 16.7l-3.8-2.1M12 21.4l-4.4-6.8M12 21.4l4.4-6.8"/>',
+  init: '<path d="M4 4l11 11M13.2 17.2l4-4M16.4 16.4l3.6 3.6"/><path d="M20 4L9 15M10.8 17.2l-4-4M7.6 16.4L4 20"/>',
+  handouts: '<rect x="3" y="6" width="18" height="12.5" rx="1.5"/><path d="M3.5 6.8l8.5 6.5 8.5-6.5"/><circle cx="12" cy="14.6" r="2.3" fill="currentColor" stroke="none"/>',
+  journal: '<path d="M12 6.2C10 4.7 7 4.2 3.5 4.6v13.6c3.5-.4 6.5.1 8.5 1.6 2-1.5 5-2 8.5-1.6V4.6c-3.5-.4-6.5.1-8.5 1.6z"/><path d="M12 6.2v13.6"/><path d="M6 8.5h3.5M6 11.5h3.5M14.5 8.5H18M14.5 11.5H18" opacity=".55"/>',
+  music: '<ellipse cx="9" cy="15" rx="4.8" ry="5.6" transform="rotate(-45 9 15)"/><path d="M12.6 11.4L19 5"/><path d="M17.6 3.6l2.8 2.8"/><circle cx="8.7" cy="15.3" r="1.4"/><path d="M6.4 17.6l4.6-4.6" opacity=".55"/>',
+  compendium: '<path d="M4 4.5h4v15H4zM9 4.5h4v15H9z"/><path d="M14.2 5.6l3.8-1 3.4 14-3.8 1z"/><path d="M4 8h4M9 8h4M4 16h4M9 16h4" opacity=".55"/>',
+  bestiary: '<path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.3 4.6 3 5.8V19.5h8v-3.7c1.7-1.2 3-3.2 3-5.8a7 7 0 0 0-7-7z"/><circle cx="9.2" cy="11" r="1.6" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="M12 13.6l-.9 1.6h1.8zM10.5 19.5v-2M13.5 19.5v-2"/>',
+  gm: '<path d="M3.5 8.5l4.3 3.6L12 5l4.2 7.1 4.3-3.6-1.9 9.5H5.4z"/><path d="M5.4 20h13.2"/><circle cx="12" cy="13.6" r="1.1" fill="currentColor" stroke="none"/>',
+};
+const dndIcon = (id) => DND_ICON[id] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DND_ICON[id]}</svg>` : null;
 const dsIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DS_ICON[id]}</svg>`;
 
 const TABS = [
@@ -56,7 +70,7 @@ function visibleTabs() {
   // No Deep Space as abas ganham nomes de bordo (Iniciativa vira Combate etc.) e o compêndio sai:
   // as regras do sistema ficam no botão 📖 Regras da ficha
   return TABS.filter((t) => (!t.gmOnly || app.isGM) && (!t.dndOnly || !ds))
-    .map((t) => (ds && t.ds ? { ...t, label: t.ds[0], svg: dsIcon(t.id) } : t));
+    .map((t) => (ds && t.ds ? { ...t, label: t.ds[0], svg: dsIcon(t.id) } : { ...t, svg: ds ? null : dndIcon(t.id) }));
 }
 
 // Cada sistema de jogo tem o próprio visual (o CSS troca as cores e as fontes por body[data-system])
