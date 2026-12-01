@@ -385,6 +385,9 @@ No computador, **arraste** itens da mochila para os espaços, de um espaço para
   (o telão também). O cartão só aparece quando os dados param. Desligue em **Dados 3D** (vale só para o aparelho em
   que você desligou). Numa rolagem com vantagem ou desvantagem, o dado descartado fica apagado. O d100 cai como dois
   d10 (dezenas e unidades). Rolagens com mais de 14 dados mostram só os 14 primeiros.
+- Os dados **fazem barulho** ao quicar e rolar na mesa, no tempo da animação, e o material muda o som (o metal tine,
+  o cristal soa como vidro, a pedra é mais grave). Com os dados 3D desligados, ainda toca o chacoalhar. Desligue em
+  **Som**; o volume fica em **🎨 Meus dados** (os dois valem só para o aparelho).
 - Os dados são rolados no servidor, então ninguém consegue "escolher" o resultado: a animação só mostra o número
   que o servidor sorteou.
 
@@ -396,6 +399,7 @@ Na aba Dados (no Deep Space, **Canal**), **🎨 Meus dados** abre o editor dos s
   Casco da nave.
 - **Dado** e **Números**: as duas cores, do jeito que quiser.
 - **Material**: Plástico, Metal, Cristal, Pedra ou Neon (os números brilham).
+- **🔊 Volume do som**: o volume do barulho dos dados neste aparelho.
 - **🎲 Testar** joga dados de mentira só na sua tela; **Salvar** guarda. Todos na mesa passam a ver os **seus**
   dados com essa aparência.
 - No **Deep Space**, o d10 vem primeiro e não há vantagem nem desvantagem. Os testes com atributo e perícia saem da

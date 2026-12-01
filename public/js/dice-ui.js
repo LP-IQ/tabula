@@ -2,6 +2,9 @@
 // O three.js e o desenho dos dados (dice3d.js) só são baixados quando o primeiro dado vai cair.
 import { app, emit } from './core.js';
 import { h, toast, openModal } from './util.js';
+import { diceFromRoll, rattle, soundOn, setSoundOn, soundVolume, setSoundVolume } from './dice-sound.js';
+
+export { soundOn, setSoundOn };
 
 let mod = null;
 const load = () => (mod ||= import('./dice3d.js').catch((e) => { mod = null; throw e; }));
@@ -25,7 +28,13 @@ const styleOf = (userId, fallbackColor) => {
 // Uma rolagem chegou: joga os dados e diz (em ms) quando eles param, para o cartão aparecer depois.
 // Devolve 0 se não há dados para mostrar (desligado, aba escondida, fórmula sem dados conhecidos).
 export async function throwFor(m) {
-  if (!dice3dOn() || document.hidden || m.type !== 'roll') return 0;
+  if (document.hidden || m.type !== 'roll') return 0;
+  if (!dice3dOn()) {
+    // sem os dados 3D, ainda dá para ouvir o chacoalhar
+    const list = diceFromRoll(m.roll);
+    if (list.length) rattle(list, app.user(m.userId)?.dice?.mat);
+    return 0;
+  }
   try {
     const d3 = await load();
     const list = d3.diceFromRoll(m.roll);
@@ -86,6 +95,11 @@ export async function openDiceEditor() {
       m.close();
     }
   };
+  const vol = h('input', {
+    type: 'range', min: 0, max: 1, step: 0.05, value: soundVolume(), 'aria-label': 'Volume do som dos dados',
+    oninput: (e) => setSoundVolume(+e.target.value),
+    onchange: () => { if (!soundOn()) setSoundOn(true); test(); },
+  });
   const content = h('div', { class: 'stack dice-editor' },
     stage,
     h('div', { class: 'muted small' }, 'Todos na mesa veem os seus dados com esta aparência.'),
@@ -94,6 +108,7 @@ export async function openDiceEditor() {
       h('label', { class: 'mini' }, 'Dado', body),
       h('label', { class: 'mini' }, 'Números', ink)),
     matSeg,
+    h('label', { class: 'mini dice-vol', title: 'Vale só neste aparelho' }, '🔊 Volume do som (neste aparelho)', vol),
     h('div', { class: 'row gap' },
       h('button', { class: 'btn', type: 'button', onclick: test }, '🎲 Testar'),
       h('span', { class: 'grow' }),

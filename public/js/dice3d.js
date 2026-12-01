@@ -5,8 +5,9 @@
 // Este arquivo (e o three.js) só é carregado na primeira rolagem com os dados 3D ligados.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SUPPORTED, diceFromRoll, dieEvents, playEvents } from './dice-sound.js';
 
-export const SUPPORTED = [4, 6, 8, 10, 12, 20, 100];
+export { SUPPORTED, diceFromRoll };
 const MAX_DICE = 14;               // numa rolagem grande (10d6…), só os primeiros caem na tela
 // quanto tempo os dados ficam parados depois de cair (ms); exportado para os testes poderem segurar a cena
 export const tuning = { hold: 1700 };
@@ -418,6 +419,11 @@ export async function throwDice(list, styleIn) {
   group.landIn = landAt;
   group.holdFor = tuning.hold + Math.min(1500, dice.length * 120);
   group.started = false;
+  // o som de cada quique e de cada aresta, no tempo da animação (dice-sound.js)
+  group.sound = {
+    events: group.meshes.flatMap((m, k) => dieEvents({ sides: dice[k].sides, ...m.userData })),
+    mat: style.mat, n: dice.length,
+  };
   renderer.compile(scene, camera);
   throws.push(group);
   canvas.classList.add('on');
@@ -451,7 +457,10 @@ function place(mesh, now, group) {
 function frame(now) {
   for (let i = throws.length - 1; i >= 0; i--) {
     const g = throws[i];
-    if (!g.started) { g.started = true; g.start = now; g.land = now + g.landIn; g.end = g.land + g.holdFor; }
+    if (!g.started) {
+      g.started = true; g.start = now; g.land = now + g.landIn; g.end = g.land + g.holdFor;
+      playEvents(g.sound.events, g.sound.mat, g.sound.n);
+    }
     for (const m of g.meshes) place(m, now, g);
     if (now > g.end + FADE) {
       for (const m of g.meshes) {
@@ -465,21 +474,6 @@ function frame(now) {
   renderer.render(scene, camera);
   if (throws.length) requestAnimationFrame(frame);
   else { running = false; canvas.classList.remove('on'); renderer.clear(); }
-}
-
-// Os dados de uma rolagem do servidor (as partes "dice" da fórmula). O d100 vira dois d10 (dezenas e unidades).
-export function diceFromRoll(roll) {
-  const out = [];
-  for (const p of roll?.parts || []) {
-    if (p.type !== 'dice') continue;
-    for (const r of p.rolls) {
-      if (p.sides === 100) {
-        const v = r.v % 100;
-        out.push({ sides: 10, value: Math.floor(v / 10) || 10, kind: 'tens', kept: r.kept }, { sides: 10, value: v % 10 || 10, kind: 'units', kept: r.kept });
-      } else if (SUPPORTED.includes(p.sides)) out.push({ sides: p.sides, value: r.v, kept: r.kept });
-    }
-  }
-  return out;
 }
 
 // ------------------------------------------------------------------ prévia no editor de dados

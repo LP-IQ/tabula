@@ -82,6 +82,8 @@ sistema ficam no botão **📖 Regras** da ficha).
   Para desligar: *Dados → Rolagens na tela*.
 - Os dados também **caem na tela em 3D** e o cartão aparece quando eles param. Para desligar neste aparelho:
   *Dados → Dados 3D*.
+- Os dados **fazem barulho** ao bater na mesa (mesmo com os dados 3D desligados). Para tirar o som: *Dados → Som*;
+  o volume fica em *🎨 Meus dados*.
 - A **trilha sonora** que o mestre põe toca sozinha. Para baixar o volume, vá à aba **Trilha**; para tirar o som
   só no seu aparelho, clique no **♪** da barra de cima.
 - **🎨 Meus dados** muda a cor, a cor dos números e o material (plástico, metal, cristal, pedra ou neon) dos seus

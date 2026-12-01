@@ -38,6 +38,7 @@ public/js/
   dice3d.js          dados 3D (three.js): formas d4–d20, números nas faces, animação que termina no resultado do
                      servidor, estilos e materiais, prévia do editor — só carrega na primeira rolagem
   dice-ui.js         liga/desliga os dados 3D (localStorage) e o editor 🎨 Meus dados (user:dice)
+  dice-sound.js      som dos dados (Web Audio, sintetizado, sem arquivos): toques no tempo da animação, timbre por material
   model-ui.js        controles da miniatura 3D (enviar .glb, tamanho, giro) usados na ficha, no token e no bestiário
 public/vendor/three/ three.js 0.170 (MIT) e os complementos usados (OrbitControls, GLTFLoader, Draco, Meshopt, RoomEnvironment)
 public/modelos/      miniatura de exemplo (gerada por tools/gerar-miniatura-exemplo.py)
@@ -217,6 +218,15 @@ O que a mesa faz pela rede, para quem quiser conferir:
   materiais). `tuning.hold` é quanto tempo os dados ficam parados; os testes aumentam para tirar foto.
 - A aparência fica no usuário (`users[].dice = { body, ink, mat }`, `null` = cor do jogador), mudada por
   `user:dice` e enviada a todos em `state.users`, para cada um ver os dados dos outros como eles escolheram.
+- **Som** (`dice-sound.js`): `dieEvents()` calcula, com os mesmos números da animação (altura do quique e giro),
+  quando cada dado bate na mesa (`hit`) e quando uma aresta encosta rolando (`roll`), mais o balanço final.
+  `dice3d.js` agenda esses toques no `AudioContext` no primeiro quadro do lance, então o som fica no tempo da
+  imagem mesmo num aparelho lento. Cada toque é ruído filtrado em duas ressonâncias (o estalo do dado) mais um "toc"
+  de madeira e um baque grave (a mesa); metal e cristal somam parciais que continuam soando, a pedra é mais grave e
+  o neon dá um bipe. Sem os dados 3D, `rattle()` toca um lance parecido. No máximo 90 toques por lance; o volume
+  do lance cai um pouco com muitos dados e um compressor segura o pico. `strike()`/`scheduleOn()` funcionam também
+  num `OfflineAudioContext` (usado nos testes para gravar amostras). Liga/desliga e volume ficam no
+  `localStorage` (`tabula.diceSound`, `tabula.diceVol`).
 
 ## Página do projeto
 

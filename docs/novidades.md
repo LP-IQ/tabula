@@ -8,6 +8,18 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.5 — Som dos dados (01/12/2026)
+
+**Agora os dados fazem barulho.** Cada quique e cada aresta que bate na mesa soa no tempo da animação: forte na
+queda, um chacoalhar enquanto rolam e um balanço baixinho antes de assentar. O material que você escolheu em
+**🎨 Meus dados** muda o som: o metal tine, o cristal soa como vidro, a pedra é mais grave e o neon dá um bipe de
+painel. Com os dados 3D desligados, a rolagem ainda chacoalha.
+
+- Para tirar o som num aparelho: **Dados → Som**.
+- O volume fica em **🎨 Meus dados → 🔊 Volume do som**.
+
+---
+
 ## v6.4 — Grimório (01/12/2026)
 
 <img src="img/grimorio.png" alt="A mesa de D&D com o tema de grimório: painéis de couro, bilhete de pergaminho com a rolagem e a entrada azul-lápis" width="380" align="right">

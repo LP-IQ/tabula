@@ -1,6 +1,6 @@
 {
   "name": "tabula",
-  "version": "6.4.0",
+  "version": "6.5.0",
   "description": "Tábula — mesa virtual simples para a nossa campanha de RPG",
   "main": "server.js",
   "scripts": {

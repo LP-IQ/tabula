@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## v6.5 — 01/12/2026
+- **Som dos dados**: cada quique e cada aresta batendo na mesa fazem barulho, no tempo exato da animação 3D. O som é
+  sintetizado na hora (sem arquivos de áudio) e muda com o material dos dados: plástico, metal (tine), cristal
+  (vidro), pedra (mais grave) e neon (com um bipe). Com os dados 3D desligados, ainda toca o chacoalhar.
+- Liga/desliga em **Dados → Som** e volume em **🎨 Meus dados**, os dois só para o aparelho.
+
 ## v6.4 — 01/12/2026
 - **Tema de grimório para o D&D** (só nas campanhas de D&D 5e; o Deep Space continua com o visual de nave):
   painéis de couro escuro com filete de bronze, títulos das abas em letra gótica dourada (Grenze Gotisch),

@@ -1,7 +1,7 @@
 // Dados e conversa: rolagens compartilhadas, mensagens, rolagem secreta.
 import { app, emit, doRoll, rollD20, bus, setAdv, setPrivate } from './core.js';
 import { $, h, timeLabel, setKids } from './util.js';
-import { dice3dOn, setDice3d, throwFor, openDiceEditor } from './dice-ui.js';
+import { dice3dOn, setDice3d, throwFor, openDiceEditor, soundOn, setSoundOn } from './dice-ui.js';
 
 const pane = $('#pane-chat');
 let log, input, privToggle;
@@ -43,6 +43,8 @@ export function initChat(unreadCb) {
           }), 'Rolagens na tela'),
         h('label', { class: 'mini toggle', title: 'Os dados caem na tela a cada rolagem (vale só neste aparelho)' },
           h('input', { type: 'checkbox', checked: dice3dOn(), onchange: (e) => setDice3d(e.target.checked) }), 'Dados 3D'),
+        h('label', { class: 'mini toggle', title: 'O barulho dos dados batendo na mesa (vale só neste aparelho)' },
+          h('input', { type: 'checkbox', checked: soundOn(), onchange: (e) => setSoundOn(e.target.checked) }), 'Som'),
         app.state?.me?.role !== 'viewer' ? h('button', {
           class: 'btn ghost sm', type: 'button', title: 'Cor, números e material dos seus dados', onclick: openDiceEditor,
         }, '🎨 Meus dados') : null)),

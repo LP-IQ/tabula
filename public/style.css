@@ -1408,6 +1408,8 @@ body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a
 }
 .dice-editor input[type=color] { width: 54px; height: 32px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
 .dice-editor .seg-btn.on { color: var(--gold); }
+.dice-editor .dice-vol { flex-wrap: wrap; white-space: normal; }
+.dice-editor .dice-vol input[type=range] { flex: 1 1 160px; accent-color: var(--gold); }
 
 /* =====================================================================
    Trilha sonora
