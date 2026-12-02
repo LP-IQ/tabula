@@ -788,6 +788,37 @@ Aba **👑 Mestre**:
 - **Sessão e backups**: **💾 Criar ponto agora**, a lista de pontos salvos (automáticos a cada 30 minutos, na abertura
   e no fim da sessão), **Restaurar**, **⬇ Baixar** e **📂 Carregar arquivo…**. No fim, **⏻ Salvar e encerrar a sessão**
   salva tudo e avisa os jogadores.
+- **Resumo da sessão (IA)**: veja abaixo.
+
+### Resumo da sessão com IA
+
+<img src="img/resumo-ia.png" alt="Quadro Resumo da sessão: chave da Groq, gravação transcrita com o último trecho e o resumo pronto com Publicar no diário" width="320" align="right">
+
+O Tábula escreve o resumo de cada sessão usando a **Groq**, um serviço de IA com plano **gratuito** (sem cartão):
+
+1. **Conexão** (uma vez): crie a conta em [console.groq.com](https://console.groq.com), gere uma chave em
+   **API Keys** e cole em **Mestre → Resumo da sessão (IA)**. A chave fica só no servidor (em `data/mesa.json`, ou na
+   variável `GROQ_API_KEY`); os jogadores nunca a veem. **Testar** confere se está funcionando. O modelo padrão é o
+   gpt-oss-120b; dá para trocar por um mais leve.
+2. **Gravar a sessão** (opcional): **🎙 Começar a gravar** usa o microfone do aparelho do mestre (deixe-o no meio da
+   mesa). A cada 5 minutos uma parte vai para a Groq (Whisper) e volta como texto enquanto o jogo segue; o último
+   trecho aparece no quadro, quase ao vivo. **⏸ Pausar** no intervalo, **⏹ Parar** no fim. O áudio é apagado do
+   servidor depois de transcrito; o texto fica, com a hora de cada trecho (**⤓ Transcrição**). Gravou no celular ou em
+   outro programa? **⤒ Enviar áudios** (até 25 MB cada; vários de uma vez, em ordem pelo nome).
+3. **🗣 Separar quem fala**: a transcrição não diz quem falou; a IA reescreve como diálogo ("Mestre: …",
+   "Patrique (Tharkino): …") deduzindo pelo contexto e pelos nomes da mesa. Confira antes de usar.
+4. **✨ Resumir a sessão**: escolha o período do **chat** (desde o último resumo, últimas 4 horas, hoje ou sem o chat)
+   e a **gravação**. O resumo usa as mensagens, as rolagens e o que foi dito (a versão separada, se houver), e sai
+   com **Resumo**, **Acontecimentos**, **Personagens e NPCs**, **Itens e recompensas** e **Ganchos para a próxima
+   sessão**. Ele vira uma página do **Compêndio** (categoria Sessões, só o mestre vê), que você edita à vontade;
+   **📖 Publicar no diário** põe no diário do grupo.
+
+No plano gratuito, a Groq processa cerca de 8 mil tokens por minuto e 200 mil por dia no gpt-oss-120b, e transcreve
+até 2 horas de áudio por hora (8 por dia). Uma sessão longa é resumida em partes; quando a Groq pede uma pausa, o
+Tábula espera e continua sozinho (o quadro mostra a contagem). O resumo e a separação são feitos por IA e podem errar:
+leia antes de publicar.
+
+<br clear="right">
 
 ---
 

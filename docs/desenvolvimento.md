@@ -13,6 +13,7 @@ server/dice.js       rolador de dados (rola no servidor, com crypto.randomInt)
 server/world.js      calendário do mundo, névoa (isCovered), condições, padrões novos da ficha
 server/classes.js    classes e multiclasse: dado de vida, PV por nível, dados de vida, requisitos
 server/items.js      itens: tipos e espaços, validação, equipar (duas mãos/versátil), sintonia, CA automática
+server/ai.js         resumo com IA: Groq (chat e Whisper), espera nos limites do plano gratuito, resumo em partes
 public/index.html    esqueleto da página
 public/style.css     visual (cores em :root, no topo)
 public/js/
@@ -27,6 +28,7 @@ public/js/
   dnd5e.mjs          regras de D&D usadas pela ficha E pelo servidor: raças, recursos por descanso, ações por classe/nível
   sheet-io.js        exportar/importar: ficha oficial em PDF (pdf-lib), versão para imprimir, arquivo .json; NPCs do bestiário
   fx.js              efeitos no mapa: mira (alvo ou área), animações que todos veem, quadro do mestre para aplicar dano/cura
+  ai-ui.js           Mestre → Resumo da sessão: chave da Groq, gravação em partes (MediaRecorder), envio, resumo e publicação
   equipment.js       boneco de equipamento, mochila, editor e menu do item
   itemdata.js        tipos de item, raridades, modelos do Livro do Jogador, ícones SVG, CA e ataques pelo equipamento
   windows.js         janelas flutuantes (arrastar, redimensionar, lembrar posição)
@@ -236,6 +238,18 @@ O que a mesa faz pela rede, para quem quiser conferir:
   com Web Animations (sem canvas), em coordenadas do mapa.
 - Rolagem em destaque: `throwDice(list, style, { center: true })` em `dice3d.js` põe os dados na frente da câmera e
   gira cada um em torno de um eixo sorteado até a orientação final (o número para a câmera); `spinEvents()` faz o som.
+
+## Resumo com IA (v6.9)
+
+- `server/ai.js` fala com a Groq (API compatível com a da OpenAI): `chat()` para o texto, `transcribe()` para o
+  Whisper (`verbose_json`, com os trechos e as horas). Em 429/5xx espera o `retry-after` (ou `x-ratelimit-reset-tokens`)
+  e tenta de novo. `TABULA_GROQ_URL` troca o endereço (os testes usam uma Groq de mentira).
+- A chave fica em `mesa.json` (`ai.key`), fora das campanhas e dos backups, ou em `GROQ_API_KEY`. O mestre recebe só
+  `keyHint` (os 4 últimos caracteres).
+- Áudio: `POST /api/ai/audio` (só o mestre, até 25 MB, assinatura conferida) grava em `data/ia/<gravação>/`; uma fila
+  transcreve uma parte por vez e apaga o áudio. As gravações (`aiRecs`) ficam na campanha; o texto, em arquivos.
+- Resumo: textos acima de ~11 mil caracteres viram anotações por parte e depois um resumo das anotações (o plano
+  gratuito tem ~8 mil tokens por minuto). Sai sem Markdown, numa página `visibility: 'gm'` do compêndio.
 
 ## Dados 3D
 

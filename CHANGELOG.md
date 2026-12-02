@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## v6.9 — 02/12/2026
+- **Resumo da sessão com IA (Groq, plano gratuito)**, em Mestre → Resumo da sessão (IA): o mestre cola a chave da
+  Groq (fica só no servidor) e o Tábula resume a sessão a partir do chat e das rolagens, do áudio gravado da mesa ou
+  dos dois. O resumo vira página do Compêndio (só do mestre) e vai para o diário com um clique.
+- **Gravar a sessão**: o microfone do aparelho do mestre grava em partes de 5 minutos, transcritas pelo Whisper
+  enquanto o jogo segue (o último trecho aparece no quadro). Também aceita áudios gravados em outro lugar (até 25 MB
+  cada). O áudio é apagado do servidor depois de transcrito.
+- **Separar quem fala**: a IA reescreve a transcrição como diálogo, deduzindo quem falou pelo contexto.
+- Respeita os limites do plano gratuito: textos longos vão em partes e, quando a Groq pede pausa (HTTP 429), o Tábula
+  espera e continua.
+
 ## v6.8 — 02/12/2026
 - **Efeitos de ataques e magias no mapa**: 🎯 nos ataques da ficha (e nas ações dos monstros, para o mestre) e ✨ em
   45 magias de combate. Escolhe-se o alvo ou a área (com prévia de quem vai ser pego); a mesa rola o ataque contra a

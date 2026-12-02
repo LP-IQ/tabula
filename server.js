@@ -14,6 +14,7 @@ const itemsLib = require('./server/items');
 const cls = require('./server/classes');
 const dsr = require('./server/deepspace');
 const pkg = require('./package.json');
+const ai = require('./server/ai');
 // Regras de D&D 5e (raças, recursos de classe, ações): o mesmo arquivo que a ficha usa no navegador.
 // É um módulo ES; carrega com import() antes de abrir a porta (veja o fim do arquivo).
 let D5 = null;
@@ -265,6 +266,119 @@ function startTurn(entry) {
   if (c) c.turnUsed = { a: false, b: false, r: false };
 }
 
+// ------------------------------------------------------------ resumo da sessão com IA (v6.9)
+const aiCfg = () => {
+  const m = store.mesa;
+  if (!m.ai || typeof m.ai !== 'object') m.ai = {};
+  return { key: process.env.GROQ_API_KEY || m.ai.key || '', model: m.ai.model || 'openai/gpt-oss-120b', fromEnv: !!process.env.GROQ_API_KEY };
+};
+let aiJob = null;          // { kind, label, step, total, wait, status: 'rodando'|'ok'|'erro', error, pageId, at }
+const chunkQueue = [];     // [{ camp, rec, i }]
+let chunkBusy = false;
+const fmtClock = (sec) => `${Math.floor(sec / 3600)}:${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+function readChunk(recId, i) {
+  try { return JSON.parse(fs.readFileSync(path.join(AI_DIR, recId, `${i}.json`), 'utf8')); } catch { return null; }
+}
+// A transcrição inteira, na ordem das partes, com a hora de cada trecho
+function transcriptOf(rec, withTimes = false) {
+  let offset = 0;
+  const out = [];
+  for (const ch of rec.chunks) {
+    const t = ch.status === 'ok' ? readChunk(rec.id, ch.i) : null;
+    if (t) {
+      if (withTimes && t.segments?.length) out.push(...t.segments.map((sg) => `[${fmtClock(offset + sg.start)}] ${sg.text}`));
+      else if (t.text) out.push(withTimes ? `[${fmtClock(offset)}] ${t.text}` : t.text);
+      offset += t.duration || ch.seconds || 0;
+    } else offset += ch.seconds || 0;
+  }
+  return out.join('\n');
+}
+function readSeparated(rec) {
+  try { return fs.readFileSync(path.join(AI_DIR, rec.id, 'separado.txt'), 'utf8'); } catch { return ''; }
+}
+function tableFacts() {
+  const d = D();
+  const gm = d.users.find((u) => u.role === 'gm');
+  const players = d.users.filter((u) => u.role === 'player').map((u) => ({ name: u.name, chars: d.characters.filter((c) => c.ownerId === u.id).map((c) => c.name) }));
+  return { campaign: store.campaign?.name || 'Campanha', gm: gm?.name, players };
+}
+function whisperPrompt() {
+  const d = D();
+  const names = [...new Set([
+    ...d.users.map((u) => u.name), ...d.characters.map((c) => c.name),
+    ...(activeScene()?.tokens || []).map((t) => t.name).filter(Boolean), ...d.compendium.map((x) => x.title),
+  ])].slice(0, 60);
+  return `Sessão de RPG de mesa (${store.campaign?.name || ''}). Nomes: ${names.join(', ')}.`;
+}
+function enqueueChunk(camp, rec, i) {
+  chunkQueue.push({ camp, rec, i });
+  runChunks();
+}
+async function runChunks() {
+  if (chunkBusy) return;
+  chunkBusy = true;
+  while (chunkQueue.length) {
+    const job = chunkQueue.shift();
+    if (store.campaign?.id !== job.camp) continue;       // a campanha mudou: fica na fila do disco
+    const rec = (D().aiRecs || []).find((r) => r.id === job.rec);
+    const ch = rec?.chunks[job.i];
+    if (!ch || ch.status === 'ok') continue;
+    const file = path.join(AI_DIR, rec.id, `${ch.i}${ch.ext}`);
+    try {
+      ch.status = 'transcrevendo'; broadcastState();
+      const t = await ai.transcribe({
+        key: aiCfg().key, buf: fs.readFileSync(file), filename: `parte-${ch.i}${ch.ext}`, prompt: whisperPrompt(),
+        onWait: (w) => { ch.status = `esperando a Groq (${w} s)`; broadcastState(); },
+      });
+      fs.writeFileSync(path.join(AI_DIR, rec.id, `${ch.i}.json`), JSON.stringify(t));
+      fs.rm(file, () => {});                       // o áudio sai do servidor depois de transcrito
+      Object.assign(ch, { status: 'ok', seconds: Math.round(t.duration), error: '', preview: t.text.slice(-240) });
+    } catch (e) {
+      Object.assign(ch, { status: 'erro', error: e.message });
+    }
+    store.save(); broadcastState();
+  }
+  chunkBusy = false;
+}
+// Monta o registro da sessão a partir do chat (mensagens e rolagens), de "from" até "to"
+function chatLog(from, to, withPrivate) {
+  const hhmm = (ts) => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return D().chat.filter((m) => m.ts >= from && m.ts <= to && (withPrivate || !m.private)).map((m) => {
+    if (m.type === 'roll') return `[${hhmm(m.ts)}] ${m.userName} rolou ${m.label ? `"${m.label}"` : m.roll?.formula}: ${m.roll?.total}${m.roll?.crit === 'success' ? ' (crítico!)' : m.roll?.crit === 'fail' ? ' (falha crítica)' : ''}`;
+    if (m.type === 'system') return `[${hhmm(m.ts)}] (${m.text})`;
+    return `[${hhmm(m.ts)}] ${m.userName}: ${m.text}`;
+  }).join('\n');
+}
+function startAiJob(kind, label, run) {
+  if (aiJob?.status === 'rodando') throw new Error('A IA já está trabalhando; espere terminar');
+  if (!aiCfg().key) throw new Error('Falta a chave da Groq (veja acima como criar)');
+  const camp = store.campaign?.id;
+  aiJob = { kind, label, step: 0, total: 1, wait: 0, status: 'rodando', error: '', pageId: null, at: Date.now() };
+  const job = aiJob;
+  const ctx = {
+    onStep: (a, b) => { job.step = a; job.total = b; job.wait = 0; broadcastState(); },
+    onWait: (w) => { job.wait = w; broadcastState(); },
+  };
+  run(ctx).then((res) => {
+    if (store.campaign?.id !== camp) throw new Error('A campanha foi trocada no meio do trabalho; rode de novo');
+    Object.assign(job, { status: 'ok', ...res });
+  }).catch((e) => Object.assign(job, { status: 'erro', error: e.message }))
+    .finally(() => { job.wait = 0; store.save(); broadcastState(); });
+}
+function aiView() {
+  const cfg = aiCfg();
+  return {
+    hasKey: !!cfg.key, keyHint: cfg.key ? `…${cfg.key.slice(-4)}` : '', fromEnv: cfg.fromEnv, model: cfg.model,
+    job: aiJob, lastRecapAt: D().aiLastRecapAt || 0,
+    recs: (D().aiRecs || []).map((r) => ({
+      id: r.id, name: r.name, createdAt: r.createdAt, separatedAt: r.separatedAt || 0,
+      chunks: r.chunks.map((c) => ({ i: c.i, status: c.status, seconds: c.seconds, error: c.error, name: c.name })),
+      seconds: r.chunks.reduce((s, c) => s + (c.seconds || 0), 0),
+      live: [...r.chunks].reverse().find((c) => c.preview)?.preview || '',
+    })),
+  };
+}
+
 // ------------------------------------------------------------ efeitos de ataques e magias (v6.8)
 let srdSpellCache = null;
 function srdSpell(id) {
@@ -480,6 +594,7 @@ function viewFor(u) {
     compendium,
     monsters: gm ? d.monsters : [],
     fxPending: gm ? (d.fxPending || []).filter((e) => e.sceneId === d.activeSceneId) : undefined,
+    ai: gm ? aiView() : undefined,
     calendar: d.calendar,
     // trilha: todo mundo recebe o que está tocando; a lista é do mestre
     music: (() => {
@@ -616,6 +731,40 @@ const upload = multer({
   limits: { fileSize: 40 * 1024 * 1024 },
   fileFilter: (req, file, cb) => cb(null, !!fileExt(file)),
 });
+// ------------------------------------------------- IA: partes do áudio da sessão (só o mestre)
+const AI_DIR = path.join(store.DATA_DIR, 'ia');
+const AUDIO_SNIFF = (b) => (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3 ? '.webm' : sniffType(b));
+const aiUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
+app.post('/api/ai/audio', auth, (req, res) => {
+  if (req.user.role !== 'gm') return res.status(403).json({ error: 'Só o mestre grava a sessão' });
+  aiUpload.single('file')(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Parte grande demais: a Groq gratuita aceita até 25 MB por arquivo' : err.message });
+    try {
+      const rec = (D().aiRecs || []).find((r) => r.id === req.body.rec);
+      if (!rec) return res.status(404).json({ error: 'Gravação não encontrada' });
+      const ext = req.file && AUDIO_SNIFF(req.file.buffer.subarray(0, 12));
+      if (!ext || !['.webm', '.ogg', '.mp3', '.wav', '.m4a', '.flac'].includes(ext)) return res.status(400).json({ error: 'Esse arquivo não é um áudio que a Groq aceite (WEBM, OGG, MP3, WAV, M4A, FLAC)' });
+      if (rec.chunks.length >= 400) return res.status(400).json({ error: 'Partes demais nesta gravação' });
+      const i = rec.chunks.length;
+      fs.mkdirSync(path.join(AI_DIR, rec.id), { recursive: true });
+      fs.writeFileSync(path.join(AI_DIR, rec.id, `${i}${ext}`), req.file.buffer);
+      rec.chunks.push({ i, status: 'fila', ext, seconds: 0, error: '', at: Date.now(), name: str(req.body.name || req.file.originalname, 80) });
+      store.save();
+      enqueueChunk(store.campaign?.id, rec.id, i);
+      broadcastState();
+      res.json({ i });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+});
+// texto da gravação (transcrição crua ou separada por quem fala), para baixar
+app.get('/api/ai/text/:rec', auth, (req, res) => {
+  if (req.user.role !== 'gm') return res.status(403).json({ error: 'Só o mestre' });
+  const rec = (D().aiRecs || []).find((r) => r.id === req.params.rec);
+  if (!rec) return res.status(404).json({ error: 'Gravação não encontrada' });
+  const text = req.query.kind === 'sep' ? readSeparated(rec) : transcriptOf(rec, true);
+  res.type('text/plain; charset=utf-8').send(text || '');
+});
+
 app.post('/api/upload', auth, (req, res) => {
   upload.single('file')(req, res, (err) => {
     if (err) {
@@ -782,6 +931,7 @@ const handlers = {
     requireGM(user);
     if (store.switchCampaign(p.id)) {
       migrate();
+      resumeChunks();
       D().initiative.active = false;
       announceCampaign(user);
     }
@@ -1094,6 +1244,92 @@ const handlers = {
     const mode = ['full', 'half', 'double', 'skip'].includes(p.mode) ? p.mode : null;
     for (const e of pick) applyEffect(e, mode || e.suggest);
     d.fxPending = list.filter((e) => !pick.includes(e));
+  },
+  // ---------- resumo da sessão com IA (Groq)
+  'ai:config'(user, p) {
+    requireGM(user);
+    const m = store.mesa;
+    m.ai = { ...(m.ai || {}) };
+    if (p.key !== undefined) {
+      const key = str(p.key, 200).trim();
+      if (key && !/^[\w-]{20,200}$/.test(key)) throw new Error('Essa chave não parece uma chave da Groq (começa com gsk_)');
+      m.ai.key = key;
+    }
+    if (p.model !== undefined) m.ai.model = str(p.model, 80).trim() || 'openai/gpt-oss-120b';
+  },
+  'ai:test'(user) {
+    requireGM(user);
+    const cfg = aiCfg();
+    startAiJob('teste', 'Testando a conexão', async (ctx) => {
+      const r = await ai.chat({ key: cfg.key, model: cfg.model, system: 'Responda em português.', user: 'Responda só: a conexão funciona.', maxTokens: 300, onWait: ctx.onWait });
+      return { reply: r.slice(0, 200) };
+    });
+  },
+  'ai:recording:new'(user, p) {
+    requireGM(user);
+    const d = D();
+    if (!Array.isArray(d.aiRecs)) d.aiRecs = [];
+    const rec = { id: uid(), name: str(p.name, 80).trim() || `Sessão de ${new Date().toLocaleDateString('pt-BR')}`, createdAt: Date.now(), chunks: [] };
+    d.aiRecs.unshift(rec);
+    if (d.aiRecs.length > 30) d.aiRecs.length = 30;
+    return { id: rec.id };
+  },
+  'ai:recording:delete'(user, p) {
+    requireGM(user);
+    D().aiRecs = (D().aiRecs || []).filter((r) => r.id !== p.id);
+    if (/^[a-f0-9]{16}$/.test(p.id)) fs.rm(path.join(AI_DIR, p.id), { recursive: true, force: true }, () => {});
+  },
+  'ai:recording:retry'(user, p) {
+    requireGM(user);
+    const rec = (D().aiRecs || []).find((r) => r.id === p.id);
+    if (!rec) throw new Error('Gravação não encontrada');
+    for (const ch of rec.chunks) if (ch.status === 'erro') { ch.status = 'fila'; ch.error = ''; enqueueChunk(store.campaign?.id, rec.id, ch.i); }
+  },
+  // Resumo: o chat entre "from" e "to" e/ou a transcrição de uma gravação; vira página do compêndio (só o mestre)
+  'ai:recap'(user, p) {
+    requireGM(user);
+    const cfg = aiCfg();
+    const rec = p.recId ? (D().aiRecs || []).find((r) => r.id === p.recId) : null;
+    if (p.recId && !rec) throw new Error('Gravação não encontrada');
+    const from = num(p.from, 0, 9e15);
+    const to = num(p.to, 0, 9e15) || Date.now();
+    const log = p.useLog !== false ? chatLog(from, to, !!p.withPrivate) : '';
+    const speech = rec ? (readSeparated(rec) || transcriptOf(rec, true)) : '';
+    if (!log.trim() && !speech.trim()) throw new Error('Não há nada para resumir nesse período (nem chat, nem gravação)');
+    const text = [log && `REGISTRO DO CHAT (mensagens e rolagens):\n${log}`, speech && `TRANSCRIÇÃO DO ÁUDIO DA MESA:\n${speech}`].filter(Boolean).join('\n\n');
+    const info = tableFacts();
+    const day = new Date(rec ? rec.createdAt : from || Date.now()).toLocaleDateString('pt-BR');
+    startAiJob('resumo', 'Resumo da sessão', async (ctx) => {
+      const body = await ai.recap({ key: cfg.key, model: cfg.model, text, info, ...ctx });
+      if (!body) throw new Error('A IA devolveu um resumo vazio; tente de novo');
+      const page = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), title: `Resumo da sessão — ${day}`, category: 'Sessões', body: body.slice(0, 50000), images: [], visibility: 'gm' };
+      D().compendium.unshift(page);
+      D().aiLastRecapAt = to;
+      return { pageId: page.id };
+    });
+  },
+  'ai:separate'(user, p) {
+    requireGM(user);
+    const cfg = aiCfg();
+    const rec = (D().aiRecs || []).find((r) => r.id === p.id);
+    if (!rec) throw new Error('Gravação não encontrada');
+    const text = transcriptOf(rec, true);
+    if (!text.trim()) throw new Error('Essa gravação ainda não tem trechos transcritos');
+    const info = tableFacts();
+    startAiJob('separar', 'Separando quem fala', async (ctx) => {
+      const out = await ai.separate({ key: cfg.key, model: cfg.model, text, info, ...ctx });
+      fs.mkdirSync(path.join(AI_DIR, rec.id), { recursive: true });
+      fs.writeFileSync(path.join(AI_DIR, rec.id, 'separado.txt'), out);
+      rec.separatedAt = Date.now();
+      return {};
+    });
+  },
+  // publica uma página (o resumo) no diário do grupo
+  'ai:publish'(user, p) {
+    requireGM(user);
+    const page = D().compendium.find((x) => x.id === p.pageId);
+    if (!page) throw new Error('Página não encontrada');
+    D().journal.unshift({ id: uid(), userId: user.id, title: page.title.slice(0, 120), body: page.body.slice(0, 20000), img: '', createdAt: Date.now(), updatedAt: null });
   },
   // raça da lista (com os bônus) ou escrita à mão (raceId vazio + text)
   'character:race'(user, p) {
@@ -2184,7 +2420,15 @@ server.on('error', (e) => {
   throw e;
 });
 
-d5Ready.then(() => { migrate(); server.listen(PORT, () => {
+function resumeChunks() {
+  for (const rec of D().aiRecs || []) {
+    for (const ch of rec.chunks) {
+      if (ch.status === 'ok' || ch.status === 'erro') continue;
+      if (fs.existsSync(path.join(AI_DIR, rec.id, `${ch.i}${ch.ext}`))) { ch.status = 'fila'; enqueueChunk(store.campaign?.id, rec.id, ch.i); } else Object.assign(ch, { status: 'erro', error: 'O áudio desta parte se perdeu' });
+    }
+  }
+}
+d5Ready.then(() => { migrate(); resumeChunks(); server.listen(PORT, () => {
   const os = require('os');
   const lan = Object.values(os.networkInterfaces()).flat()
     .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => `http://${i.address}:${PORT}`);

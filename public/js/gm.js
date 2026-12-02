@@ -1,5 +1,6 @@
 // Painel do Mestre: cenas, tokens, jogadores e personagens, backup.
 import { importNewCharacter } from './sheet-io.js';
+import { aiBox } from './ai-ui.js';
 import { app, emit } from './core.js';
 import { $, h, chooseAndUpload, pickFile, uploadImage, avatar, isEditingIn, toast, setKids } from './util.js';
 import { fit, mapSize, flashWhenReady, freeSpots } from './map.js';
@@ -411,6 +412,7 @@ export function renderGM(state) {
         h('h4', {}, 'Usuários'), slot('users'), userForm(),
         h('h4', {}, 'Personagens'), slot('chars'),
         isDS() ? null : h('h4', {}, 'Regras da mesa'), isDS() ? null : slot('rules'))),
+      section('Resumo da sessão (IA)', slot('ai'), false),
       backupSection(),
     );
   }
@@ -425,4 +427,5 @@ export function renderGM(state) {
   put('users', state.users, () => userList(state));
   if (!isDS()) put('rules', [state.rules], () => rulesBox(state));
   put('chars', [state.characters.map((c) => [c.id, c.name, c.img, c.ownerId]), state.users.map((u) => [u.id, u.name, u.role, u.color])], () => charList(state));
+  put('ai', [state.ai, state.ai?.job?.pageId && state.compendium.find((x) => x.id === state.ai.job.pageId)?.body], () => aiBox(state));
 }

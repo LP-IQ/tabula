@@ -8,6 +8,20 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.9 — O escriba da mesa (02/12/2026)
+
+<img src="img/resumo-ia.png" alt="Quadro do resumo da sessão com IA" width="280" align="right">
+
+**O Tábula agora escreve o resumo da sessão**, com a IA gratuita da Groq. O mestre cola a chave uma vez (em Mestre →
+Resumo da sessão) e escolhe: resumir pelo chat e pelas rolagens, pelo **áudio da mesa** gravado pelo próprio Tábula
+(transcrito em partes de 5 minutos, enquanto o jogo continua), ou pelos dois. A IA também **separa quem fala** na
+transcrição. O resumo sai com os acontecimentos, os NPCs, os itens e os ganchos para a próxima sessão, cai no
+Compêndio só para o mestre revisar, e vai para o diário do grupo com um clique.
+
+<br clear="right">
+
+---
+
 ## v6.8 — Efeitos e o d20 em destaque (02/12/2026)
 
 <img src="img/efeitos.png" alt="Bola de Fogo explodindo no mapa e o d20 em destaque" width="380" align="right">

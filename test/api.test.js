@@ -8,6 +8,25 @@ const path = require('path');
 process.env.TABULA_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'tabula-test-'));
 process.env.PORT = '3999';
 process.env.TABULA_NO_UPDATE_CHECK = '1';
+// Groq de mentira (o teste não fala com a internet): responde o chat e a transcrição; o primeiro pedido dá 429
+process.env.TABULA_GROQ_URL = 'http://localhost:3998';
+const groqLog = [];
+require('http').createServer((req, res) => {
+  let body = [];
+  req.on('data', (c) => body.push(c));
+  req.on('end', () => {
+    body = Buffer.concat(body);
+    groqLog.push({ url: req.url, auth: req.headers.authorization, size: body.length, text: body.toString('utf8').slice(0, 20000) });
+    if (groqLog.length === 1) { res.writeHead(429, { 'retry-after': '1' }); return res.end('{}'); }
+    if (req.headers.authorization !== 'Bearer gsk_teste_1234567890abcdefghij') { res.writeHead(401); return res.end('{"error":{"message":"bad key"}}'); }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    if (req.url.endsWith('/audio/transcriptions')) return res.end(JSON.stringify({ text: 'O ogro avança. Eu ataco com o machado!', duration: 12.5, segments: [{ start: 0, end: 4, text: 'O ogro avança.' }, { start: 4, end: 7, text: 'Eu ataco com o machado!' }] }));
+    const j = JSON.parse(body.toString('utf8'));
+    const ask = j.messages[1].content;
+    const reply = /Reescreva como diálogo/.test(ask) ? 'Mestre: O ogro avança.\nPatrique: Eu ataco com o machado!' : '## RESUMO\n**O grupo** enfrentou um ogro.\n- Tharkino atacou com o machado.';
+    res.end(JSON.stringify({ choices: [{ message: { content: reply } }] }));
+  });
+}).listen(3998);
 const { io } = require('socket.io-client');
 const { server } = require('../server');
 
@@ -690,6 +709,53 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await call(gm, 'rules:set', { fxAuto: false });
   const tT2 = gm.last.scene.tokens.find((t) => t.characterId === cT.id);
   check((await call(gm, 'fx:attack', { tokenId: ogre.id, name: 'Clava grande', toHit: 6, damage: '2d8+4', targets: [tT2.id] })).ok, 'o mestre ataca com o monstro um personagem');
+
+  // ---------- v6.9: resumo da sessão com IA (Groq de mentira)
+  check(!(await call(p, 'ai:config', { key: 'gsk_x' })).ok, 'só o mestre configura a IA');
+  check(!(await call(gm, 'ai:config', { key: 'não é chave' })).ok, 'chave com cara errada é recusada');
+  await call(gm, 'ai:config', { key: 'gsk_teste_1234567890abcdefghij' });
+  await wait(30);
+  check(gm.last.ai.hasKey && gm.last.ai.keyHint === '…ghij' && !JSON.stringify(gm.last).includes('gsk_teste') && !p.last.ai,
+    'a chave fica no servidor: o mestre só vê o final dela, o jogador não vê nada');
+  const t0 = Date.now() - 3600e3;
+  await call(p, 'chat:send', { text: 'Vamos entrar na caverna do ogro!' });
+  await call(gm, 'ai:test');
+  for (let i = 0; i < 40 && gm.last.ai.job?.status === 'rodando'; i++) await wait(100);
+  check(gm.last.ai.job.status === 'ok' && groqLog.length >= 2 && groqLog[0].url.endsWith('/chat/completions'), 'testar a conexão espera o limite da Groq (429) e tenta de novo');
+  const rec = await call(gm, 'ai:recording:new', { name: 'Sessão 12' });
+  const fd = new FormData();
+  fd.append('rec', rec.id);
+  fd.append('file', new Blob([Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(2000)])]), 'parte.webm');
+  const up = await fetch(URL + '/api/ai/audio', { method: 'POST', headers: { 'x-token': setup.body.token }, body: fd });
+  check(up.ok, 'o mestre envia uma parte do áudio');
+  const fd2 = new FormData(); fd2.append('rec', rec.id); fd2.append('file', new Blob([Buffer.from('não é áudio nenhum')]), 'x.webm');
+  check((await fetch(URL + '/api/ai/audio', { method: 'POST', headers: { 'x-token': setup.body.token }, body: fd2 })).status === 400, 'arquivo que não é áudio é recusado');
+  const fd3 = new FormData(); fd3.append('rec', rec.id); fd3.append('file', new Blob([Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0, 0])]), 'x.webm');
+  check((await fetch(URL + '/api/ai/audio', { method: 'POST', headers: { 'x-token': lp.body.token }, body: fd3 })).status === 403, 'jogador não envia áudio');
+  for (let i = 0; i < 40 && gm.last.ai.recs[0].chunks[0]?.status !== 'ok'; i++) await wait(100);
+  const recV = gm.last.ai.recs[0];
+  check(recV.chunks[0].status === 'ok' && recV.seconds === 13 && /machado/.test(recV.live), 'a parte é transcrita e o trecho aparece ao vivo para o mestre');
+  check(groqLog.some((g) => g.url.endsWith('/audio/transcriptions') && /Tharkino|Patrique/.test(g.text)), 'a transcrição recebe os nomes da mesa para acertar a grafia');
+  const txt = await (await fetch(URL + `/api/ai/text/${rec.id}`, { headers: { 'x-token': setup.body.token } })).text();
+  check(/\[0:00:04\] Eu ataco com o machado!/.test(txt), 'a transcrição sai com a hora de cada trecho');
+  await call(gm, 'ai:separate', { id: rec.id });
+  for (let i = 0; i < 40 && gm.last.ai.job?.status === 'rodando'; i++) await wait(100);
+  const sep = await (await fetch(URL + `/api/ai/text/${rec.id}?kind=sep`, { headers: { 'x-token': setup.body.token } })).text();
+  check(gm.last.ai.job.status === 'ok' && /^Mestre: O ogro avança/m.test(sep), 'a IA separa quem fala');
+  const nComp = gm.last.compendium.length;
+  await call(gm, 'ai:recap', { from: t0, to: Date.now(), recId: rec.id });
+  for (let i = 0; i < 40 && gm.last.ai.job?.status === 'rodando'; i++) await wait(100);
+  const page = gm.last.compendium.find((x) => x.id === gm.last.ai.job.pageId);
+  const lastAsk = groqLog.filter((g) => g.url.endsWith('/chat/completions')).pop().text;
+  check(page && gm.last.compendium.length === nComp + 1 && page.visibility === 'gm' && page.category === 'Sessões' && /^RESUMO/.test(page.body) && !/\*\*|##/.test(page.body),
+    'o resumo vira página do compêndio, só do mestre, sem Markdown');
+  check(/caverna do ogro/.test(lastAsk) && /Mestre: O ogro avança/.test(lastAsk), 'o resumo usa o chat e a transcrição separada');
+  check(!(p.last.compendium || []).some((x) => x.id === page.id), 'o jogador não vê o resumo antes de o mestre publicar');
+  await call(gm, 'ai:publish', { pageId: page.id });
+  await wait(40);
+  check(p.last.journal[0]?.title === page.title, 'publicar põe o resumo no diário do grupo');
+  check(!(await call(p, 'ai:recap', {})).ok, 'só o mestre pede resumo');
+  await call(gm, 'ai:recording:delete', { id: rec.id });
 
   a.close();
   gm.close(); p.close();
