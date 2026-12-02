@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## v6.6 — 02/12/2026
+- **Raça da lista, com tudo automático**: as raças do Livro do Jogador (com sub-raças) num campo de escolha. A ficha
+  soma os bônus de atributo, marca as perícias, ajusta o deslocamento e o PV por nível, e mostra os traços (visão no
+  escuro, resistências, idiomas, armas). Meio-elfo, humano variante e draconato pedem as escolhas. Trocar de raça
+  desfaz a anterior; dá para não somar os atributos em fichas que já tinham os bônus. Fichas antigas com a raça escrita
+  são ligadas à da lista sem somar de novo.
+- **Ações no turno** (abaixo de Ataques): ação, ação bônus, reação e o que não gasta ação, com as da classe e da raça
+  pelo nível (Fúria, Ação Ardilosa, Ataque Furtivo, Surto de Ação, Rajada de Golpes, Destruição Divina, Arma de
+  Sopro…) e as magias de ação bônus e reação da ficha. Clicar gasta o recurso, rola e avisa no chat; o turno se
+  marca e volta sozinho na vez do personagem no combate.
+- **Recursos de classe e raça** com usos por descanso (Fúria, Ki, Inspiração de Bardo, Canalizar Divindade, Pontos de
+  Feitiçaria, Cura pelas Mãos…), recursos criados pelo jogador e descanso curto/longo que devolve os usos.
+- **Caixas de texto extras** depois de Características e talentos.
+- As regras ficam num arquivo só (`public/js/dnd5e.mjs`), usado pela ficha e pelo servidor.
+
 ## v6.5 — 01/12/2026
 - **Som dos dados**: cada quique e cada aresta batendo na mesa fazem barulho, no tempo exato da animação 3D. O som é
   sintetizado na hora (sem arquivos de áudio) e muda com o material dos dados: plástico, metal (tine), cristal

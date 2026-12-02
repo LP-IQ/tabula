@@ -209,6 +209,28 @@ Tudo **salva sozinho**: ao lado de "Achar no mapa" aparece **✓ Salvo**.
 Digite um número no campinho e clique **Dano** (gasta primeiro os PV temporários) ou **Cura**.
 A barra muda de cor com metade da vida e quando chega a 0.
 
+### Raça
+
+<img src="img/ficha-raca.png" alt="Quadro do Meio-Elfo com os atributos e as perícias para escolher e os traços da raça" width="380" align="right">
+
+- O campo **Raça** é uma lista com as raças do Livro do Jogador: anão da colina e da montanha, alto elfo, elfo da
+  floresta, drow, halfling pés leves e robusto, humano (e a variante), draconato, gnomo da floresta e das rochas,
+  meio-elfo, meio-orc e tiefling.
+- Ao escolher, abre um quadro com o que a raça dá. Quando a raça pede escolhas (os dois atributos e as duas perícias
+  do meio-elfo, o atributo e a perícia do humano variante, o ancestral do draconato), escolha ali.
+- **Escolher esta raça** aplica na ficha: soma os **bônus de atributo**, marca as **perícias** da raça, ajusta o
+  **deslocamento** (anão, halfling e gnomo andam 7,5 m; elfo da floresta, 10,5 m) e o **+1 PV por nível** do anão
+  da colina. Os **traços** (visão no escuro, resistências, idiomas, armas, Sortudo, Transe…) aparecem em
+  *Características e talentos*.
+- **Trocar de raça desfaz** o que a anterior tinha dado. Se os atributos da ficha **já incluem** os bônus (ficha
+  feita antes), desmarque **Somar os bônus de atributo**.
+- **⚙** ao lado da raça reabre o quadro para mudar as escolhas. **✎ Outra (escrever)** é para raças de fora do livro
+  (aasimar, tabaxi…): aí os bônus e os traços ficam por sua conta.
+- Ficha antiga com a raça escrita à mão (por exemplo "Draconato") é ligada à raça da lista sozinha, **sem somar** de
+  novo os bônus.
+
+<br clear="right">
+
 ### Classe, dado de vida e PV por nível
 - No campo **Classe**, escolha da lista (ou digite: "Guerreiro (Campeão)" também serve). A ficha já define o
   **dado de vida** da classe: d12 bárbaro; d10 guerreiro, paladino e patrulheiro; d8 bardo, bruxo, clérigo, druida,
@@ -256,6 +278,41 @@ O que a ficha faz por você na multiclasse:
 - Com **0 PV** aparece o quadro **☠ Testes contra a morte**. **🎲 Rolar** faz o teste e marca sozinho:
   10 ou mais é sucesso, menos de 10 é falha, **1 natural conta duas falhas** e **20 natural volta com 1 PV**.
   Três sucessos: estável. Três falhas: morte. **Zerar** limpa as marcas.
+
+### Ações no turno
+
+<img src="img/ficha-acoes.png" alt="Ações no turno de um monge draconato: ação, ação bônus, reação e o que não gasta ação, com Arma de Sopro, Rajada de Golpes e Defletir Projéteis" width="380" align="right">
+
+Logo abaixo de *Ataques*, a ficha mostra o que o personagem pode fazer na rodada, separado em **Ação**,
+**Ação bônus**, **Reação** e **Sem custo de ação**:
+
+- As ações de todo mundo (Atacar, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Preparar, Procurar, Usar
+  Objeto, a segunda arma e o ataque de oportunidade). **Atacar** mostra quantos ataques você faz (Ataque Extra).
+- As da **classe** e da **raça**, conforme o nível: Fúria, Ação Ardilosa, Ataque Furtivo, Surto de Ação, Retomar o
+  Fôlego, Artes Marciais, Rajada de Golpes, Defletir Projéteis, Destruição Divina, Expulsar Mortos-Vivos, Forma
+  Selvagem, Arma de Sopro, Repreensão Infernal… com o texto curto e a CD já calculada.
+- As **magias da ficha** que se conjuram com ação bônus ou reação (Escudo, Palavra Curativa, Contramágica…).
+
+Clicar numa ação **faz o que ela faz**: gasta o uso do recurso (e avisa no chat), rola o dado (o Retomar o Fôlego já
+cura), rola a perícia (Esconder, Procurar) ou abre a magia. O número dourado é quantos usos restam.
+
+Em cima ficam **Ação**, **Ação bônus** e **Reação** do turno: elas se riscam quando você usa uma ação daquele tipo
+(ou ao clicar nelas). No combate, **voltam sozinhas na sua vez**; fora dele, **↺ Novo turno**.
+
+<br clear="right">
+
+### Recursos de classe e raça
+- Os usos por descanso aparecem com bolinhas (cheias = disponíveis) ou com um contador **− 4/5 +** para reservas
+  maiores: Fúria, Inspiração de Bardo (com o dado), Canalizar Divindade, Forma Selvagem, Pontos de Feitiçaria, Ki,
+  Retomar o Fôlego, Surto de Ação, Indomável, Sentido Divino, Cura pelas Mãos, Recuperação Arcana, Arcana Mística,
+  Arma de Sopro, Resistência Implacável, as magias do tiefling e do drow. O ☕ ou 🌙 diz quando voltam.
+- **＋ Recurso** cria um contador seu, para subclasse, talento ou item (Dados de Superioridade, Sorte…).
+- O descanso do mestre (☕ curto ou 🌙 longo) devolve os usos de todo mundo. **☕ Curto** e **🌙 Longo** na própria
+  ficha devolvem só os seus.
+
+### Caixas de texto extras
+**＋ Caixa de texto**, logo depois de *Características e talentos*, cria mais uma caixa com título (Antecedente,
+Aliados, Objetivos…). Dá para criar até 12; **✕** apaga.
 
 ### Magias da ficha
 <img src="img/ficha-magias.png" alt="Magias da ficha separadas por círculo, com a marca de preparada" width="320" align="right">

@@ -23,6 +23,8 @@ public/js/
   tools.js           ferramentas do mapa: régua, áreas de magia, desenho, borracha, névoa
   calendar.js        relógio do mundo no topo, janela do calendário, aviso de versão nova
   sheet.js           ficha 5e (createSheet: a da aba e as das janelas) e o seletor de fichas
+  sheet-dnd.js       raça (lista e quadro de escolhas), ações no turno, recursos de classe e raça, caixas de texto extras
+  dnd5e.mjs          regras de D&D usadas pela ficha E pelo servidor: raças, recursos por descanso, ações por classe/nível
   equipment.js       boneco de equipamento, mochila, editor e menu do item
   itemdata.js        tipos de item, raridades, modelos do Livro do Jogador, ícones SVG, CA e ataques pelo equipamento
   windows.js         janelas flutuantes (arrastar, redimensionar, lembrar posição)
@@ -204,6 +206,19 @@ O que a mesa faz pela rede, para quem quiser conferir:
   <pasta public/glb do quaternius-showcase>`.
 - `tools/galeria/fotos.py` abre `fotos.html` num navegador sem tela e salva a foto de cada modelo (`.webp`).
 - O servidor aceita `/modelos/galeria/<id>.glb` como modelo; a interface está em `model-ui.js` (`openGallery`).
+
+## Regras de D&D compartilhadas (v6.6)
+
+- `public/js/dnd5e.mjs` é um módulo ES sem dependências. O navegador importa direto; o servidor carrega com
+  `import()` antes de abrir a porta (`d5Ready` em `server.js`), para funcionar no Node 18 sem `require(esm)`.
+- **Raça**: `character:race` troca a raça. `raceApplied` guarda o que a raça deu (atributos, perícias, deslocamento,
+  PV por nível) para desfazer na troca. `applyAbil: false` não mexe nos atributos (ficha que já tinha os bônus).
+  `guessRace()` liga fichas antigas com o nome da raça escrito à mão, sem somar nada.
+- **Recursos**: `resourcesFor(c)` calcula os usos pela classe, nível, atributos e raça. A ficha guarda só os usos
+  gastos (`resUsed`) e os recursos criados pelo jogador (`customRes`). `character:useRes` gasta/devolve e avisa no
+  chat; `restResources()` é chamado pelos descansos do mestre e por `character:restRes`.
+- **Ações**: `BASIC_ACTIONS` + `classActions(c)`. `turnUsed` marca ação/bônus/reação; `startTurn()` zera quando a
+  iniciativa chega no personagem.
 
 ## Dados 3D
 

@@ -112,6 +112,8 @@ function characterDefaults() {
     spellbook: [],
     // v5.6: Vista 3D
     model: '', modelScale: 1, modelTurn: 0,
+    // v6.6: raça da lista, recursos de classe, ações do turno, caixas de texto extras
+    resUsed: {}, customRes: [], turnUsed: { a: false, b: false, r: false }, extraBoxes: [],
   };
 }
 

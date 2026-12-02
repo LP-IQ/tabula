@@ -581,6 +581,50 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check((await call(p, 'user:dice', { body: null, ink: null, mat: 'xyz' })).ok && (await wait(30), p.last.users.find((u) => u.id === p.last.me.id).dice.mat === 'plastico'),
     'sem cor volta para a cor do jogador; material desconhecido vira plástico');
 
+  // ---------- v6.6: raça da lista, recursos de classe, ações do turno, caixas extras
+  const T = () => p.last.characters.find((c) => c.id === cT.id);
+  await call(p, 'character:update', { id: cT.id, patch: { attrs: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: {}, speed: '9 m', class: 'Guerreiro', level: 5 } });
+  check((await call(p, 'character:race', { id: cT.id, raceId: 'meio-elfo', choice: { abil: ['dex', 'cha', 'con'], skills: ['stealth', 'persuasion'] } })).ok, 'jogador escolhe a raça na lista');
+  await wait(40);
+  check(T().attrs.cha === 12 && T().attrs.dex === 11 && T().attrs.con === 11 && T().skills.stealth === 1 && T().skills.persuasion === 1,
+    'meio-elfo: CAR +2, +1 em dois atributos escolhidos (não em CAR) e duas perícias');
+  await call(p, 'character:race', { id: cT.id, raceId: 'anao-colina' });
+  await wait(40);
+  check(T().attrs.cha === 10 && T().attrs.dex === 10 && T().attrs.con === 12 && T().attrs.wis === 11 && !T().skills.stealth && T().speed === '7,5 m' && T().hpBonus === 1,
+    'trocar de raça desfaz os bônus da anterior e aplica os da nova (deslocamento e PV do anão da colina)');
+  await call(p, 'character:race', { id: cT.id, raceId: 'draconato', choice: { dragon: 'azul' }, applyAbil: false });
+  await wait(40);
+  check(T().attrs.con === 10 && T().attrs.str === 10 && T().raceChoice.dragon === 'azul' && T().speed === '9 m' && T().hpBonus === 0,
+    'sem somar os atributos: a ficha fica como estava');
+  check(!(await call(p, 'character:race', { id: cT.id, raceId: 'xyz' })).ok, 'raça desconhecida é recusada');
+  check((await call(p, 'character:useRes', { id: cT.id, res: 'sopro', say: 'Arma de Sopro' })).ok && (await wait(30), T().resUsed.sopro === 1), 'draconato gasta o sopro');
+  check(!(await call(p, 'character:useRes', { id: cT.id, res: 'sopro' })).ok, 'sem usos sobrando, não gasta');
+  check((await call(p, 'character:useRes', { id: cT.id, res: 'surto' })).ok && !(await call(p, 'character:useRes', { id: cT.id, res: 'furia' })).ok,
+    'guerreiro tem Surto de Ação; Fúria não é dele');
+  await call(p, 'character:update', { id: cT.id, patch: { customRes: [{ name: 'Dados de Superioridade', max: 4, reset: 'short' }], turnUsed: { a: true, b: true } } });
+  await wait(30);
+  const sup = T().customRes[0];
+  await call(p, 'character:useRes', { id: cT.id, res: sup.id, n: 2 });
+  await call(gm, 'rest:short');
+  await wait(40);
+  check(!T().resUsed.sopro && !T().resUsed.surto && T().customRes[0].used === 0, 'descanso curto devolve o sopro, o Surto de Ação e o recurso criado pelo jogador');
+  check((await call(p, 'character:race', { id: cT.id, raceId: 'tiefling' })).ok, 'troca para tiefling');
+  await call(p, 'character:useRes', { id: cT.id, res: 'repreensao' });
+  await call(gm, 'rest:long');
+  await wait(40);
+  check(!T().resUsed.repreensao, 'descanso longo devolve os usos de descanso longo');
+  await call(gm, 'init:end');
+  await call(gm, 'init:add', { name: 'Goblin', value: 30 });
+  await call(p, 'init:rollMine');
+  await call(gm, 'init:start');
+  await wait(30);
+  for (let i = 0; i < 3 && gm.last.initiative.entries.find((e) => e.id === gm.last.initiative.currentId)?.characterId !== cT.id; i++) await call(gm, 'init:next', {}), await wait(20);
+  check(!T().turnUsed.a && !T().turnUsed.b, 'na vez do personagem, ação e ação bônus voltam');
+  check((await call(p, 'character:update', { id: cT.id, patch: { race: 'Aasimar' } })).ok && (await wait(30), T().raceId === '' && T().race === 'Aasimar' && T().attrs.cha === 10),
+    'raça escrita à mão tira a da lista e desfaz o que ela deu');
+  check((await call(p, 'character:update', { id: cT.id, patch: { extraBoxes: [{ title: 'Aliados', text: 'Guilda dos ferreiros' }] } })).ok && (await wait(30), T().extraBoxes[0].title === 'Aliados'),
+    'caixa de texto extra é salva');
+
   a.close();
   gm.close(); p.close();
   server.close();

@@ -8,6 +8,26 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.6 — Ficha que conhece as regras (02/12/2026)
+
+<img src="img/ficha-acoes.png" alt="Ações no turno de um monge draconato" width="320" align="right">
+
+**A raça agora é escolhida numa lista** e a ficha faz as contas: bônus de atributo, perícias, deslocamento, PV do anão
+da colina e os traços da raça. Meio-elfo, humano variante e draconato pedem as escolhas num quadro.
+
+**Ações no turno**, logo abaixo de Ataques: o que o personagem pode fazer com a ação, a ação bônus e a reação,
+incluindo o que a classe e a raça dão naquele nível, com a CD já calculada. Clicar gasta o uso, rola o dado e avisa
+no chat. Na vez do personagem no combate, ação, ação bônus e reação voltam sozinhas.
+
+**Recursos de classe e raça**: Fúria, Ki, Inspiração de Bardo, Canalizar Divindade, Arma de Sopro… com bolinhas para
+cada uso, e voltam com o descanso. **＋ Recurso** cria um contador para o que a ficha não conhece.
+
+E **＋ Caixa de texto** cria caixas extras com título depois de Características e talentos.
+
+<br clear="right">
+
+---
+
 ## v6.5 — Som dos dados (01/12/2026)
 
 **Agora os dados fazem barulho.** Cada quique e cada aresta que bate na mesa soa no tempo da animação: forte na

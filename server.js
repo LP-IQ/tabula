@@ -14,6 +14,10 @@ const itemsLib = require('./server/items');
 const cls = require('./server/classes');
 const dsr = require('./server/deepspace');
 const pkg = require('./package.json');
+// Regras de D&D 5e (raças, recursos de classe, ações): o mesmo arquivo que a ficha usa no navegador.
+// É um módulo ES; carrega com import() antes de abrir a porta (veja o fim do arquivo).
+let D5 = null;
+const d5Ready = import(require('url').pathToFileURL(path.join(__dirname, 'public', 'js', 'dnd5e.mjs')).href).then((m) => { D5 = m; });
 
 const PORT = Number(process.env.PORT) || 3000;
 const D = () => store.data;
@@ -108,7 +112,7 @@ function nextColor() {
 function newCharacter(name, ownerId) {
   return {
     id: uid(), name, ownerId: ownerId || null, img: '',
-    class: '', race: '', background: '', level: 1,
+    class: '', race: '', raceId: '', raceChoice: {}, raceApplied: null, background: '', level: 1,
     hp: 10, hpMax: 10, hpTemp: 0, ac: 10, speed: '9 m', initBonus: 0,
     attrs: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
     saves: {}, skills: {}, attacks: [],
@@ -166,6 +170,21 @@ const CHAR_FIELDS = {
   // definidos pelo mestre (o jogador só vê)
   aspect: (v) => ({ month: str(v?.month, 40), name: str(v?.name, 80), base: str(v?.base, 2000), upgraded: str(v?.upgraded, 2000) }),
   ring: (v) => ({ name: str(v?.name, 80), base: str(v?.base, 2000), upgraded: str(v?.upgraded, 2000) }),
+  // v6.6: caixas de texto extras, recursos (usos gastos), recursos criados pelo jogador e as ações do turno
+  extraBoxes: (v) => (Array.isArray(v) ? v : []).slice(0, 12).map((b) => ({
+    id: typeof b?.id === 'string' && /^[\w-]{1,24}$/.test(b.id) ? b.id : uid(),
+    title: str(b?.title, 80), text: str(b?.text, 20000),
+  })),
+  resUsed: (v) => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {})
+    .filter(([k]) => /^[\w-]{1,24}$/.test(k)).slice(0, 40).map(([k, n]) => [k, int(n, 0, 999)]).filter(([, n]) => n > 0)),
+  customRes: (v) => (Array.isArray(v) ? v : []).slice(0, 20).map((r) => {
+    const max = int(r?.max, 0, 999, 1);
+    return {
+      id: typeof r?.id === 'string' && /^[\w-]{1,24}$/.test(r.id) ? r.id : uid(),
+      name: str(r?.name, 60).trim() || 'Recurso', max, used: int(r?.used, 0, max), reset: r?.reset === 'short' ? 'short' : 'long',
+    };
+  }),
+  turnUsed: (v) => ({ a: !!v?.a, b: !!v?.b, r: !!v?.r }),
 };
 const GM_ONLY_CHAR = new Set(['aspect', 'ring']);
 
@@ -177,6 +196,7 @@ function migrate() {
     cls.syncClasses(c);
     c.hpRolls = cls.hpEntries(c);
     if (isDS()) c.ds = dsr.normalize({}, c.ds);
+    if (D5 && c.raceId === undefined) guessRace(c);
   }
   for (const s of d.scenes) {
     if (!s.fog) s.fog = { enabled: false, ops: [] };
@@ -196,6 +216,54 @@ function migrate() {
   for (const h of d.handouts) if (h.queuedFor === undefined) { h.queuedFor = null; h.order = 0; }
 }
 migrate();
+
+// Ficha antiga com a raça escrita à mão: se o nome é o de uma raça da lista, liga a raça
+// (traços, recursos e ações) sem somar de novo os bônus, que a ficha já tem.
+function guessRace(c) {
+  const n = String(c.race || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const plain = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const hit = D5.RACES.find((r) => plain(r.name) === n)
+    || D5.RACES.find((r) => plain(r.base) === n && D5.RACES.filter((x) => x.base === r.base).length === 1);
+  c.raceId = hit ? hit.id : '';
+  if (hit) c.race = hit.name;
+  c.raceChoice = hit ? D5.cleanChoice(hit, {}) : {};
+  c.raceApplied = { abil: {}, skills: [], speed: hit ? D5.raceGrants(hit, c.raceChoice).speed : null, hpPerLevel: 0 };
+}
+
+// Escolher a raça: troca o que a raça anterior tinha dado pelo que a nova dá (atributos, perícias,
+// deslocamento, PV por nível). Com applyAbil desligado, os atributos ficam como estão (ficha que já tinha os bônus).
+function setRace(c, raceId, choice, applyAbil, text) {
+  const race = D5.raceById(raceId);
+  const prev = c.raceApplied || { abil: {}, skills: [], speed: null, hpPerLevel: 0 };
+  const clean = race ? D5.cleanChoice(race, choice) : {};
+  const g = D5.raceGrants(race, clean);
+  const next = { abil: applyAbil ? g.abil : {}, skills: g.skills, speed: g.speed, hpPerLevel: g.hpPerLevel };
+  c.attrs = Object.fromEntries(ATTRS.map((a) => [a, int((c.attrs?.[a] ?? 10) - (prev.abil?.[a] || 0) + (next.abil[a] || 0), 1, 30, 10)]));
+  const skills = { ...(c.skills || {}) };
+  for (const s of prev.skills || []) if (!next.skills.includes(s) && skills[s] === 1) delete skills[s];
+  for (const s of next.skills) if (!skills[s]) skills[s] = 1;
+  c.skills = skills;
+  if (next.speed && (!c.speed || c.speed === prev.speed || c.speed === '9 m')) c.speed = next.speed;
+  const dHp = (next.hpPerLevel || 0) - (prev.hpPerLevel || 0);
+  if (dHp) {
+    c.hpBonus = int((c.hpBonus || 0) + dHp, -5, 10);
+    if (!c.hpAuto) { c.hpMax = Math.max(0, c.hpMax + dHp * c.level); c.hp = Math.min(c.hpMax, c.hp + Math.max(0, dHp * c.level)); }
+  }
+  c.raceId = race ? race.id : '';
+  c.race = race ? race.name : str(text, 80);
+  c.raceChoice = clean;
+  c.raceApplied = next;
+}
+
+// Recursos com usos (os da classe e raça, mais os que o jogador criou)
+function resourceDefs(c) {
+  return [...(D5 ? D5.resourcesFor(c) : []), ...(c.customRes || []).map((r) => ({ ...r, custom: true }))];
+}
+// No começo do turno de alguém, a ação, a ação bônus e a reação voltam
+function startTurn(entry) {
+  const c = entry?.characterId && D().characters.find((x) => x.id === entry.characterId);
+  if (c) c.turnUsed = { a: false, b: false, r: false };
+}
 
 function activeScene() {
   return D().scenes.find((s) => s.id === D().activeSceneId) || null;
@@ -686,6 +754,8 @@ const handlers = {
     if ((c.classes?.length || 0) > 1 && !('classes' in patch)) { delete patch.class; delete patch.level; delete patch.hitDie; }
     const prevMax = c.hpMax;
     if (!gm && Object.keys(patch).some((k) => GM_ONLY_CHAR.has(k))) throw new Error('O aspecto e o anel são definidos pelo mestre');
+    // raça escrita à mão no lugar de uma da lista: desfaz o que a da lista tinha dado
+    if ('race' in patch && c.raceId && D5) { setRace(c, '', {}, true, patch.race); delete patch.race; }
     for (const [k, v] of Object.entries(patch)) {
       if (k === 'ownerId') {
         requireGM(user);
@@ -711,6 +781,45 @@ const handlers = {
     cls.applyAutoHp(c, prevMax);
     itemsLib.applyAutoAc(c);
     return { hitDie: c.hitDie };
+  },
+  // raça da lista (com os bônus) ou escrita à mão (raceId vazio + text)
+  'character:race'(user, p) {
+    const c = myChar(user, p.id);
+    if (p.raceId && !D5.raceById(p.raceId)) throw new Error('Raça desconhecida');
+    const prevMax = c.hpMax;
+    setRace(c, p.raceId || '', p.choice || {}, p.applyAbil !== false, p.text);
+    cls.applyAutoHp(c, prevMax);
+    itemsLib.applyAutoAc(c);
+    return { race: c.race };
+  },
+  // gasta (n > 0) ou devolve (n < 0) usos de um recurso; "say" avisa no chat
+  'character:useRes'(user, p) {
+    const c = myChar(user, p.id);
+    const def = resourceDefs(c).find((r) => r.id === p.res);
+    if (!def) throw new Error('Recurso não encontrado');
+    const n = int(p.n ?? 1, -999, 999);
+    const max = def.max ?? 999;
+    if (def.custom) {
+      const r = c.customRes.find((x) => x.id === def.id);
+      if (n > 0 && r.used + n > r.max) throw new Error(`Sem usos de ${r.name}`);
+      r.used = int(r.used + n, 0, r.max);
+    } else {
+      const used = c.resUsed?.[def.id] || 0;
+      if (n > 0 && def.max !== null && used + n > max) throw new Error(`Sem usos de ${def.name} (volta no descanso ${def.reset === 'short' ? 'curto' : 'longo'})`);
+      c.resUsed = { ...(c.resUsed || {}), [def.id]: int(used + n, 0, max) };
+    }
+    if (p.say && n > 0) {
+      const left = def.max === null ? '' : ` (restam ${max - (def.custom ? c.customRes.find((x) => x.id === def.id).used : c.resUsed[def.id])} de ${max})`;
+      const what = str(p.say, 120).trim() || def.name;
+      pushChat(chatBase(user, { type: 'text', text: `${c.name} usa ${what}${def.pool ? ` (${n})` : ''}${left}` }));
+    }
+    return {};
+  },
+  // descanso de um personagem só (os recursos dele): kind 'short' | 'long'
+  'character:restRes'(user, p) {
+    const c = myChar(user, p.id);
+    Object.assign(c, D5.restResources(c, p.kind === 'long' ? 'long' : 'short'));
+    return {};
   },
 
   // ---------- PV pela classe
@@ -1176,6 +1285,7 @@ const handlers = {
     if (!ini.entries.length) throw new Error('Adicione combatentes antes de começar');
     sortInitiative();
     Object.assign(ini, { active: true, round: 1, currentId: ini.entries[0].id });
+    startTurn(ini.entries[0]);
     pushChat(chatBase(user, { type: 'system', text: '⚔ O combate começou! Rodada 1.' }));
   },
   'init:next'(user, p) {
@@ -1190,6 +1300,7 @@ const handlers = {
     if (i >= ini.entries.length) { i = 0; ini.round += 1; pushChat(chatBase(user, { type: 'system', text: `Rodada ${ini.round}.` })); }
     if (i < 0) { i = ini.entries.length - 1; ini.round = Math.max(1, ini.round - 1); }
     ini.currentId = ini.entries[i].id;
+    if (dir === 1) startTurn(ini.entries[i]);
   },
   'init:end'(user) {
     requireGM(user);
@@ -1531,12 +1642,15 @@ const handlers = {
       cls.longRestHitDice(c);
       c.deathSaves = { s: 0, f: 0 };
       c.conditions = c.conditions.filter((x) => x !== 'inconsciente');
+      if (D5) Object.assign(c, D5.restResources(c, 'long'));
     }
     pushChat(chatBase(user, { type: 'system', text: `🌙 Descanso longo — PV e espaços de magia recuperados. Agora: ${world.describe(D().calendar)}` }));
   },
   'rest:short'(user) {
     requireGM(user);
     world.advance(D().calendar, 60);
+    const players = new Set(D().users.filter((u) => u.role === 'player').map((u) => u.id));
+    for (const c of D().characters) if (c.ownerId && players.has(c.ownerId) && D5) Object.assign(c, D5.restResources(c, 'short'));
     pushChat(chatBase(user, { type: 'system', text: `☕ Descanso curto (1 hora). Quem quiser pode gastar dados de vida na ficha. Agora: ${world.describe(D().calendar)}` }));
   },
 
@@ -1752,7 +1866,7 @@ server.on('error', (e) => {
   throw e;
 });
 
-server.listen(PORT, () => {
+d5Ready.then(() => { migrate(); server.listen(PORT, () => {
   const os = require('os');
   const lan = Object.values(os.networkInterfaces()).flat()
     .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => `http://${i.address}:${PORT}`);
@@ -1764,6 +1878,6 @@ server.listen(PORT, () => {
   if (store.migratedFromV5) console.log('  ✓ A campanha da versão anterior virou "Campanha principal" (D&D 5e). Agora dá para ter várias.');
   if (D().users.length && store.campaign) store.snapshot('abertura');
   console.log('  (salva sozinha a cada alteração; pontos de backup ficam na pasta "backups")\n');
-});
+}); });
 
 module.exports = { server };

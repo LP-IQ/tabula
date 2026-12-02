@@ -43,6 +43,13 @@ sistema ficam no botão **📖 Regras** da ficha).
 - **Espaços de magia** (dentro de *Magias*): crie os espaços de cada círculo com **+** e toque nas bolinhas para gastar.
 - **Dados de vida**: no descanso curto, **☕ Gastar 1** rola o dado + CON e cura na hora.
   No descanso longo o mestre recupera PV, espaços e metade dos dados de vida de todo mundo.
+- **Raça**: escolha da lista. A ficha soma os bônus de atributo, marca as perícias, ajusta o deslocamento e mostra os
+  traços em *Características e talentos*. Ficha que já tinha os bônus? Desmarque *Somar os bônus de atributo*.
+- **Ações no turno** (abaixo de Ataques): o que você pode fazer com a ação, a ação bônus e a reação, inclusive o que a
+  sua classe e raça dão. Clicar gasta o uso, rola o dado e avisa no chat. Na sua vez no combate, tudo volta.
+- **Recursos de classe e raça**: Fúria, Ki, Inspiração de Bardo, Arma de Sopro… com as bolinhas de cada uso.
+  **＋ Recurso** cria um contador seu.
+- **＋ Caixa de texto**: mais caixas com título depois de *Características e talentos*.
 - **Classe e PV**: escolha a classe da lista e o dado de vida se ajusta. Com **❤ PV pela classe** ligado, cada vez que
   você sobe de nível aparece um quadro para rolar o dado (ou pegar a média) e ganhar os PV. Detalhes no
   [manual](ferramentas.md#classe-dado-de-vida-e-pv-por-nível).

@@ -9,6 +9,7 @@ import { openWindow, getWindow, isMobile, activeWindow } from './windows.js';
 import { openSpellPicker, openSpellById } from './library.js';
 import { modelControls } from './model-ui.js';
 import { isDS, createDsSheet, dsViewCard } from './ds.js';
+import { raceField, raceTraitsBox, resourcesBox, resourcesKey, turnBox, turnKey, extraBoxes, boxesKey } from './sheet-dnd.js';
 
 export const ATTRS = [
   ['str', 'FOR', 'Força'], ['dex', 'DES', 'Destreza'], ['con', 'CON', 'Constituição'],
@@ -31,6 +32,9 @@ export function createSheet(pane, opts = {}) {
   let currentId = opts.fixedId || localStorage.getItem('tabula.sheet') || null;
   let builtFor = null;
   let attacksKey = '';
+  let raceEl = null;
+  // as magias da Biblioteca chegaram: as de ação bônus e reação entram nas ações do turno
+  document.addEventListener('tabula:spells', () => { delete extraKeys.turn; if (app.state && builtFor) render(app.state); });
 
 
   // ---------------------------------------------- salvamento (automático)
@@ -304,7 +308,7 @@ export function createSheet(pane, opts = {}) {
         h('div', { class: 'sheet-id' },
           field(c, 'name', { class: 'title-input', label: 'Nome' }),
           h('div', { class: 'row gap wrap' },
-            field(c, 'race', { placeholder: 'Raça', label: 'Raça' }),
+            raceEl = raceField(c),
             classField(c),
             h('label', { class: 'mini' }, 'Nível', field(c, 'level', { type: 'number', class: 'num', label: 'Nível' }))),
           h('div', { class: 'row gap wrap sheet-meta' },
@@ -386,7 +390,13 @@ export function createSheet(pane, opts = {}) {
           },
         }, '+ Ataque')),
 
-      h('details', { class: 'block' }, h('summary', {}, 'Características e talentos'), field(c, 'features', { multiline: true, rows: 6, label: 'Características' })),
+      h('details', { class: 'block turn-block', open: true }, h('summary', {}, 'Ações no turno'), h('div', { class: 'sx', dataset: { sx: 'turn' } })),
+      h('details', { class: 'block', open: true }, h('summary', {}, 'Recursos de classe e raça'), h('div', { class: 'sx', dataset: { sx: 'res' } })),
+
+      h('details', { class: 'block' }, h('summary', {}, 'Características e talentos'),
+        h('div', { class: 'sx', dataset: { sx: 'race' } }),
+        field(c, 'features', { multiline: true, rows: 6, label: 'Características', placeholder: 'Antecedente, talentos, habilidades de subclasse…' })),
+      h('div', { class: 'sx', dataset: { sx: 'boxes' } }),
       h('details', { class: 'block' }, h('summary', {}, 'Magias'),
         h('div', { class: 'sx', dataset: { sx: 'slots' } }),
         h('div', { class: 'sx', dataset: { sx: 'book' } }),
@@ -662,6 +672,11 @@ export function createSheet(pane, opts = {}) {
         'Use um arquivo .glb (glTF binário): dá para baixar modelos prontos (no Sketchfab, por exemplo) ou exportar do Blender.')));
     redraw('hd', JSON.stringify([c.level, c.hdUsed, c.hdUsedBy, c.hitDie, c.classes, c.attrs?.con]), () => hdBox(c));
     redraw('xp', JSON.stringify([c.xp, c.level, c.coins]), () => xpBox(c));
+    redraw('turn', turnKey(c), () => turnBox(c, { patch }));
+    redraw('res', resourcesKey(c), () => resourcesBox(c, { patch }));
+    redraw('race', JSON.stringify([c.raceId, c.raceChoice, c.race]), () => raceTraitsBox(c));
+    redraw('boxes', boxesKey(c), () => extraBoxes(c, { patch }));
+    raceEl?.refresh(c);
   }
 
   function fill(c) {
