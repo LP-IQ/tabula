@@ -1,4 +1,5 @@
 // Bestiário do mestre: fichas de NPCs e monstros, biblioteca do SRD, ajuste de ND e colocação no mapa.
+import { exportMonsterJson, importMonsters, printMonster } from './sheet-io.js';
 import { app, emit, doRoll, rollD20, bus, setPrivate } from './core.js';
 import { modelControls } from './model-ui.js';
 import { $, h, setKids, avatar, abilityMod, fmtMod, chooseAndUpload, uploadImage, openModal, toast, localRoll, isEditingIn, pushPasteTarget } from './util.js';
@@ -454,6 +455,7 @@ function detail() {
         },
       }, '＋ Copiar para minhas fichas'),
       h('button', { class: 'btn sm', onclick: () => openScale(m, 'srd') }, '⇅ Ajustar ND'),
+      h('button', { class: 'btn ghost sm', title: 'Abre a impressão (escolha "Salvar como PDF")', onclick: () => printMonster(m) }, '🖨 Imprimir'),
     ]
     : [
       h('button', { class: 'btn primary sm', onclick: () => placeOnMap(m, 'mine') }, '⬤ Colocar no mapa'),
@@ -467,6 +469,8 @@ function detail() {
           if (res) { viewing = { kind: 'mine', id: res.id, pending: true }; render(true); }
         },
       }, '⧉ Duplicar'),
+      h('button', { class: 'btn ghost sm', title: 'Baixa a ficha num arquivo do Tábula, para levar a outra campanha ou mesa', onclick: () => exportMonsterJson(m) }, '⤓ Exportar'),
+      h('button', { class: 'btn ghost sm', title: 'Abre a impressão (escolha "Salvar como PDF")', onclick: () => printMonster(m) }, '🖨 Imprimir'),
       h('button', { class: 'btn sm danger', onclick: () => confirm(`Apagar a ficha "${m.name}"? Os tokens no mapa continuam.`) && emit('monster:delete', { id: m.id }).then((r) => { if (r) { viewing = null; render(true); } }) }, 'Apagar'),
     ];
   return [
@@ -521,6 +525,7 @@ function listView() {
     h('div', { class: 'pane-title' }, h('h2', {}, 'Bestiário'),
       h('div', { class: 'row gap' },
         h('button', { class: 'btn sm', title: 'Escolha várias imagens de uma vez; o nome do arquivo diz de qual monstro é', onclick: bulkImages }, '🖼 Imagens em lote'),
+        h('button', { class: 'btn sm', title: 'Importa uma ficha de NPC ou monstro exportada do Tábula (.json)', onclick: async () => { const r = await importMonsters(); if (r) { mode = 'mine'; viewing = { kind: 'mine', id: r.id, pending: true }; render(true); } } }, '⤒ Importar'),
         h('button', { class: 'btn primary sm', onclick: () => openEditor(null) }, '+ Nova ficha'))),
     encounterBox(),
     tabs,

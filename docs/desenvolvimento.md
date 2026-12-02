@@ -25,6 +25,7 @@ public/js/
   sheet.js           ficha 5e (createSheet: a da aba e as das janelas) e o seletor de fichas
   sheet-dnd.js       raça (lista e quadro de escolhas), ações no turno, recursos de classe e raça, caixas de texto extras
   dnd5e.mjs          regras de D&D usadas pela ficha E pelo servidor: raças, recursos por descanso, ações por classe/nível
+  sheet-io.js        exportar/importar: ficha oficial em PDF (pdf-lib), versão para imprimir, arquivo .json; NPCs do bestiário
   equipment.js       boneco de equipamento, mochila, editor e menu do item
   itemdata.js        tipos de item, raridades, modelos do Livro do Jogador, ícones SVG, CA e ataques pelo equipamento
   windows.js         janelas flutuantes (arrastar, redimensionar, lembrar posição)

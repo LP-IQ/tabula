@@ -8,6 +8,20 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.7 — Fichas que entram e saem (02/12/2026)
+
+<img src="img/exportar.png" alt="Quadro de exportar e importar e a ficha oficial preenchida" width="380" align="right">
+
+**⇅ Exportar**, na ficha, preenche a **ficha oficial de D&D 5e** em PDF com tudo o que está no Tábula, abre uma
+**versão para imprimir** ou baixa o **arquivo do Tábula** para levar o personagem a outra mesa. O caminho inverso
+também funciona: **importe** uma ficha oficial já preenchida (feita à mão no PDF, em outro site, onde for) e o Tábula
+monta a ficha, com as magias ligadas à Biblioteca. O mestre importa personagens novos pela aba Mestre, e NPCs e
+monstros pelo Bestiário.
+
+<br clear="right">
+
+---
+
 ## v6.6 — Ficha que conhece as regras (02/12/2026)
 
 <img src="img/ficha-acoes.png" alt="Ações no turno de um monge draconato" width="320" align="right">

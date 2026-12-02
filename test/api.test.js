@@ -625,6 +625,28 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check((await call(p, 'character:update', { id: cT.id, patch: { extraBoxes: [{ title: 'Aliados', text: 'Guilda dos ferreiros' }] } })).ok && (await wait(30), T().extraBoxes[0].title === 'Aliados'),
     'caixa de texto extra é salva');
 
+  // ---------- v6.7: importar ficha (arquivo do Tábula ou ficha oficial lida no navegador)
+  await call(p, 'character:race', { id: cT.id, raceId: 'anao-colina' });
+  await call(p, 'item:save', { charId: cT.id, item: { name: 'Machado de batalha', kind: 'arma', dmg: '1d8', dmgType: 'cortante' } });
+  await wait(40);
+  const exported = JSON.parse(JSON.stringify(T()));
+  const imp = await call(gm, 'character:import', { data: { ...exported, name: 'Cópia do Tharkino', ownerId: 'xyz' } });
+  await wait(40);
+  const cp = gm.last.characters.find((c) => c.id === imp.id);
+  check(imp.ok && cp && cp.name === 'Cópia do Tharkino' && cp.ownerId === null && cp.raceId === 'anao-colina' && cp.attrs.con === T().attrs.con
+    && cp.items.length === T().items.length && cp.extraBoxes[0]?.title === 'Aliados' && cp.id !== cT.id,
+    'mestre importa a ficha como personagem novo (raça, atributos, itens, caixas), sem dono');
+  await call(gm, 'character:race', { id: imp.id, raceId: 'humano' });
+  await wait(30);
+  check(gm.last.characters.find((c) => c.id === imp.id).attrs.con === T().attrs.con - 2 + 1, 'a ficha importada lembra o que a raça deu (trocar desfaz certo)');
+  check(!(await call(p, 'character:import', { data: { name: 'X' } })).ok, 'jogador não cria personagem importando');
+  check(!(await call(p, 'character:import', { id: imp.id, data: { name: 'X' } })).ok, 'jogador não substitui ficha de outro');
+  check((await call(p, 'character:import', { id: cT.id, data: { name: 'Tharkino II', attrs: { str: 18 }, ownerId: 'zzz', aspect: { name: 'hack' } } })).ok
+    && (await wait(30), T().name === 'Tharkino II' && T().attrs.str === 18 && T().ownerId === pat.id && T().aspect.name !== 'hack'),
+    'jogador substitui a própria ficha; dono e aspecto do mestre ficam');
+  check(!(await call(gm, 'character:import', { data: { name: 'Nave', ds: { access: 'A' } } })).ok, 'ficha do Deep Space não entra em campanha de D&D');
+  await call(gm, 'character:delete', { id: imp.id });
+
   a.close();
   gm.close(); p.close();
   server.close();

@@ -9,6 +9,7 @@ import { openWindow, getWindow, isMobile, activeWindow } from './windows.js';
 import { openSpellPicker, openSpellById } from './library.js';
 import { modelControls } from './model-ui.js';
 import { isDS, createDsSheet, dsViewCard } from './ds.js';
+import { openSheetIO } from './sheet-io.js';
 import { raceField, raceTraitsBox, resourcesBox, resourcesKey, turnBox, turnKey, extraBoxes, boxesKey } from './sheet-dnd.js';
 
 export const ATTRS = [
@@ -320,6 +321,7 @@ export function createSheet(pane, opts = {}) {
               },
             }, '◎ Achar no mapa'),
             opts.inWindow ? null : h('button', { class: 'link desk-only', title: 'Abrir esta ficha numa janela por cima do mapa', onclick: () => openSheetWindow(c.id) }, '⧉ Em janela'),
+            h('button', { class: 'link', title: 'Ficha oficial em PDF, versão para imprimir ou arquivo do Tábula', onclick: () => openSheetIO(c.id) }, '⇅ Exportar'),
             h('span', { class: 'save-status', dataset: { kind: 'saved' }, title: 'A ficha salva sozinha a cada alteração' }, '✓ Salvo')))),
 
       h('div', { class: 'sx', dataset: { sx: 'classes' } }),

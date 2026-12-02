@@ -314,6 +314,31 @@ Em cima ficam **Ação**, **Ação bônus** e **Reação** do turno: elas se ris
 **＋ Caixa de texto**, logo depois de *Características e talentos*, cria mais uma caixa com título (Antecedente,
 Aliados, Objetivos…). Dá para criar até 12; **✕** apaga.
 
+### Exportar e importar fichas
+
+<img src="img/exportar.png" alt="Quadro de exportar e importar ao lado da ficha oficial de D&D preenchida pelo Tábula" width="460" align="right">
+
+**⇅ Exportar** (ao lado de "Achar no mapa") abre o quadro de exportar e importar:
+
+- **📄 Ficha oficial (PDF)** preenche a ficha editável oficial de D&D 5e (a da Wizards, em inglês):
+  atributos, resistências, perícias, ataques, PV, dados de vida, moedas, magias por círculo (com as preparadas),
+  espaços, traços da raça e as caixas de texto com títulos conhecidos (Ideais, Vínculos, Defeitos, Aliados…).
+  Na primeira vez, o Tábula pede o PDF **em branco** (baixe em
+  [media.wizards.com](https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf)) e guarda neste
+  aparelho; nas próximas, baixa direto.
+- **🖨 Para imprimir** abre uma ficha limpa no visual do Tábula e a janela de impressão: escolha **Salvar como PDF**.
+- **💾 Arquivo do Tábula (.json)** leva tudo: itens, magias, recursos, caixas, a imagem. Serve para passar o
+  personagem para outra campanha ou outra mesa.
+- **Importar** substitui a ficha aberta por uma ficha oficial preenchida (PDF) ou por um arquivo do Tábula. Da ficha
+  oficial vêm atributos, perícias (com especialização), raça, classe e nível, PV, ataques, moedas, magias (as que
+  existem na Biblioteca ficam ligadas a ela) e os textos, que viram caixas de texto. O dono e o aspecto mágico ficam.
+- 👑 Em **Mestre → Jogadores e personagens**, **⤒ Importar** cria um personagem novo a partir de um desses arquivos,
+  para o jogador escolhido ao lado.
+- 👑 No **Bestiário**, as fichas de NPCs e monstros têm **⤓ Exportar** (.json) e **🖨 Imprimir**, e a lista tem
+  **⤒ Importar**.
+
+<br clear="right">
+
 ### Magias da ficha
 <img src="img/ficha-magias.png" alt="Magias da ficha separadas por círculo, com a marca de preparada" width="320" align="right">
 

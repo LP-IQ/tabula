@@ -83,6 +83,7 @@ Código sob licença MIT. A biblioteca de monstros, magias e itens (`public/data
 Dados estruturados do projeto [5e-bits/5e-database](https://github.com/5e-bits/5e-database) (MIT).
 A tradução das magias e do equipamento para o português é da Tábula e segue a mesma licença CC-BY-4.0.
 A Vista 3D e os dados 3D usam o [three.js](https://threejs.org) 0.170 (licença MIT), incluído em `public/vendor/three`.
+A exportação e a importação da ficha oficial em PDF usam o [pdf-lib](https://pdf-lib.js.org) 1.17 (licença MIT), em `public/vendor/pdf-lib`.
 O **Deep Space** é criação de **João Salvador**, inspirado em outros sistemas de RPG; a Tábula só traz as regras dele
 para a mesa.
 

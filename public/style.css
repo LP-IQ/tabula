@@ -1476,6 +1476,12 @@ body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a
   .sheet-id .race-field { flex-basis: 100%; }
 }
 
+/* exportar/importar fichas (v6.7) */
+.io-box h4 { margin: 4px 0 0; }
+.io-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.io-grid .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; height: auto; white-space: normal; }
+.io-grid .btn small { font-weight: 400; }
+
 /* =====================================================================
    Trilha sonora
    ===================================================================== */

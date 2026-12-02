@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## v6.7 — 02/12/2026
+- **Exportar e importar fichas** (⇅ Exportar, na ficha): preenche a **ficha oficial editável de D&D 5e** em PDF
+  (atributos, perícias, ataques, magias por círculo com as preparadas, espaços, traços, caixas de texto), abre uma
+  **versão para imprimir** no visual do Tábula e baixa o **arquivo do Tábula (.json)** com tudo, inclusive a imagem.
+- **Importar** de uma ficha oficial preenchida (PDF) ou de um arquivo do Tábula: substitui a ficha aberta, ou cria um
+  personagem novo pela aba Mestre. Raça e classe em inglês também são reconhecidas; magias casam com a Biblioteca.
+- **Bestiário**: NPCs e monstros com exportar (.json), imprimir e importar.
+- O PDF em branco da ficha oficial não vem no Tábula: o usuário escolhe o arquivo uma vez e ele fica guardado no
+  aparelho. Usa o pdf-lib 1.17 (MIT), em `public/vendor/pdf-lib`, carregado só quando precisa.
+
 ## v6.6 — 02/12/2026
 - **Raça da lista, com tudo automático**: as raças do Livro do Jogador (com sub-raças) num campo de escolha. A ficha
   soma os bônus de atributo, marca as perícias, ajusta o deslocamento e o PV por nível, e mostra os traços (visão no

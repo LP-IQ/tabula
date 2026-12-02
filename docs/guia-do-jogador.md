@@ -50,6 +50,8 @@ sistema ficam no botão **📖 Regras** da ficha).
 - **Recursos de classe e raça**: Fúria, Ki, Inspiração de Bardo, Arma de Sopro… com as bolinhas de cada uso.
   **＋ Recurso** cria um contador seu.
 - **＋ Caixa de texto**: mais caixas com título depois de *Características e talentos*.
+- **⇅ Exportar**: baixa a ficha oficial de D&D preenchida (PDF), uma versão para imprimir ou o arquivo do Tábula
+  (.json). No mesmo quadro dá para **importar** uma ficha oficial preenchida ou um arquivo do Tábula.
 - **Classe e PV**: escolha a classe da lista e o dado de vida se ajusta. Com **❤ PV pela classe** ligado, cada vez que
   você sobe de nível aparece um quadro para rolar o dado (ou pegar a média) e ganhar os PV. Detalhes no
   [manual](ferramentas.md#classe-dado-de-vida-e-pv-por-nível).

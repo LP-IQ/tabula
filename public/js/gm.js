@@ -1,4 +1,5 @@
 // Painel do Mestre: cenas, tokens, jogadores e personagens, backup.
+import { importNewCharacter } from './sheet-io.js';
 import { app, emit } from './core.js';
 import { $, h, chooseAndUpload, pickFile, uploadImage, avatar, isEditingIn, toast, setKids } from './util.js';
 import { fit, mapSize, flashWhenReady, freeSpots } from './map.js';
@@ -274,7 +275,11 @@ function charList(state) {
         e.preventDefault();
         if (await emit('character:create', { name: name.value, ownerId: owner.value || null })) name.value = '';
       },
-    }, name, owner, h('button', { class: 'btn sm', type: 'submit' }, 'Criar')));
+    }, name, owner, h('button', { class: 'btn sm', type: 'submit' }, 'Criar'),
+      h('button', {
+        class: 'btn ghost sm', type: 'button', title: 'Cria um personagem a partir de um arquivo do Tábula (.json) ou de uma ficha oficial preenchida (PDF), para o jogador escolhido ao lado',
+        onclick: () => importNewCharacter(owner.value || null),
+      }, '⤒ Importar')));
 }
 
 // ------------------------------------------------------- sessão e backups

@@ -782,6 +782,64 @@ const handlers = {
     itemsLib.applyAutoAc(c);
     return { hitDie: c.hitDie };
   },
+  // Importar uma ficha (arquivo do Tábula ou ficha oficial em PDF, já lida no navegador).
+  // Com id: substitui a ficha (o dono ou o mestre); sem id: o mestre cria um personagem novo.
+  'character:import'(user, p) {
+    const data = p.data && typeof p.data === 'object' ? p.data : null;
+    if (!data) throw new Error('Arquivo de ficha vazio');
+    if (data.ds && !isDS()) throw new Error('Essa ficha é do Deep Space; abra uma campanha de Deep Space para importar');
+    let c;
+    if (p.id) {
+      c = myChar(user, p.id);
+    } else {
+      requireGM(user);
+      if (D().characters.length >= 500) throw new Error('Personagens demais nesta campanha');
+      const owner = p.ownerId && D().users.find((u) => u.id === p.ownerId);
+      c = newCharacter('Importado', owner ? owner.id : null);
+      D().characters.push(c);
+    }
+    const keep = { id: c.id, ownerId: c.ownerId, aspect: c.aspect, ring: c.ring };
+    Object.assign(c, newCharacter('Importado', c.ownerId), keep);
+    for (const [k, v] of Object.entries(data)) {
+      if (k === 'ownerId' || k === 'id' || (GM_ONLY_CHAR.has(k) && user.role !== 'gm')) continue;
+      if (CHAR_FIELDS[k]) c[k] = CHAR_FIELDS[k](v);
+    }
+    if (data.ds && isDS()) c.ds = dsr.normalize(data.ds, c.ds);
+    // classes: mantém os ids do arquivo (as rolagens de PV apontam para eles)
+    const classes = cls.normalizeClasses(data.classes, Array.isArray(data.classes) ? data.classes : []);
+    c.classes = classes.length ? classes : [];
+    cls.syncClasses(c, new Set(classes.length ? ['classes'] : ['class', 'level']));
+    c.hpAuto = !!data.hpAuto;
+    const ids = new Set(c.classes.map((k) => k.id));
+    c.hpRolls = (Array.isArray(data.hpRolls) ? data.hpRolls : []).slice(0, 40)
+      .map((r) => ({ cid: str(r?.cid, 24), v: int(r?.v, 1, 12, 1) })).filter((r) => ids.has(r.cid));
+    // itens
+    c.items = (Array.isArray(data.items) ? data.items : []).slice(0, itemsLib.MAX_ITEMS).map((raw) => {
+      const it = itemsLib.normalizeItem(raw, null, imgUrl);
+      it.id = uid();
+      it.slot = null;
+      return { it, slot: typeof raw?.slot === 'string' ? raw.slot : null, grip: raw?.grip, attuned: !!raw?.attuned };
+    }).map(({ it, slot, grip, attuned }, _i, all) => {
+      if (slot) { try { itemsLib.equip(all.map((x) => x.it), it, slot, grip); } catch { it.slot = null; } }
+      it.attuned = attuned && it.attune;
+      return it;
+    });
+    // raça: a da lista, com o que ela já deu (os atributos do arquivo já trazem os bônus)
+    const race = D5?.raceById(data.raceId);
+    c.raceId = race ? race.id : '';
+    c.raceChoice = race ? D5.cleanChoice(race, data.raceChoice) : {};
+    const ap = data.raceApplied || {};
+    c.raceApplied = race ? {
+      abil: Object.fromEntries(ATTRS.filter((a) => ap.abil?.[a]).map((a) => [a, int(ap.abil[a], -5, 5)])),
+      skills: (Array.isArray(ap.skills) ? ap.skills : []).filter((x) => SKILLS.includes(x)),
+      speed: ap.speed ? str(ap.speed, 30) : null, hpPerLevel: int(ap.hpPerLevel, 0, 2),
+    } : null;
+    if (!race) c.race = str(data.race, 80);
+    cls.syncHitDice(c);
+    if (c.hpAuto) cls.applyAutoHp(c, c.hpMax);
+    itemsLib.applyAutoAc(c);
+    return { id: c.id, name: c.name };
+  },
   // raça da lista (com os bônus) ou escrita à mão (raceId vazio + text)
   'character:race'(user, p) {
     const c = myChar(user, p.id);
