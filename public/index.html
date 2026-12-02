@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#14121a">
   <title>Tábula</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tábula">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 9.5v13L16 30 3 22.5v-13z' fill='%23e0b44c'/%3E%3Cpath d='M16 7 25 22H7z' fill='%2314121a'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,6 +50,8 @@
         <button class="btn primary" type="submit">Criar mesa</button>
       </form>
       <p class="error" id="login-error" role="alert"></p>
+      <button id="install-login" class="btn ghost install-btn" type="button" hidden>📲 Instalar o Tábula neste aparelho</button>
+      <p id="install-ios" class="hint small" hidden>Para usar como app no iPhone ou iPad: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>
     </div>
   </section>
 
@@ -60,6 +67,7 @@
       <div class="me">
         <span id="conn" class="conn" title="Conexão"></span>
         <span id="me-name"></span>
+        <button id="install-app" class="btn ghost sm install-btn" type="button" title="Instalar o Tábula como app neste aparelho (abre em janela própria, com ícone)" hidden>📲 Instalar</button>
         <button id="logout" class="btn ghost sm" title="Sair">Sair</button>
       </div>
     </header>

@@ -1,4 +1,5 @@
 // Ponto de entrada: login, conexão em tempo real, abas e distribuição do estado.
+import './install.js';
 import { playFx, renderFxPending } from './fx.js';
 import { app } from './core.js';
 import { $, h, toast, avatar, setKids, uploadImage, topPasteTarget } from './util.js';

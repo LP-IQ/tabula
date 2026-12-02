@@ -13,6 +13,9 @@ No celular, as abas ficam embaixo: **Mapa · Ficha · Dados · Iniciativa · Seg
 Numa campanha de Deep Space elas mudam de nome: **Mapa · Ficha · Canal · Combate · Arquivos · Diário · Áudio** (as regras do
 sistema ficam no botão **📖 Regras** da ficha).
 
+Mesa com endereço fixo? Dá para **instalar o Tábula como app** (📲 Instalar, no topo; no iPhone, Compartilhar →
+Adicionar à Tela de Início). No link que muda a cada sessão, use o navegador mesmo.
+
 ## Mapa
 
 - **Arraste o seu token** para andar. Ele encaixa na grade. Você só move o seu.

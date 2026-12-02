@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v6.10 — 02/12/2026
+- **Instalar como app (PWA)**: manifesto, ícones e service worker. No Chrome/Edge aparece **📲 Instalar** (no topo e na
+  entrada); no iPhone, a dica de Adicionar à Tela de Início. O app abre em janela própria. Com a mesa fora do ar,
+  mostra "A mesa está fora do ar" com Tentar de novo; nada mais fica guardado no aparelho, então o app sempre abre a
+  versão atual.
+- Só aparece onde faz sentido: endereço seguro e fixo (localhost do mestre ou https próprio). No link temporário do
+  `online.sh` o botão fica escondido.
+
 ## v6.9 — 02/12/2026
 - **Resumo da sessão com IA (Groq, plano gratuito)**, em Mestre → Resumo da sessão (IA): o mestre cola a chave da
   Groq (fica só no servidor) e o Tábula resume a sessão a partir do chat e das rolagens, do áudio gravado da mesa ou

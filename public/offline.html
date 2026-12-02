@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14121a">
+  <title>Tábula — sem conexão</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; background: #14121a; color: #ece6d8; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+    img { width: 72px; height: 72px; }
+    h1 { font-size: 1.4rem; margin: 12px 0 4px; }
+    p { color: #a59d8c; max-width: 34ch; margin: 0 auto 18px; }
+    button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 0; background: #e0b44c; color: #14121a; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="">
+    <h1>A mesa está fora do ar</h1>
+    <p>O Tábula precisa do servidor da mesa ligado. Confira a internet ou peça ao mestre para abrir a mesa.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+  </main>
+</body>
+</html>

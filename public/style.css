@@ -1615,6 +1615,11 @@ body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a
 @keyframes spin { to { transform: rotate(360deg); } }
 label.btn.disabled { opacity: .5; pointer-events: none; }
 
+/* app instalável (v6.10) */
+.install-btn[hidden] { display: none; }
+.login-card .install-btn { margin-top: 8px; width: 100%; }
+@media (max-width: 700px) { .topbar .install-btn { display: none; } }
+
 /* =====================================================================
    Trilha sonora
    ===================================================================== */

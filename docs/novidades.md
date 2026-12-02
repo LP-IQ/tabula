@@ -8,6 +8,15 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.10 — Tábula como app (02/12/2026)
+
+**Dá para instalar o Tábula.** No Chrome e no Edge aparece **📲 Instalar**: a mesa passa a abrir em janela própria,
+com ícone, sem a barra do navegador. No iPhone, pelo Safari, em Compartilhar → Adicionar à Tela de Início. Funciona no
+computador do mestre e em mesas com endereço fixo; no link temporário do jogo pela internet o botão não aparece, porque
+o link muda a cada sessão. O próximo passo é um programa para Windows que já liga a mesa sozinho.
+
+---
+
 ## v6.9 — O escriba da mesa (02/12/2026)
 
 <img src="img/resumo-ia.png" alt="Quadro do resumo da sessão com IA" width="280" align="right">

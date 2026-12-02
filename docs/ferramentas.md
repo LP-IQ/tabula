@@ -27,6 +27,7 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 [Bestiário](#bestiário-) ·
 [Deep Space](#deep-space) ·
 [Painel do mestre](#painel-do-mestre-) ·
+[Instalar como app](#instalar-como-app) ·
 [Atalhos de teclado](#atalhos-de-teclado)
 
 ---
@@ -819,6 +820,21 @@ Tábula espera e continua sozinho (o quadro mostra a contagem). O resumo e a sep
 leia antes de publicar.
 
 <br clear="right">
+
+---
+
+## Instalar como app
+
+O Tábula pode ser instalado como um app: abre em **janela própria**, sem a barra do navegador, com o ícone na área de
+trabalho, no menu iniciar ou na tela do celular.
+
+- No **Chrome** ou no **Edge** (computador e Android), quando dá para instalar aparece **📲 Instalar** no topo da mesa
+  e na tela de entrada. No **iPhone/iPad**, pelo Safari: **Compartilhar → Adicionar à Tela de Início**.
+- O navegador só deixa instalar em **endereço seguro**: no computador do mestre (`http://localhost:3000`) ou num
+  endereço `https` **fixo**. O link do `online.sh`/`online.bat` muda a cada sessão, então nele o botão não aparece (o
+  app abriria o link velho na próxima vez). No Wi-Fi de casa, pelo IP (`http://192.168…`), o navegador não oferece.
+- O app continua precisando do servidor da mesa ligado. Se ele estiver fora do ar, aparece "A mesa está fora do ar"
+  com **Tentar de novo**.
 
 ---
 
