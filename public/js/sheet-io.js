@@ -2,6 +2,7 @@
 // (preenche e lê os campos da ficha editável da Wizards) e uma versão para imprimir. Vale para
 // personagens e, no bestiário, para as fichas de NPCs e monstros.
 // O pdf-lib (MIT, public/vendor/pdf-lib) só é baixado quando alguém mexe com PDF.
+import { icon } from './icons.js';
 import { app, emit } from './core.js';
 import { h, toast, openModal, abilityMod, fmtMod, profBonus, pickFile, uploadImage } from './util.js';
 import { loadSpells } from './library.js';
@@ -467,17 +468,17 @@ export function openSheetIO(charId) {
     h('h4', {}, 'Exportar'),
     h('div', { class: 'io-grid' },
       ds ? null : h('button', { class: 'btn', type: 'button', onclick: run(() => exportOfficialPdf(app.char(c.id))) },
-        h('b', {}, '📄 Ficha oficial (PDF)'), h('small', { class: 'muted' }, 'Preenche a ficha editável da Wizards')),
+        h('b', {}, icon('pergaminho'), ' Ficha oficial (PDF)'), h('small', { class: 'muted' }, 'Preenche a ficha editável da Wizards')),
       ds ? null : h('button', { class: 'btn', type: 'button', onclick: () => printCharacter(app.char(c.id)) },
-        h('b', {}, '🖨 Para imprimir'), h('small', { class: 'muted' }, 'Abre a impressão; escolha "Salvar como PDF"')),
+        h('b', {}, icon('imprimir'), ' Para imprimir'), h('small', { class: 'muted' }, 'Abre a impressão; escolha "Salvar como PDF"')),
       h('button', { class: 'btn', type: 'button', onclick: run(() => exportJson(app.char(c.id))) },
-        h('b', {}, '💾 Arquivo do Tábula (.json)'), h('small', { class: 'muted' }, 'Tudo: itens, magias, imagem — para outra mesa'))),
+        h('b', {}, icon('baixar'), ' Arquivo do Tábula (.json)'), h('small', { class: 'muted' }, 'Tudo: itens, magias, imagem — para outra mesa'))),
     h('h4', {}, 'Importar (substitui esta ficha)'),
     h('div', { class: 'io-grid' },
       ds ? null : h('button', { class: 'btn', type: 'button', onclick: run(async () => { const f = await pickFile('application/pdf,.pdf'); if (f) await replace(await readOfficialPdf(f), 'ficha oficial de'); }) },
-        h('b', {}, '📄 De uma ficha oficial (PDF)'), h('small', { class: 'muted' }, 'A ficha editável já preenchida')),
+        h('b', {}, icon('pergaminho'), ' De uma ficha oficial (PDF)'), h('small', { class: 'muted' }, 'A ficha editável já preenchida')),
       h('button', { class: 'btn', type: 'button', onclick: run(async () => { const f = await pickFile('application/json,.json'); if (f) await replace(await readJson(f), 'ficha do arquivo de'); }) },
-        h('b', {}, '💾 De um arquivo do Tábula'), h('small', { class: 'muted' }, '.json exportado antes'))),
+        h('b', {}, icon('enviar'), ' De um arquivo do Tábula'), h('small', { class: 'muted' }, '.json exportado antes'))),
     ds ? null : h('p', { class: 'muted small' }, 'A ficha oficial é a editável da Wizards (5ª edição, em inglês): baixe em ',
       h('a', { href: OFFICIAL_URL, target: '_blank', rel: 'noopener' }, 'media.wizards.com'),
       '. Na primeira exportação, escolha esse PDF em branco; o Tábula guarda neste aparelho. ',

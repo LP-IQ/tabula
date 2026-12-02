@@ -587,8 +587,6 @@ details.block > summary::-webkit-details-marker { display: none; }
   .map-hint { display: none; }
   .token-panel { left: 8px; right: 8px; width: auto; }
   input, select, textarea { font-size: 16px; } /* evita zoom automático no iPhone */
-  .attack { grid-template-columns: 1fr 46px 64px auto auto auto; }
-  .attack input.num { width: 46px; }
 }
 
 /* ----------------------------------------------------------- backups / sessão encerrada */
@@ -1441,13 +1439,14 @@ body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a
 .turn-box { display: flex; flex-direction: column; gap: 10px; }
 .turn-track { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .turn-pip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
   border: 1px solid var(--gold); background: #e0b44c1a; color: var(--text); font: inherit; font-size: .85rem; cursor: pointer;
 }
 .turn-pip i { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
 .turn-pip.used { border-color: var(--line); background: transparent; color: var(--muted); text-decoration: line-through; }
 .turn-pip.used i { background: transparent; border: 2px solid var(--line); width: 6px; height: 6px; }
-.turn-move { white-space: nowrap; }
+.turn-move { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
+.turn-track > .btn:last-child { margin-left: auto; }
 .turn-group { display: flex; flex-direction: column; gap: 5px; }
 .turn-group.spent .act-row, .turn-group.spent .act-list { opacity: .5; }
 .turn-label { font-size: .78rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
@@ -1614,11 +1613,38 @@ body[data-system=deepspace] .view3d-btn.on { background: var(--gold); color: #1a
 .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--gold); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 label.btn.disabled { opacity: .5; pointer-events: none; }
+.ai-box label.btn { display: inline-flex; align-items: center; gap: 4px; flex-direction: row; }
 
 /* app instalável (v6.10) */
 .install-btn[hidden] { display: none; }
 .login-card .install-btn { margin-top: 8px; width: 100%; }
 @media (max-width: 700px) { .topbar .install-btn { display: none; } }
+
+/* ícones de traço (icons.js): seguem a cor do texto, no D&D e no Deep Space */
+.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; }
+.ic svg, svg.ic { width: 100%; height: 100%; display: block; }
+svg.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; }
+.btn .ic + *, .btn > .ic { pointer-events: none; }
+.btn.sm:has(> .ic:only-child) { padding-inline: 7px; }
+.res-reset .ic { width: 1em; height: 1em; color: var(--muted); }
+.act-roll .ic { width: .95em; height: .95em; margin-right: 2px; }
+.turn-move .ic { width: 1.05em; height: 1.05em; }
+.fx-banner-ic { color: var(--gold); width: 1.3em; height: 1.3em; }
+.seg-btn .ic { margin-right: 2px; }
+.io-grid .btn b { display: inline-flex; align-items: center; gap: 6px; }
+.io-grid .btn b .ic { color: var(--gold); width: 1.25em; height: 1.25em; }
+
+/* ataques da ficha em duas linhas: o nome (e apagar) em cima; bônus, dano e os botões embaixo */
+.attack { grid-template-columns: 54px minmax(64px, 1fr) auto auto auto; row-gap: 5px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 8px; }
+.attack .atk-name { grid-column: 1 / 5; grid-row: 1; min-width: 0; }
+.attack .atk-del { grid-column: 5; grid-row: 1; justify-self: end; }
+.attack:not(.gear) > :not(.atk-name):not(.atk-del) { grid-row: 2; }
+.attack input.num { width: 100%; }
+.attack.gear { grid-template-columns: 1fr 44px 64px auto auto auto; border-color: transparent; }
+@media (max-width: 760px) {
+  .attack { grid-template-columns: 50px minmax(60px, 1fr) auto auto auto; }
+  .attack.gear { grid-template-columns: 1fr 40px 58px auto auto auto; }
+}
 
 /* =====================================================================
    Trilha sonora

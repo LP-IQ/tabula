@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## v6.10.1 — 02/12/2026
+- **Ícones no tema**: os emojis coloridos das partes novas (mira, varinha, descansos, exportar, gravação, instalar…)
+  viraram ícones de traço fino, iguais aos das abas, que seguem as cores do D&D e do Deep Space. Também na ficha:
+  Inspiração, Gastar dado de vida, Galeria de miniaturas, Regras do Deep Space e Meus dados.
+- **Ficha conferida no computador e no celular**: os ataques passam a ocupar duas linhas (nome em cima; bônus, dano e
+  os botões embaixo), sem o nome cortado nem o botão de apagar sozinho numa linha; o "novo turno" virou um botão de
+  ícone e não quebra mais a linha das ações; o botão de enviar áudios no resumo da IA ficou alinhado.
+
 ## v6.10 — 02/12/2026
 - **Instalar como app (PWA)**: manifesto, ícones e service worker. No Chrome/Edge aparece **📲 Instalar** (no topo e na
   entrada); no iPhone, a dica de Adicionar à Tela de Início. O app abre em janela própria. Com a mesa fora do ar,

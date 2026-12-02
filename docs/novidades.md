@@ -10,7 +10,7 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ## v6.10 — Tábula como app (02/12/2026)
 
-**Dá para instalar o Tábula.** No Chrome e no Edge aparece **📲 Instalar**: a mesa passa a abrir em janela própria,
+**Dá para instalar o Tábula.** No Chrome e no Edge aparece **Instalar**: a mesa passa a abrir em janela própria,
 com ícone, sem a barra do navegador. No iPhone, pelo Safari, em Compartilhar → Adicionar à Tela de Início. Funciona no
 computador do mestre e em mesas com endereço fixo; no link temporário do jogo pela internet o botão não aparece, porque
 o link muda a cada sessão. O próximo passo é um programa para Windows que já liga a mesa sozinho.
@@ -35,13 +35,13 @@ Compêndio só para o mestre revisar, e vai para o diário do grupo com um cliqu
 
 <img src="img/efeitos.png" alt="Bola de Fogo explodindo no mapa e o d20 em destaque" width="380" align="right">
 
-**Ataques e magias agora acontecem no mapa.** O 🎯 ao lado de cada ataque e o ✨ ao lado das magias de combate pedem o
+**Ataques e magias agora acontecem no mapa.** A mira ao lado de cada ataque e a varinha ao lado das magias de combate pedem o
 alvo, ou onde a área vai cair, já mostrando quem vai ser pego. A mesa rola o ataque contra a CA (que continua secreta)
 ou as resistências de cada criatura, e todo mundo vê a flecha voar, a Bola de Fogo explodir, o raio cruzar a sala. O
 dano vai para o mestre confirmar, já sugerindo metade para quem resiste ao tipo de dano.
 
 **E o d20 pode aparecer em destaque**, como em Baldur's Gate 3: grande no meio da tela, girando até parar no
-resultado, com o total e o crítico embaixo. É uma opção de cada aparelho em 🎨 Meus dados.
+resultado, com o total e o crítico embaixo. É uma opção de cada aparelho em Meus dados.
 
 <br clear="right">
 
@@ -85,11 +85,11 @@ E **＋ Caixa de texto** cria caixas extras com título depois de Característic
 
 **Agora os dados fazem barulho.** Cada quique e cada aresta que bate na mesa soa no tempo da animação: forte na
 queda, um chacoalhar enquanto rolam e um balanço baixinho antes de assentar. O material que você escolheu em
-**🎨 Meus dados** muda o som: o metal tine, o cristal soa como vidro, a pedra é mais grave e o neon dá um bipe de
+**Meus dados** muda o som: o metal tine, o cristal soa como vidro, a pedra é mais grave e o neon dá um bipe de
 painel. Com os dados 3D desligados, a rolagem ainda chacoalha.
 
 - Para tirar o som num aparelho: **Dados → Som**.
-- O volume fica em **🎨 Meus dados → 🔊 Volume do som**.
+- O volume fica em **Meus dados → 🔊 Volume do som**.
 
 ---
 
@@ -128,7 +128,7 @@ Veja no manual: [Trilha sonora](ferramentas.md#trilha-sonora)
 
 <img src="img/miniaturas.png" alt="Vista 3D com cavaleiro, esqueletos e aranha, e a galeria de miniaturas do Deep Space" width="380" align="right">
 
-**Uma galeria de miniaturas 3D.** Na ficha (ou no painel do token, para o mestre), **🧊 Galeria…** mostra 24
+**Uma galeria de miniaturas 3D.** Na ficha (ou no painel do token, para o mestre), **Galeria…** mostra 24
 miniaturas prontas, de domínio público, que já andam e caem sozinhas:
 
 - **D&D**: Cavaleiro, Maga, Ladina, Patrulheira e Bárbaro; quatro esqueletos, aranha e rato gigantes e uma serpente.
@@ -142,7 +142,7 @@ miniaturas com animação desabam no chão em vez de tombar.
 **Ícones de bordo.** No Deep Space, as abas ganharam ícones próprios: radar, crachá, antena, mira, chip e terminal.
 
 **Experimente:**
-1. Na ficha, abra **Miniatura 3D → 🧊 Galeria…** e escolha uma miniatura.
+1. Na ficha, abra **Miniatura 3D → Galeria…** e escolha uma miniatura.
 2. Ligue o **3D** no canto do mapa e arraste o seu token: ele anda até lá.
 3. 👑 Dê dano num monstro até 0 PV e veja ele cair.
 
@@ -161,19 +161,19 @@ rolagem (o telão também): d4, d6, d8, d10, d12, d20 e o d100 como dois d10. O 
 servidor; os dados só rolam até mostrar o número certo, e o cartão com a conta aparece quando eles param. Na
 vantagem e na desvantagem, o dado descartado fica apagado.
 
-**Cada um com os seus dados.** Em **🎨 Meus dados** você escolhe um estilo pronto (Marfim, Obsidiana, Ouro, Rubi,
+**Cada um com os seus dados.** Em **Meus dados** você escolhe um estilo pronto (Marfim, Obsidiana, Ouro, Rubi,
 Gelo, Jade, Casco da nave) ou as suas cores e o material: plástico, metal, cristal, pedra ou neon. Todos veem os
 seus dados do jeito que você escolheu. Sem escolher nada, eles saem na sua cor da mesa.
 
 **Deep Space com cara de nave.** As abas ganharam nomes de bordo: **Canal** (dados e conversa), **Combate**,
 **Arquivos** e **Diário de bordo**. O compêndio saiu; as regras, profissões e itens do sistema ficam no botão
-**📖 Regras** da ficha.
+**Regras** da ficha.
 
 **A tela de entrada cabe em telas baixas.** Num notebook com zoom de 125% não precisa mais diminuir o zoom para
 entrar: o cartão fica mais compacto e, se ainda assim não couber, a página rola.
 
 **Experimente:**
-1. Na aba **Dados** (ou **Canal**), clique em **🎨 Meus dados**, escolha um estilo e clique em **🎲 Testar**.
+1. Na aba **Dados** (ou **Canal**), clique em **Meus dados**, escolha um estilo e clique em **🎲 Testar**.
 2. **Salve** e role um d20: os outros veem os seus dados com a cor que você escolheu.
 3. Para desligar a animação num aparelho, desmarque **Dados 3D**.
 

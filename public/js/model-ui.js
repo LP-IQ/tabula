@@ -1,5 +1,6 @@
 // Controles da miniatura 3D (Vista 3D): enviar um .glb, tamanho e para onde ela olha.
 // Usado na ficha do personagem, no painel do token (mestre) e na ficha do bestiário.
+import { icon } from './icons.js';
 import { h, setKids, pickFile, uploadImage, toast, openModal } from './util.js';
 
 export async function chooseAndUploadModel() {
@@ -45,7 +46,7 @@ export async function openGallery(onPick, current = '') {
     other.length ? h('details', { class: 'block' }, h('summary', {}, sys === 'deepspace' ? 'Do D&D' : 'Do Deep Space'),
       h('div', { class: 'gal-grid' }, other.map(card))) : null,
     h('p', { class: 'muted tiny' }, 'Modelos de domínio público (CC0): KayKit, de Kay Lousberg, e Quaternius. Os que andam têm animação de parado, andando e caindo.'));
-  const modal = openModal('🧊 Galeria de miniaturas', content, { wide: true });
+  const modal = openModal('Galeria de miniaturas', content, { wide: true });
 }
 
 // value = { model, modelScale, modelTurn }; onChange(patch) recebe só o que mudou.
@@ -61,12 +62,12 @@ export function modelControls(value, onChange, { compact = false } = {}) {
         : v.model === EXAMPLE ? 'Aventureiro de exemplo' : v.model.startsWith('/uploads/') ? 'Modelo enviado' : name;
     setKids(box,
       h('div', { class: 'model-head' },
-        gal ? h('img', { class: 'model-thumb', src: gal.thumb, alt: '' }) : h('span', { class: 'model-icon', 'aria-hidden': 'true' }, '🧊'),
+        gal ? h('img', { class: 'model-thumb', src: gal.thumb, alt: '' }) : h('span', { class: 'model-icon', 'aria-hidden': 'true' }, icon('cubo')),
         h('div', { class: 'grow' },
           h('div', { class: 'model-label' }, 'Miniatura 3D'),
           h('div', { class: 'muted small', title: name }, status))),
       h('div', { class: 'row gap wrap' },
-        h('button', { type: 'button', class: 'btn sm', onclick: () => openGallery((m) => set({ model: m.url }), v.model) }, '🧊 Galeria…'),
+        h('button', { type: 'button', class: 'btn sm', onclick: () => openGallery((m) => set({ model: m.url }), v.model) }, icon('cubo'), ' Galeria…'),
         h('button', { type: 'button', class: 'btn sm', title: 'Um modelo .glb seu (de um site de modelos, ou feito a partir de uma imagem)', onclick: async () => { const u = await chooseAndUploadModel(); if (u) set({ model: u }); } },
           'Enviar .glb…'),
         v.model ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => set({ model: '' }) }, 'Tirar') : null),

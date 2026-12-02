@@ -11,9 +11,9 @@ Bem-vindo à mesa! Não precisa instalar nada: só o navegador (PC ou celular).
 
 No celular, as abas ficam embaixo: **Mapa · Ficha · Dados · Iniciativa · Segredos · Diário · Trilha · Compêndio**.
 Numa campanha de Deep Space elas mudam de nome: **Mapa · Ficha · Canal · Combate · Arquivos · Diário · Áudio** (as regras do
-sistema ficam no botão **📖 Regras** da ficha).
+sistema ficam no botão **Regras** da ficha).
 
-Mesa com endereço fixo? Dá para **instalar o Tábula como app** (📲 Instalar, no topo; no iPhone, Compartilhar →
+Mesa com endereço fixo? Dá para **instalar o Tábula como app** (**Instalar**, no topo; no iPhone, Compartilhar →
 Adicionar à Tela de Início). No link que muda a cada sessão, use o navegador mesmo.
 
 ## Mapa
@@ -40,11 +40,11 @@ Adicionar à Tela de Início). No link que muda a cada sessão, use o navegador 
 - **PV**: digite um número e clique em **Dano** (gasta primeiro os PV temporários) ou **Cura**.
 - **Imagem nova**: além de clicar no retrato, dá para copiar uma imagem e apertar **Ctrl+V** com a ficha aberta.
 - **Condições**: toque nos ícones (envenenado, caído, amedrontado…). Elas aparecem no seu token.
-  Marque **✨ Inspiração** quando o mestre der.
+  Marque **Inspiração** quando o mestre der.
 - **Testes contra a morte**: com 0 PV aparece o quadro ☠. **🎲 Rolar** faz o teste e marca sozinho
   (20 natural volta com 1 PV; 1 natural conta duas falhas).
 - **Espaços de magia** (dentro de *Magias*): crie os espaços de cada círculo com **+** e toque nas bolinhas para gastar.
-- **Dados de vida**: no descanso curto, **☕ Gastar 1** rola o dado + CON e cura na hora.
+- **Dados de vida**: no descanso curto, **Gastar 1** rola o dado + CON e cura na hora.
   No descanso longo o mestre recupera PV, espaços e metade dos dados de vida de todo mundo.
 - **Raça**: escolha da lista. A ficha soma os bônus de atributo, marca as perícias, ajusta o deslocamento e mostra os
   traços em *Características e talentos*. Ficha que já tinha os bônus? Desmarque *Somar os bônus de atributo*.
@@ -53,9 +53,9 @@ Adicionar à Tela de Início). No link que muda a cada sessão, use o navegador 
 - **Recursos de classe e raça**: Fúria, Ki, Inspiração de Bardo, Arma de Sopro… com as bolinhas de cada uso.
   **＋ Recurso** cria um contador seu.
 - **＋ Caixa de texto**: mais caixas com título depois de *Características e talentos*.
-- **🎯 e ✨**: ataque ou magia direto no mapa. Clique, escolha o alvo (ou onde a área cai) e a mesa rola o ataque ou
+- **Mira e varinha**: ataque ou magia direto no mapa. Clique, escolha o alvo (ou onde a área cai) e a mesa rola o ataque ou
   as resistências e o dano. O mestre confirma o dano.
-- **Rolagem em destaque**: em *🎨 Meus dados*, escolha **✨ Em destaque** para o d20 girar grande no meio da tela,
+- **Rolagem em destaque**: em *Meus dados*, escolha **Em destaque** para o d20 girar grande no meio da tela,
   como em Baldur's Gate 3.
 - **⇅ Exportar**: baixa a ficha oficial de D&D preenchida (PDF), uma versão para imprimir ou o arquivo do Tábula
   (.json). No mesmo quadro dá para **importar** uma ficha oficial preenchida ou um arquivo do Tábula.
@@ -99,10 +99,10 @@ Adicionar à Tela de Início). No link que muda a cada sessão, use o navegador 
 - Os dados também **caem na tela em 3D** e o cartão aparece quando eles param. Para desligar neste aparelho:
   *Dados → Dados 3D*.
 - Os dados **fazem barulho** ao bater na mesa (mesmo com os dados 3D desligados). Para tirar o som: *Dados → Som*;
-  o volume fica em *🎨 Meus dados*.
+  o volume fica em *Meus dados*.
 - A **trilha sonora** que o mestre põe toca sozinha. Para baixar o volume, vá à aba **Trilha**; para tirar o som
   só no seu aparelho, clique no **♪** da barra de cima.
-- **🎨 Meus dados** muda a cor, a cor dos números e o material (plástico, metal, cristal, pedra ou neon) dos seus
+- **Meus dados** muda a cor, a cor dos números e o material (plástico, metal, cristal, pedra ou neon) dos seus
   dados. Todos na mesa veem os seus dados assim.
 
 ## Iniciativa

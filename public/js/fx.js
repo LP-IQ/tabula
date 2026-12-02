@@ -1,6 +1,7 @@
 // Efeitos de ataques e magias no mapa: escolher o alvo (ou a área), a animação que todos veem
 // (flecha, raio, explosão, cone, golpe, cura) e, para o mestre, a lista de dano/cura para aplicar.
 // As rolagens e o acerto são feitos no servidor (fx:attack, fx:spell); aqui é só mira e desenho.
+import { icon } from './icons.js';
 import { app, emit } from './core.js';
 import { $, h, setKids, toast, openModal } from './util.js';
 import { getScene, toMapPoint, leave3d } from './map.js';
@@ -165,7 +166,7 @@ export function pickTarget(opts) {
     const overlay = h('div', { class: 'fx-aim' + (opts.area ? ' area' : '') });
     const info = h('span', {});
     const done = h('button', { class: 'btn sm primary', type: 'button', hidden: true }, 'Pronto');
-    const banner = h('div', { class: 'fx-banner' }, h('b', {}, '🎯 '), info, done,
+    const banner = h('div', { class: 'fx-banner' }, icon('alvo', 'fx-banner-ic'), info, done,
       h('button', { class: 'btn sm ghost', type: 'button', onclick: () => finish(null) }, 'Cancelar'));
     const preview = h('div', { class: 'fx-preview' });
     fxLayer.append(preview);

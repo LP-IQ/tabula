@@ -111,7 +111,7 @@ mestre jogar em 2D e a TV mostrar em 3D, por exemplo.
 - A **névoa de guerra** cobre o chão (para o mestre, meio transparente), e os desenhos salvos aparecem no chão.
 
 **Pôr um modelo 3D:**
-- **Personagem**: na ficha, em **Miniatura 3D**, clique **🧊 Galeria…** e escolha uma miniatura pronta, ou
+- **Personagem**: na ficha, em **Miniatura 3D**, clique **Galeria…** e escolha uma miniatura pronta, ou
   **Enviar .glb…** para usar um modelo seu.
 - A **galeria** vem com a Tábula, com miniaturas de domínio público (CC0) e animadas:
   - **D&D**: Cavaleiro, Maga, Ladina, Patrulheira encapuzada e Bárbaro; esqueletos (guerreiro, mago, lacaio e ladino),
@@ -266,7 +266,7 @@ O que a ficha faz por você na multiclasse:
 - **PV**: os do 1º nível vêm da **primeira classe** (a marcada **1ª**). Cada nível novo de qualquer classe usa o dado
   **daquela classe**: o quadro mostra "⬆ Mago 1: ganhe os PV" com **🎲 Rolar 1d6** ou a **média**.
 - **Dados de vida**: um monte por tipo de dado (paladino 5 / clérigo 5 = cinco d10 e cinco d8), cada um com o seu
-  botão **☕ Gastar 1**. O descanso longo devolve metade do total, começando pelos maiores.
+  botão **Gastar 1**. O descanso longo devolve metade do total, começando pelos maiores.
 - **Requisitos**: se faltar o atributo 13 que a regra pede (por exemplo, Inteligência 13 para mago), aparece um aviso.
   Ele não bloqueia nada, para o mestre poder liberar.
 - **Espaços de magia**: em *Magias*, a ficha sugere os espaços pela **tabela de conjurador multiclasse** (classes
@@ -276,7 +276,7 @@ O que a ficha faz por você na multiclasse:
 
 ### Condições, inspiração e testes contra a morte
 - Toque nos ícones para marcar as condições; elas aparecem no seu token.
-- **✨ Inspiração** quando o mestre der.
+- **Inspiração** quando o mestre der.
 - Com **0 PV** aparece o quadro **☠ Testes contra a morte**. **🎲 Rolar** faz o teste e marca sozinho:
   10 ou mais é sucesso, menos de 10 é falha, **1 natural conta duas falhas** e **20 natural volta com 1 PV**.
   Três sucessos: estável. Três falhas: morte. **Zerar** limpa as marcas.
@@ -307,9 +307,9 @@ Em cima ficam **Ação**, **Ação bônus** e **Reação** do turno: elas se ris
 - Os usos por descanso aparecem com bolinhas (cheias = disponíveis) ou com um contador **− 4/5 +** para reservas
   maiores: Fúria, Inspiração de Bardo (com o dado), Canalizar Divindade, Forma Selvagem, Pontos de Feitiçaria, Ki,
   Retomar o Fôlego, Surto de Ação, Indomável, Sentido Divino, Cura pelas Mãos, Recuperação Arcana, Arcana Mística,
-  Arma de Sopro, Resistência Implacável, as magias do tiefling e do drow. O ☕ ou 🌙 diz quando voltam.
+  Arma de Sopro, Resistência Implacável, as magias do tiefling e do drow. A ampulheta (descanso curto) ou a lua (longo) diz quando voltam.
 - **＋ Recurso** cria um contador seu, para subclasse, talento ou item (Dados de Superioridade, Sorte…).
-- O descanso do mestre (☕ curto ou 🌙 longo) devolve os usos de todo mundo. **☕ Curto** e **🌙 Longo** na própria
+- O descanso do mestre (☕ curto ou 🌙 longo) devolve os usos de todo mundo. **Curto** e **Longo** na própria
   ficha devolvem só os seus.
 
 ### Caixas de texto extras
@@ -322,22 +322,22 @@ Aliados, Objetivos…). Dá para criar até 12; **✕** apaga.
 
 **⇅ Exportar** (ao lado de "Achar no mapa") abre o quadro de exportar e importar:
 
-- **📄 Ficha oficial (PDF)** preenche a ficha editável oficial de D&D 5e (a da Wizards, em inglês):
+- **Ficha oficial (PDF)** preenche a ficha editável oficial de D&D 5e (a da Wizards, em inglês):
   atributos, resistências, perícias, ataques, PV, dados de vida, moedas, magias por círculo (com as preparadas),
   espaços, traços da raça e as caixas de texto com títulos conhecidos (Ideais, Vínculos, Defeitos, Aliados…).
   Na primeira vez, o Tábula pede o PDF **em branco** (baixe em
   [media.wizards.com](https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf)) e guarda neste
   aparelho; nas próximas, baixa direto.
-- **🖨 Para imprimir** abre uma ficha limpa no visual do Tábula e a janela de impressão: escolha **Salvar como PDF**.
-- **💾 Arquivo do Tábula (.json)** leva tudo: itens, magias, recursos, caixas, a imagem. Serve para passar o
+- **Para imprimir** abre uma ficha limpa no visual do Tábula e a janela de impressão: escolha **Salvar como PDF**.
+- **Arquivo do Tábula (.json)** leva tudo: itens, magias, recursos, caixas, a imagem. Serve para passar o
   personagem para outra campanha ou outra mesa.
 - **Importar** substitui a ficha aberta por uma ficha oficial preenchida (PDF) ou por um arquivo do Tábula. Da ficha
   oficial vêm atributos, perícias (com especialização), raça, classe e nível, PV, ataques, moedas, magias (as que
   existem na Biblioteca ficam ligadas a ela) e os textos, que viram caixas de texto. O dono e o aspecto mágico ficam.
-- 👑 Em **Mestre → Jogadores e personagens**, **⤒ Importar** cria um personagem novo a partir de um desses arquivos,
+- 👑 Em **Mestre → Jogadores e personagens**, **Importar** cria um personagem novo a partir de um desses arquivos,
   para o jogador escolhido ao lado.
-- 👑 No **Bestiário**, as fichas de NPCs e monstros têm **⤓ Exportar** (.json) e **🖨 Imprimir**, e a lista tem
-  **⤒ Importar**.
+- 👑 No **Bestiário**, as fichas de NPCs e monstros têm **Exportar** (.json) e **Imprimir**, e a lista tem
+  **Importar**.
 
 <br clear="right">
 
@@ -363,7 +363,7 @@ O descanso longo recupera todos. Para conjuradores, a ficha sugere os espaços p
 multiclasse): **Usar esses** aplica.
 
 ### Dados de vida e descanso curto
-O **dado** vem da classe (dá para trocar à mão, para classes inventadas). No descanso curto, **☕ Gastar 1** rola o
+O **dado** vem da classe (dá para trocar à mão, para classes inventadas). No descanso curto, **Gastar 1** rola o
 dado + CON e a cura entra direto nos PV. Você tem tantos dados quanto o seu nível; o descanso longo devolve metade.
 Na multiclasse, cada tipo de dado tem o seu monte (veja [Multiclasse](#multiclasse)).
 
@@ -471,21 +471,21 @@ No computador, **arraste** itens da mochila para os espaços, de um espaço para
   d10 (dezenas e unidades). Rolagens com mais de 14 dados mostram só os 14 primeiros.
 - Os dados **fazem barulho** ao quicar e rolar na mesa, no tempo da animação, e o material muda o som (o metal tine,
   o cristal soa como vidro, a pedra é mais grave). Com os dados 3D desligados, ainda toca o chacoalhar. Desligue em
-  **Som**; o volume fica em **🎨 Meus dados** (os dois valem só para o aparelho).
+  **Som**; o volume fica em **Meus dados** (os dois valem só para o aparelho).
 - Os dados são rolados no servidor, então ninguém consegue "escolher" o resultado: a animação só mostra o número
   que o servidor sorteou.
 
-### 🎨 Meus dados
+### Meus dados
 
-Na aba Dados (no Deep Space, **Canal**), **🎨 Meus dados** abre o editor dos seus dados 3D:
+Na aba Dados (no Deep Space, **Canal**), **Meus dados** abre o editor dos seus dados 3D:
 
 - **Estilos prontos**: Minha cor (a sua cor na mesa, o padrão), Marfim, Obsidiana, Ouro, Rubi, Gelo, Jade e
   Casco da nave.
 - **Dado** e **Números**: as duas cores, do jeito que quiser.
 - **Material**: Plástico, Metal, Cristal, Pedra ou Neon (os números brilham).
-- **🔊 Volume do som**: o volume do barulho dos dados neste aparelho.
-- **Como as rolagens com d20 aparecem** (neste aparelho): **🎲 Na mesa** (os dados rolam no mapa) ou
-  **✨ Em destaque**, no estilo Baldur's Gate 3: o d20 aparece grande no meio da tela, gira no ar e para com o
+- **Volume do som**: o volume do barulho dos dados neste aparelho.
+- **Como as rolagens com d20 aparecem** (neste aparelho): **Na mesa** (os dados rolam no mapa) ou
+  **Em destaque**, no estilo Baldur's Gate 3: o d20 aparece grande no meio da tela, gira no ar e para com o
   número virado para você; embaixo, o nome da rolagem e, quando ele para, o total com a conta e o crítico. Na
   vantagem e na desvantagem, os dois d20 giram lado a lado e o descartado fica apagado. As rolagens sem d20 (o dano)
   continuam rolando na mesa.
@@ -502,10 +502,10 @@ Na aba Dados (no Deep Space, **Canal**), **🎨 Meus dados** abre o editor dos s
 
 Ataques e magias podem ser feitos **direto no mapa**, com a mesa rolando tudo:
 
-- Na ficha, **🎯** ao lado de cada ataque: clique, escolha o alvo no mapa (Esc cancela). A mesa rola o ataque contra a
+- Na ficha, a **mira** (o alvo) ao lado de cada ataque: clique, escolha o alvo no mapa (Esc cancela). A mesa rola o ataque contra a
   **CA** do alvo (que continua secreta para os jogadores) e, se acertar, o dano (dobrando os dados no crítico).
   Vantagem e desvantagem da aba Dados valem.
-- Em **Magias**, **✨** ao lado das magias de combate (Raio de Fogo, Mísseis Mágicos, Mãos Flamejantes, Bola de
+- Em **Magias**, a **varinha** ao lado das magias de combate (Raio de Fogo, Mísseis Mágicos, Mãos Flamejantes, Bola de
   Fogo, Relâmpago, Cone de Frio, Curar Ferimentos, Palavra Curativa, Raio Ardente e outras 30): escolha o círculo
   (gasta o espaço), depois o alvo ou **onde a área cai**. A área aparece no mapa enquanto você mira, marcando quem
   vai ser pego. Cone e linha saem do seu token.
@@ -514,8 +514,8 @@ Ataques e magias podem ser feitos **direto no mapa**, com a mesa rolando tudo:
   - **Ataque de magia**: rola contra a CA, com o seu bônus de ataque de magia. Raios (Raio Ardente, Rajada Mística)
     e dardos (Mísseis Mágicos) podem ir para alvos diferentes: clique um alvo por raio.
   - **Cura**: escolha quem recebe.
-- Nas **Ações no turno**, **🎯** ao lado da Arma de Sopro (draconato) e da Repreensão Infernal (tiefling).
-- 👑 Na ficha de um monstro aberta pelo token, **🎯 Alvo** nas ações com ataque: o monstro ataca quem você escolher.
+- Nas **Ações no turno**, a **mira** ao lado da Arma de Sopro (draconato) e da Repreensão Infernal (tiefling).
+- 👑 Na ficha de um monstro aberta pelo token, **Alvo** nas ações com ataque: o monstro ataca quem você escolher.
 
 Todos veem o efeito: flecha, projétil brilhante, raio, explosão, cone, golpe, coluna de luz, cura subindo, e o alvo
 tremendo quando é atingido ("Errou", "Resistiu" e "Crítico!" aparecem em cima dele). A cor segue o tipo de dano.
@@ -527,7 +527,7 @@ A mira usa a vista 2D.
 **½**, **×2** e **✕** em cada um. Se a ficha do monstro tem **resistência**, **imunidade** ou **vulnerabilidade**
 àquele tipo de dano (ou a raça do personagem tem resistência), o botão sugerido já vem marcado (metade, nada ou
 dobro); **Aplicar tudo** usa as sugestões. Ao aplicar, o número sobe em cima do token. Em **Mestre → Regras da casa**,
-**Aplicar o dano e a cura dos ataques com 🎯 sem eu confirmar** pula essa etapa.
+**Aplicar o dano e a cura dos ataques e magias no mapa sem eu confirmar** pula essa etapa.
 
 <br clear="right">
 
@@ -736,7 +736,7 @@ também vale para os testes.
   marque **⚕ Super KitPS: 2º teste no turno** e uma carga é gasta sozinha.
 - **Chave de Autorização Especial**: abre as áreas **Especiais** do mapa, para quem estiver com ela (dá para passar a
   chave para outro personagem).
-- **📖 Regras** (na ficha): como funcionam os testes, as profissões e os itens da nave, com **＋ Mochila** para
+- **Regras** (na ficha): como funcionam os testes, as profissões e os itens da nave, com **＋ Mochila** para
   pegar um item.
 
 ### Áreas restritas (👑)
@@ -763,7 +763,7 @@ tripulante importante pode virar **personagem sem dono**, com a ficha completa.
 No Deep Space as abas têm nomes e ícones de bordo (radar, crachá, antena, mira, chip, terminal, alto-falante):
 **Canal** (dados e conversa), **Combate** (a iniciativa), **Arquivos** (os segredos), **Diário** (o diário de bordo) e
 **Áudio** (a trilha sonora). Não há compêndio: as regras do sistema ficam no botão
-**📖 Regras** da ficha (no computador abre numa janela por cima do mapa).
+**Regras** da ficha (no computador abre numa janela por cima do mapa).
 
 ### Combate e relógio
 
@@ -801,18 +801,18 @@ O Tábula escreve o resumo de cada sessão usando a **Groq**, um serviço de IA 
    **API Keys** e cole em **Mestre → Resumo da sessão (IA)**. A chave fica só no servidor (em `data/mesa.json`, ou na
    variável `GROQ_API_KEY`); os jogadores nunca a veem. **Testar** confere se está funcionando. O modelo padrão é o
    gpt-oss-120b; dá para trocar por um mais leve.
-2. **Gravar a sessão** (opcional): **🎙 Começar a gravar** usa o microfone do aparelho do mestre (deixe-o no meio da
+2. **Gravar a sessão** (opcional): **Começar a gravar** usa o microfone do aparelho do mestre (deixe-o no meio da
    mesa). A cada 5 minutos uma parte vai para a Groq (Whisper) e volta como texto enquanto o jogo segue; o último
-   trecho aparece no quadro, quase ao vivo. **⏸ Pausar** no intervalo, **⏹ Parar** no fim. O áudio é apagado do
-   servidor depois de transcrito; o texto fica, com a hora de cada trecho (**⤓ Transcrição**). Gravou no celular ou em
-   outro programa? **⤒ Enviar áudios** (até 25 MB cada; vários de uma vez, em ordem pelo nome).
-3. **🗣 Separar quem fala**: a transcrição não diz quem falou; a IA reescreve como diálogo ("Mestre: …",
+   trecho aparece no quadro, quase ao vivo. **Pausar** no intervalo, **Parar** no fim. O áudio é apagado do
+   servidor depois de transcrito; o texto fica, com a hora de cada trecho (**Transcrição**). Gravou no celular ou em
+   outro programa? **Enviar áudios** (até 25 MB cada; vários de uma vez, em ordem pelo nome).
+3. **Separar quem fala**: a transcrição não diz quem falou; a IA reescreve como diálogo ("Mestre: …",
    "Patrique (Tharkino): …") deduzindo pelo contexto e pelos nomes da mesa. Confira antes de usar.
-4. **✨ Resumir a sessão**: escolha o período do **chat** (desde o último resumo, últimas 4 horas, hoje ou sem o chat)
+4. **Resumir a sessão**: escolha o período do **chat** (desde o último resumo, últimas 4 horas, hoje ou sem o chat)
    e a **gravação**. O resumo usa as mensagens, as rolagens e o que foi dito (a versão separada, se houver), e sai
    com **Resumo**, **Acontecimentos**, **Personagens e NPCs**, **Itens e recompensas** e **Ganchos para a próxima
    sessão**. Ele vira uma página do **Compêndio** (categoria Sessões, só o mestre vê), que você edita à vontade;
-   **📖 Publicar no diário** põe no diário do grupo.
+   **Publicar no diário** põe no diário do grupo.
 
 No plano gratuito, a Groq processa cerca de 8 mil tokens por minuto e 200 mil por dia no gpt-oss-120b, e transcreve
 até 2 horas de áudio por hora (8 por dia). Uma sessão longa é resumida em partes; quando a Groq pede uma pausa, o
@@ -828,7 +828,7 @@ leia antes de publicar.
 O Tábula pode ser instalado como um app: abre em **janela própria**, sem a barra do navegador, com o ícone na área de
 trabalho, no menu iniciar ou na tela do celular.
 
-- No **Chrome** ou no **Edge** (computador e Android), quando dá para instalar aparece **📲 Instalar** no topo da mesa
+- No **Chrome** ou no **Edge** (computador e Android), quando dá para instalar aparece **Instalar** no topo da mesa
   e na tela de entrada. No **iPhone/iPad**, pelo Safari: **Compartilhar → Adicionar à Tela de Início**.
 - O navegador só deixa instalar em **endereço seguro**: no computador do mestre (`http://localhost:3000`) ou num
   endereço `https` **fixo**. O link do `online.sh`/`online.bat` muda a cada sessão, então nele o botão não aparece (o

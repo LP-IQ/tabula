@@ -43,7 +43,7 @@ public/js/
   map3d.js           Vista 3D (three.js): tabuleiro, miniaturas .glb ou de papelão, câmera, arrasto — só carrega ao ligar
   dice3d.js          dados 3D (three.js): formas d4–d20, números nas faces, animação que termina no resultado do
                      servidor, estilos e materiais, prévia do editor — só carrega na primeira rolagem
-  dice-ui.js         liga/desliga os dados 3D (localStorage) e o editor 🎨 Meus dados (user:dice)
+  dice-ui.js         liga/desliga os dados 3D (localStorage) e o editor Meus dados (user:dice)
   dice-sound.js      som dos dados (Web Audio, sintetizado, sem arquivos): toques no tempo da animação, timbre por material
   model-ui.js        controles da miniatura 3D (enviar .glb, tamanho, giro) usados na ficha, no token e no bestiário
 public/vendor/three/ three.js 0.170 (MIT) e os complementos usados (OrbitControls, GLTFLoader, Draco, Meshopt, RoomEnvironment)

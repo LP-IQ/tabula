@@ -1,5 +1,6 @@
 // Dados 3D na mesa: liga/desliga (cada aparelho decide) e o editor "🎨 Meus dados".
 // O three.js e o desenho dos dados (dice3d.js) só são baixados quando o primeiro dado vai cair.
+import { icon } from './icons.js';
 import { app, emit } from './core.js';
 import { h, toast, openModal } from './util.js';
 import { diceFromRoll, rattle, soundOn, setSoundOn, soundVolume, setSoundVolume } from './dice-sound.js';
@@ -138,10 +139,10 @@ export async function openDiceEditor() {
     d3.throwDice(list, resolved());
   };
   const modeSeg = h('div', { class: 'seg wide', role: 'radiogroup', 'aria-label': 'Estilo da rolagem neste aparelho' },
-    [['mesa', '🎲 Na mesa'], ['destaque', '✨ Em destaque (estilo Baldur\'s Gate)']].map(([k, l]) => h('button', {
+    [['mesa', 'd20', 'Na mesa'], ['destaque', 'brilho', 'Em destaque (estilo BG3)']].map(([k, ic, l]) => h('button', {
       class: 'seg-btn' + (diceMode() === k ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': String(diceMode() === k),
       onclick: (e) => { setDiceMode(k); modeSeg.querySelectorAll('.seg-btn').forEach((b) => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-checked', String(b === e.currentTarget)); }); test(); },
-    }, l)));
+    }, icon(ic), ' ', l)));
   const save = async () => {
     const st = resolved();
     if (await emit('user:dice', { body: cur.body ? st.body : null, ink: cur.ink ? st.ink : null, mat: st.mat })) {
@@ -163,12 +164,12 @@ export async function openDiceEditor() {
       h('label', { class: 'mini' }, 'Números', ink)),
     matSeg,
     h('div', { class: 'stack tight' }, h('small', { class: 'muted' }, 'Neste aparelho: como as rolagens com d20 aparecem'), modeSeg),
-    h('label', { class: 'mini dice-vol', title: 'Vale só neste aparelho' }, '🔊 Volume do som (neste aparelho)', vol),
+    h('label', { class: 'mini dice-vol', title: 'Vale só neste aparelho' }, h('span', {}, icon('som'), ' Volume do som (neste aparelho)'), vol),
     h('div', { class: 'row gap' },
-      h('button', { class: 'btn', type: 'button', onclick: test }, '🎲 Testar'),
+      h('button', { class: 'btn', type: 'button', onclick: test }, icon('d20'), ' Testar'),
       h('span', { class: 'grow' }),
       h('button', { class: 'btn primary', type: 'button', onclick: save }, 'Salvar')));
-  const m = openModal('🎨 Meus dados', content, { onClose: () => pv?.stop() });
+  const m = openModal('Meus dados', content, { onClose: () => pv?.stop() });
   pv = d3.preview(stage, resolved());
   refresh();
 }

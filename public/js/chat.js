@@ -1,4 +1,5 @@
 // Dados e conversa: rolagens compartilhadas, mensagens, rolagem secreta.
+import { icon } from './icons.js';
 import { app, emit, doRoll, rollD20, bus, setAdv, setPrivate } from './core.js';
 import { $, h, timeLabel, setKids } from './util.js';
 import { dice3dOn, setDice3d, throwFor, openDiceEditor, soundOn, setSoundOn } from './dice-ui.js';
@@ -47,7 +48,7 @@ export function initChat(unreadCb) {
           h('input', { type: 'checkbox', checked: soundOn(), onchange: (e) => setSoundOn(e.target.checked) }), 'Som'),
         app.state?.me?.role !== 'viewer' ? h('button', {
           class: 'btn ghost sm', type: 'button', title: 'Cor, números e material dos seus dados', onclick: openDiceEditor,
-        }, '🎨 Meus dados') : null)),
+        }, icon('d20'), ' Meus dados') : null)),
     h('form', {
       class: 'chat-form',
       onsubmit: (e) => { e.preventDefault(); send(); },

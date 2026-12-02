@@ -1,4 +1,5 @@
 // Ficha de personagem (D&D 5e, simplificada). O jogador edita só a dele; o mestre, todas.
+import { icon } from './icons.js';
 import { app, emit, rollD20, doRoll, bus, setAdv } from './core.js';
 import { $, h, abilityMod, fmtMod, profBonus, debounce, chooseAndUpload, avatar, isEditingIn, toast, setKids, openModal } from './util.js';
 import { focusToken } from './map.js';
@@ -437,19 +438,19 @@ export function createSheet(pane, opts = {}) {
         h('span', { class: 'gear-name' }, h('b', {}, g.name), g.type || g.note ? h('small', { class: 'muted' }, ` ${[g.type, g.note].filter(Boolean).join(', ')}`) : null),
         h('span', { class: 'gear-num' }, fmtMod(g.toHit)),
         h('span', { class: 'gear-dmg' }, g.damage),
-        h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(g.toHit, `${g.name} — ataque`) }, '⚔'),
-        h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => doRoll(g.damage, `${g.name} — dano${g.type ? ' ' + g.type : ''}`) }, '🎲'),
-        h('button', { class: 'btn sm aim', title: 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar', onclick: () => aimAttack(app.char(c.id), { name: g.name, toHit: g.toHit, damage: g.damage, dmgType: g.type, melee: !g.item?.ranged }) }, '🎯'))),
+        h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(g.toHit, `${g.name} — ataque`), 'aria-label': `Rolar ataque: ${g.name}` }, icon('espadas')),
+        h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => doRoll(g.damage, `${g.name} — dano${g.type ? ' ' + g.type : ''}`), 'aria-label': `Rolar dano: ${g.name}` }, icon('d20')),
+        h('button', { class: 'btn sm aim', title: 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar', onclick: () => aimAttack(app.char(c.id), { name: g.name, toHit: g.toHit, damage: g.damage, dmgType: g.type, melee: !g.item?.ranged }), 'aria-label': `Atacar um alvo no mapa: ${g.name}` }, icon('alvo')))),
       list.length || gear.length ? null : h('p', { class: 'muted small' }, 'Nenhum ataque ainda. Equipe uma arma ou adicione um ataque.'),
       list.map((a, i) => h('div', { class: 'attack' },
-        h('input', { value: a.name, 'aria-label': 'Nome do ataque', onchange: (e) => set(i, 'name', e.target.value) }),
+        h('input', { class: 'atk-name', value: a.name, 'aria-label': 'Nome do ataque', onchange: (e) => set(i, 'name', e.target.value) }),
         h('input', { type: 'number', class: 'num', value: String(a.bonus), title: 'Bônus de ataque', 'aria-label': 'Bônus de ataque', onchange: (e) => set(i, 'bonus', Number(e.target.value)) }),
         h('input', { class: 'dmg', value: a.damage, title: 'Dano (ex.: 1d8+3)', 'aria-label': 'Dano', onchange: (e) => set(i, 'damage', e.target.value) }),
-        h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(a.bonus, `${a.name} — ataque`) }, '⚔'),
-        h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => a.damage && doRoll(a.damage, `${a.name} — dano`) }, '🎲'),
-        h('button', { class: 'btn sm aim', title: 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar', onclick: () => aimAttack(app.char(c.id), { name: a.name, toHit: a.bonus, damage: a.damage, melee: !/arco|besta|funda|dardo|distância|distancia/i.test(a.name) }) }, '🎯'),
+        h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(a.bonus, `${a.name} — ataque`), 'aria-label': `Rolar ataque: ${a.name}` }, icon('espadas')),
+        h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => a.damage && doRoll(a.damage, `${a.name} — dano`), 'aria-label': `Rolar dano: ${a.name}` }, icon('d20')),
+        h('button', { class: 'btn sm aim', title: 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar', onclick: () => aimAttack(app.char(c.id), { name: a.name, toHit: a.bonus, damage: a.damage, melee: !/arco|besta|funda|dardo|distância|distancia/i.test(a.name) }), 'aria-label': `Atacar um alvo no mapa: ${a.name}` }, icon('alvo')),
         h('button', {
-          class: 'btn ghost sm', title: 'Apagar',
+          class: 'btn ghost sm atk-del', title: 'Apagar', 'aria-label': `Apagar o ataque ${a.name}`,
           onclick: () => patch(c, { attacks: app.char(c.id).attacks.filter((_, j) => j !== i) }),
         }, '✕'))),
     );
@@ -495,7 +496,7 @@ export function createSheet(pane, opts = {}) {
         h('small', { class: 'muted' }, 'Condições'),
         h('span', { class: 'grow' }),
         h('label', { class: 'mini toggle', title: 'Inspiração heroica' },
-          h('input', { type: 'checkbox', checked: !!c.inspiration, onchange: (e) => patch(c, { inspiration: e.target.checked }) }), '✨ Inspiração')),
+          h('input', { type: 'checkbox', checked: !!c.inspiration, onchange: (e) => patch(c, { inspiration: e.target.checked }) }), icon('brilho'), ' Inspiração')),
       h('div', { class: 'cond-picker' }, CONDITIONS.map((k) => {
         const on = conds.includes(k);
         return h('button', {
@@ -603,7 +604,7 @@ export function createSheet(pane, opts = {}) {
             onclick: () => set(app.char(c.id).spellbook.map((x) => (x.id === sp.id && x.name === sp.name ? { ...x, prep: !x.prep } : x))),
           }) : h('span', { class: 'pip-space' }),
           h('button', { class: 'link grow', title: 'Abrir o cartão da magia', onclick: () => openSpellById(sp.id, sp.name) }, sp.name),
-          spellHasFx(sp.id) ? h('button', { class: 'btn ghost sm aim', title: 'Conjurar no mapa: escolha o alvo ou a área; a mesa rola o ataque ou as resistências e o dano', 'aria-label': `Conjurar ${sp.name} no mapa`, onclick: () => aimSpell(app.char(c.id), sp) }, '✨') : null,
+          spellHasFx(sp.id) ? h('button', { class: 'btn ghost sm aim', title: 'Conjurar no mapa: escolha o alvo ou a área; a mesa rola o ataque ou as resistências e o dano', 'aria-label': `Conjurar ${sp.name} no mapa`, onclick: () => aimSpell(app.char(c.id), sp) }, icon('varinha')) : null,
           h('button', {
             class: 'btn ghost sm', title: 'Tirar da ficha', 'aria-label': `Tirar ${sp.name}`,
             onclick: () => set(app.char(c.id).spellbook.filter((x) => !(x.id === sp.id && x.name === sp.name))),
@@ -637,7 +638,7 @@ export function createSheet(pane, opts = {}) {
               ['d6', 'd8', 'd10', 'd12'].map((x) => h('option', { value: x, selected: x === (c.hitDie || 'd8') }, x)))),
           h('span', {}, h('b', { class: 'big-inline' }, String(left)), ` de ${pools[d]} disponíveis`),
           h('span', { class: 'grow' }),
-          h('button', { class: 'btn sm primary', disabled: left <= 0, onclick: () => spend(d) }, `☕ Gastar 1 (1${d}${con ? fmtMod(con) : ''})`));
+          h('button', { class: 'btn sm primary', disabled: left <= 0, onclick: () => spend(d) }, icon('ampulheta'), ` Gastar 1 (1${d}${con ? fmtMod(con) : ''})`));
       }),
       h('p', { class: 'muted small' }, multi
         ? 'Na multiclasse, cada tipo de dado tem o seu monte. No descanso longo você recupera metade do total (os maiores primeiro).'
@@ -675,7 +676,7 @@ export function createSheet(pane, opts = {}) {
     redraw('book', JSON.stringify(c.spellbook || []), () => bookBox(c));
     redraw('model', JSON.stringify([c.model, c.modelScale, c.modelTurn]), () => h('div', { class: 'stack' },
       modelControls(c, (p) => patch(c, p)),
-      h('p', { class: 'muted small' }, 'Aparece no lugar do token quando alguém liga a ', h('b', {}, '🧊 Vista 3D'), ' do mapa. ',
+      h('p', { class: 'muted small' }, 'Aparece no lugar do token quando alguém liga a ', h('b', {}, 'Vista 3D'), ' do mapa. ',
         'Use um arquivo .glb (glTF binário): dá para baixar modelos prontos (no Sketchfab, por exemplo) ou exportar do Blender.')));
     redraw('hd', JSON.stringify([c.level, c.hdUsed, c.hdUsedBy, c.hitDie, c.classes, c.attrs?.con]), () => hdBox(c));
     redraw('xp', JSON.stringify([c.xp, c.level, c.coins]), () => xpBox(c));

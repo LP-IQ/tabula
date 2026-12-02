@@ -1,6 +1,7 @@
 // Mestre → Resumo da sessão (IA). Conexão com a Groq (plano gratuito), gravação do áudio da mesa em partes de
 // 5 minutos (cada parte é transcrita enquanto a sessão continua), envio de áudios gravados em outro lugar,
 // separação de quem fala e o resumo da sessão (vai para o compêndio, só para o mestre, e pode ir para o diário).
+import { icon } from './icons.js';
 import { app, emit } from './core.js';
 import { h, toast, setKids } from './util.js';
 
@@ -167,8 +168,8 @@ function jobLine(job) {
     return h('div', { class: 'ai-ok stack tight' },
       h('p', { class: 'small' }, '✓ Resumo pronto: ', h('b', {}, page?.title || 'Resumo da sessão'), ', no Compêndio (só você vê; dá para editar).'),
       h('div', { class: 'row gap wrap' },
-        h('button', { class: 'btn sm', type: 'button', onclick: () => document.body.dispatchEvent(new CustomEvent('open-tab', { detail: 'compendium' })) }, '📚 Abrir no Compêndio'),
-        h('button', { class: 'btn sm primary', type: 'button', onclick: () => emit('ai:publish', { pageId: job.pageId }).then((r) => r && toast('Resumo publicado no diário', 'ok')) }, '📖 Publicar no diário')),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => document.body.dispatchEvent(new CustomEvent('open-tab', { detail: 'compendium' })) }, icon('tomos'), ' Abrir no Compêndio'),
+        h('button', { class: 'btn sm primary', type: 'button', onclick: () => emit('ai:publish', { pageId: job.pageId }).then((r) => r && toast('Resumo publicado no diário', 'ok')) }, icon('livro'), ' Publicar no diário')),
       page ? h('details', { class: 'sub' }, h('summary', {}, 'Ler aqui'), h('div', { class: 'journal-body small' }, page.body)) : null);
   }
   return null;
@@ -188,12 +189,12 @@ function recRow(r) {
       h('button', { class: 'link', type: 'button', onclick: () => emit('ai:recording:retry', { id: r.id }) }, 'Tentar de novo')) : null,
     r.live ? h('p', { class: 'ai-live small' }, h('span', { class: 'muted' }, 'Último trecho: '), `…${r.live}`) : null,
     h('div', { class: 'row gap wrap' },
-      h('button', { class: 'btn ghost sm', type: 'button', disabled: !ok, onclick: () => download(r.id, 'raw', r.name) }, '⤓ Transcrição'),
-      h('button', { class: 'btn ghost sm', type: 'button', disabled: !ok, title: 'A IA reescreve como diálogo, deduzindo quem falou (mestre, jogadores, NPCs)', onclick: () => emit('ai:separate', { id: r.id }) }, '🗣 Separar quem fala'),
-      r.separatedAt ? h('button', { class: 'btn ghost sm', type: 'button', onclick: () => download(r.id, 'sep', r.name) }, '⤓ Separada') : null,
+      h('button', { class: 'btn ghost sm', type: 'button', disabled: !ok, onclick: () => download(r.id, 'raw', r.name) }, icon('baixar'), ' Transcrição'),
+      h('button', { class: 'btn ghost sm', type: 'button', disabled: !ok, title: 'A IA reescreve como diálogo, deduzindo quem falou (mestre, jogadores, NPCs)', onclick: () => emit('ai:separate', { id: r.id }) }, icon('falas'), ' Separar quem fala'),
+      r.separatedAt ? h('button', { class: 'btn ghost sm', type: 'button', onclick: () => download(r.id, 'sep', r.name) }, icon('baixar'), ' Separada') : null,
       h('span', { class: 'grow' }),
       live ? null : h('button', { class: 'btn ghost sm', type: 'button', title: 'Apagar a gravação e as transcrições', 'aria-label': `Apagar ${r.name}`,
-        onclick: () => confirm(`Apagar "${r.name}" e as transcrições?`) && emit('ai:recording:delete', { id: r.id }) }, '🗑')));
+        onclick: () => confirm(`Apagar "${r.name}" e as transcrições?`) && emit('ai:recording:delete', { id: r.id }) }, icon('lixeira'))));
 }
 
 function recapForm(state, ai) {
@@ -215,7 +216,7 @@ function recapForm(state, ai) {
   return h('div', { class: 'stack tight' },
     h('div', { class: 'row gap wrap' }, h('label', { class: 'mini' }, 'Chat', period), h('label', { class: 'mini' }, 'Áudio', recSel)),
     h('label', { class: 'mini toggle wrap' }, priv, h('span', {}, 'Incluir rolagens e mensagens secretas')),
-    h('button', { class: 'btn primary', type: 'button', disabled: !ai.hasKey || ai.job?.status === 'rodando', onclick: go }, '✨ Resumir a sessão'));
+    h('button', { class: 'btn primary', type: 'button', disabled: !ai.hasKey || ai.job?.status === 'rodando', onclick: go }, icon('brilho'), ' Resumir a sessão'));
 }
 
 function recBar(ai) {
@@ -224,12 +225,12 @@ function recBar(ai) {
     ? h('div', { class: 'row gap wrap ai-recbar' },
       h('span', { class: 'ai-dot' + (rec.paused ? ' paused' : '') }), h('b', { class: 'ai-timer' }, clock(secs)),
       h('span', { class: 'muted small grow' }, `${rec.paused ? 'pausado · ' : ''}${rec.sent} parte${rec.sent === 1 ? '' : 's'} enviada${rec.sent === 1 ? '' : 's'}${sendQueue.length ? ` · ${sendQueue.length} na fila` : ''}`),
-      h('button', { class: 'btn sm', type: 'button', onclick: pauseRecording }, rec.paused ? '▶ Continuar' : '⏸ Pausar'),
-      h('button', { class: 'btn sm primary', type: 'button', onclick: stopRecording }, '⏹ Parar'))
+      h('button', { class: 'btn sm', type: 'button', onclick: pauseRecording }, icon(rec.paused ? 'tocar' : 'pausar'), rec.paused ? ' Continuar' : ' Pausar'),
+      h('button', { class: 'btn sm primary', type: 'button', onclick: stopRecording }, icon('parar'), ' Parar'))
     : h('div', { class: 'row gap wrap' },
-      h('button', { class: 'btn sm primary', type: 'button', disabled: !ai.hasKey, onclick: startRecording }, '🎙 Começar a gravar'),
+      h('button', { class: 'btn sm primary', type: 'button', disabled: !ai.hasKey, onclick: startRecording }, icon('microfone'), ' Começar a gravar'),
       h('label', { class: 'btn sm' + (ai.hasKey ? '' : ' disabled'), title: 'Áudios gravados no celular ou em outro programa (até 25 MB cada; vários de uma vez, em ordem pelo nome)' },
-        '⤒ Enviar áudios', h('input', { type: 'file', accept: 'audio/*,.webm,.m4a,.mp3,.ogg,.wav,.flac', multiple: true, hidden: true, disabled: !ai.hasKey, onchange: (e) => uploadFiles(e.target.files) })),
+        icon('enviar'), ' Enviar áudios', h('input', { type: 'file', accept: 'audio/*,.webm,.m4a,.mp3,.ogg,.wav,.flac', multiple: true, hidden: true, disabled: !ai.hasKey, onchange: (e) => uploadFiles(e.target.files) })),
       sendQueue.length ? h('span', { class: 'muted small' }, `${sendQueue.length} enviando…`) : null);
 }
 

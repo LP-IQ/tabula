@@ -1,6 +1,7 @@
 // Deep Space — sistema criado por João Salvador, inspirado em outros sistemas de RPG. Aqui: dados, ficha,
 // teste de d10, trilhas e itens da nave.
 // Os nomes, profissões e itens vêm de /data/deepspace.json (o mesmo arquivo que o servidor usa).
+import { icon } from './icons.js';
 import { app, emit, bus } from './core.js';
 import { h, debounce, chooseAndUpload, avatar, isEditingIn, toast, setKids, openModal } from './util.js';
 import { focusToken } from './map.js';
@@ -236,7 +237,7 @@ export function createDsSheet(pane, opts = {}) {
           h('span', { class: 'muted' }, ` contra ${dcName(dc).replace(/[“”]/g, '')} (${dc})`),
           what ? h('div', { class: 'muted tiny' }, need > 10 ? 'Só passa com ajuda: nem um 10 no dado basta.' : need <= 1 ? 'Passa com qualquer resultado.' : `Passa tirando ${need} ou mais no dado.`) : null,
           pen ? h('div', { class: 'ds-penalty tiny' }, `Saúde e Sanidade: ${pen} em todo teste`) : null),
-        h('button', { class: 'btn primary ds-roll', onclick: roll, disabled: !test.attr && !test.skill }, '🎲 Rolar d10')));
+        h('button', { class: 'btn primary ds-roll', onclick: roll, disabled: !test.attr && !test.skill }, icon('d20'), ' Rolar d10')));
   }
   function rerenderTest() {
     const c = cur();
@@ -381,7 +382,7 @@ export function createDsSheet(pane, opts = {}) {
                 else toast('Esse personagem não está na cena atual');
               },
             }, '◎ Achar no mapa'),
-            h('button', { class: 'link', title: 'Testes, profissões, itens e níveis de acesso', onclick: openRules }, '📖 Regras'),
+            h('button', { class: 'link', title: 'Testes, profissões, itens e níveis de acesso', onclick: openRules }, icon('livro'), ' Regras'),
             opts.inWindow ? null : h('button', {
               class: 'link desk-only', title: 'Abrir esta ficha numa janela por cima do mapa',
               onclick: () => document.body.dispatchEvent(new CustomEvent('open-char', { detail: c.id })),

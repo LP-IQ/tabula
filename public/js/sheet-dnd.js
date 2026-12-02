@@ -1,5 +1,6 @@
 // Partes da ficha de D&D que usam as regras de dnd5e.mjs: a raça (com bônus e traços), as ações do
 // turno, os recursos de classe e raça (Fúria, Ki…) e as caixas de texto extras.
+import { icon } from './icons.js';
 import { app, emit, doRoll, rollD20 } from './core.js';
 import { h, toast, openModal, abilityMod, profBonus, debounce, setKids } from './util.js';
 import { openSpellById, loadSpells } from './library.js';
@@ -43,7 +44,7 @@ export function raceField(c) {
   const gear = h('button', { class: 'btn ghost sm race-gear', type: 'button', title: 'Escolhas da raça e o que ela dá', 'aria-label': 'Escolhas da raça', onclick: () => {
     const cur = app.char(c.id);
     if (cur.raceId) openRaceDialog(cur, cur.raceId, true); else otherRace(cur);
-  } }, '⚙');
+  } }, icon('engrenagem'));
   const wrap = h('span', { class: 'race-field' }, sel, gear);
   wrap.refresh = (cur) => { if (document.activeElement !== sel) fillSel(cur); gear.hidden = !cur.raceId && !cur.race; };
   wrap.refresh(c);
@@ -141,7 +142,7 @@ export function raceTraitsBox(c) {
 }
 
 // ------------------------------------------------------------------ recursos
-const RESET = { short: ['☕', 'descanso curto'], long: ['🌙', 'descanso longo'] };
+const RESET = { short: ['ampulheta', 'descanso curto'], long: ['lua', 'descanso longo'] };
 export function resourcesBox(c, { patch }) {
   const defs = [...resourcesFor(c), ...(c.customRes || []).map((r) => ({ ...r, custom: true, src: 'Seu' }))];
   const usedOf = (r) => (r.custom ? r.used || 0 : c.resUsed?.[r.id] || 0);
@@ -166,14 +167,14 @@ export function resourcesBox(c, { patch }) {
         });
       }));
     }
-    const [icon, label] = RESET[r.reset];
+    const [ico, label] = RESET[r.reset];
     return h('div', { class: 'res-row' },
       h('div', { class: 'res-head' },
         h('b', {}, r.name), r.die ? h('span', { class: 'tag' }, r.die) : null,
         h('small', { class: 'muted' }, ` ${r.src}`),
         h('span', { class: 'grow' }),
         meter,
-        h('span', { class: 'res-reset', title: `Volta no ${label}` }, icon),
+        h('span', { class: 'res-reset', title: `Volta no ${label}`, 'aria-label': `Volta no ${label}` }, icon(ico)),
         r.custom ? h('button', { class: 'btn ghost sm', type: 'button', title: 'Apagar', 'aria-label': `Apagar ${r.name}`,
           onclick: () => patch(c, { customRes: app.char(c.id).customRes.filter((x) => x.id !== r.id) }) }, '✕') : null),
       r.info ? h('div', { class: 'muted small' }, r.info) : null);
@@ -196,10 +197,10 @@ export function resourcesBox(c, { patch }) {
   return h('div', { class: 'stack res-box' },
     defs.length ? defs.map(row) : h('p', { class: 'muted small' }, 'Escolha a classe e a raça para aparecerem Fúria, Ki, Inspiração de Bardo, Arma de Sopro e outros usos por descanso.'),
     h('div', { class: 'row gap wrap' },
-      h('button', { class: 'btn sm', type: 'button', onclick: addCustom }, '＋ Recurso'),
+      h('button', { class: 'btn sm', type: 'button', onclick: addCustom }, icon('mais'), ' Recurso'),
       h('span', { class: 'grow' }),
-      h('button', { class: 'btn ghost sm', type: 'button', title: 'Recupera os usos que voltam no descanso curto', onclick: () => emit('character:restRes', { id: c.id, kind: 'short' }).then((r) => r && toast('Recursos do descanso curto recuperados', 'ok')) }, '☕ Curto'),
-      h('button', { class: 'btn ghost sm', type: 'button', title: 'Recupera todos os usos', onclick: () => emit('character:restRes', { id: c.id, kind: 'long' }).then((r) => r && toast('Todos os recursos recuperados', 'ok')) }, '🌙 Longo')));
+      h('button', { class: 'btn ghost sm', type: 'button', title: 'Recupera os usos que voltam no descanso curto', onclick: () => emit('character:restRes', { id: c.id, kind: 'short' }).then((r) => r && toast('Recursos do descanso curto recuperados', 'ok')) }, icon('ampulheta'), ' Curto'),
+      h('button', { class: 'btn ghost sm', type: 'button', title: 'Recupera todos os usos', onclick: () => emit('character:restRes', { id: c.id, kind: 'long' }).then((r) => r && toast('Todos os recursos recuperados', 'ok')) }, icon('lua'), ' Longo')));
 }
 export const resourcesKey = (c) => JSON.stringify([c.classes, c.class, c.level, c.attrs, c.raceId, c.raceChoice, c.resUsed, c.customRes]);
 
@@ -269,7 +270,7 @@ export function turnBox(c, { patch }) {
       onclick: () => run(a),
     }, h('span', {}, name),
     left !== null && left !== Infinity ? h('small', { class: 'act-left' }, `${left}`) : null,
-    a.roll ? h('small', { class: 'act-roll' }, `🎲 ${a.roll}`) : null);
+    a.roll ? h('small', { class: 'act-roll' }, icon('d20'), a.roll) : null);
   };
   const speed = c.speed || '9 m';
   return h('div', { class: 'turn-box' },
@@ -279,9 +280,9 @@ export function turnBox(c, { patch }) {
         title: turn[k] ? `${label} já usada neste turno (clique para desmarcar)` : `${label} disponível`,
         onclick: () => patch(c, { turnUsed: { ...app.char(c.id).turnUsed, [k]: !turn[k] } }),
       }, h('i'), label)),
-      h('span', { class: 'muted small turn-move', title: 'Deslocamento (com Disparada, o dobro)' }, `🦶 ${speed}`),
+      h('span', { class: 'muted small turn-move', title: 'Deslocamento (com Disparada, o dobro)' }, icon('passos'), ` ${speed}`),
       h('span', { class: 'grow' }),
-      h('button', { type: 'button', class: 'btn ghost sm', title: 'Começa um turno novo (no combate, volta sozinho na sua vez)', onclick: () => patch(c, { turnUsed: { a: false, b: false, r: false } }) }, '↺ Novo turno')),
+      h('button', { type: 'button', class: 'btn ghost sm', title: 'Novo turno: ação, ação bônus e reação voltam (no combate, voltam sozinhas na sua vez)', 'aria-label': 'Novo turno', onclick: () => patch(c, { turnUsed: { a: false, b: false, r: false } }) }, icon('girar'))),
     KIND.map(([kind, k, label]) => {
       const list = all.filter((a) => a.kind === kind);
       if (!list.length) return null;
@@ -295,7 +296,7 @@ export function turnBox(c, { patch }) {
             a.id === 'sopro' || a.id === 'repreensao' ? h('button', {
               type: 'button', class: 'btn ghost sm aim', title: 'No mapa: escolha a área ou o alvo; a mesa rola as resistências e o dano',
               'aria-label': `${a.name} no mapa`, onclick: () => { aimAction(app.char(c.id), a.id).then(() => mark(a.kind)); },
-            }, '🎯') : null),
+            }, icon('alvo')) : null),
           h('span', { class: 'muted small' }, a.src ? h('b', {}, a.src + ' · ') : null, a.text)))) : null);
     }));
 }
@@ -340,6 +341,6 @@ export function extraBoxes(c, { patch }) {
         ta);
     }),
     list.length < 12 ? h('button', { class: 'btn sm add-box', type: 'button',
-      onclick: () => patch(c, { extraBoxes: [...(app.char(c.id).extraBoxes || []), { title: '', text: '' }] }) }, '＋ Caixa de texto') : null);
+      onclick: () => patch(c, { extraBoxes: [...(app.char(c.id).extraBoxes || []), { title: '', text: '' }] }) }, icon('mais'), ' Caixa de texto') : null);
 }
 export const boxesKey = (c) => JSON.stringify((c.extraBoxes || []).map((b) => [b.id, b.title, b.text]));
