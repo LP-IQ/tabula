@@ -39,6 +39,7 @@ function applyView() {
   layer.style.setProperty('--inv', String(1 / view.s));
   layer.classList.toggle('tiny-tokens', !!scene && scene.gridSize * view.s < 20);
 }
+export const toMapPoint = (cx, cy) => toMap(cx, cy);
 function toMap(cx, cy) {
   const r = vp.getBoundingClientRect();
   return { x: (cx - r.left - view.x) / view.s, y: (cy - r.top - view.y) / view.s };
@@ -364,7 +365,7 @@ function renderPanel(state) {
       h('span', { class: 'grow small muted' }, `${monster.name} · ND ${monster.cr} · CA ${monster.ac}`),
       h('button', {
         class: 'btn sm',
-        onclick: () => document.body.dispatchEvent(new CustomEvent('open-statblock', { detail: { monsterId: monster.id, who: t.name } })),
+        onclick: () => document.body.dispatchEvent(new CustomEvent('open-statblock', { detail: { monsterId: monster.id, who: t.name, tokenId: t.id } })),
       }, '📜 Ficha')) : null,
     attacks.length ? h('div', { class: 'tp-attacks' }, attacks.map((a) => h('div', { class: 'tp-attack' },
       h('span', { class: 'grow' }, a.name),
@@ -575,7 +576,7 @@ function tokenTap(t) {
   if (lastTokenTap.id === t.id && now - lastTokenTap.t < 350) {
     lastTokenTap = { id: null, t: 0 };
     if (t.characterId) document.body.dispatchEvent(new CustomEvent('open-char', { detail: t.characterId }));
-    else if (app.isGM && t.monsterId) document.body.dispatchEvent(new CustomEvent('open-statblock', { detail: { monsterId: t.monsterId, who: t.name } }));
+    else if (app.isGM && t.monsterId) document.body.dispatchEvent(new CustomEvent('open-statblock', { detail: { monsterId: t.monsterId, who: t.name, tokenId: t.id } }));
     return;
   }
   lastTokenTap = { id: t.id, t: now };
@@ -697,6 +698,8 @@ async function set3d(on) {
   }
 }
 btn3d.addEventListener('click', () => set3d(!v3));
+// a mira dos efeitos (🎯) usa a vista 2D
+export function leave3d() { if (v3) { set3d(false); return true; } return false; }
 $('#view-top').addEventListener('click', (e) => { if (v3) e.currentTarget.setAttribute('aria-pressed', String(v3.toggleTop())); });
 try { if (localStorage.getItem('tabula.view3d') === '1') queueMicrotask(() => set3d(true)); } catch { /* sem armazenamento */ }
 

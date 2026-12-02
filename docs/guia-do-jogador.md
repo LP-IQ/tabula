@@ -50,6 +50,10 @@ sistema ficam no botão **📖 Regras** da ficha).
 - **Recursos de classe e raça**: Fúria, Ki, Inspiração de Bardo, Arma de Sopro… com as bolinhas de cada uso.
   **＋ Recurso** cria um contador seu.
 - **＋ Caixa de texto**: mais caixas com título depois de *Características e talentos*.
+- **🎯 e ✨**: ataque ou magia direto no mapa. Clique, escolha o alvo (ou onde a área cai) e a mesa rola o ataque ou
+  as resistências e o dano. O mestre confirma o dano.
+- **Rolagem em destaque**: em *🎨 Meus dados*, escolha **✨ Em destaque** para o d20 girar grande no meio da tela,
+  como em Baldur's Gate 3.
 - **⇅ Exportar**: baixa a ficha oficial de D&D preenchida (PDF), uma versão para imprimir ou o arquivo do Tábula
   (.json). No mesmo quadro dá para **importar** uma ficha oficial preenchida ou um arquivo do Tábula.
 - **Classe e PV**: escolha a classe da lista e o dado de vida se ajusta. Com **❤ PV pela classe** ligado, cada vez que

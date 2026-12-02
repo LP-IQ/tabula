@@ -265,6 +265,107 @@ function startTurn(entry) {
   if (c) c.turnUsed = { a: false, b: false, r: false };
 }
 
+// ------------------------------------------------------------ efeitos de ataques e magias (v6.8)
+let srdSpellCache = null;
+function srdSpell(id) {
+  if (!srdSpellCache) {
+    try {
+      const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'data', 'srd-magias.json'), 'utf8')).magias;
+      srdSpellCache = new Map(list.map((x) => [x.id, { name: x.n, level: x.l }]));
+    } catch { srdSpellCache = new Map(); }
+  }
+  return srdSpellCache.get(id) || null;
+}
+const tokenCenter = (t, g) => ({ x: t.x + ((t.size || 1) * g) / 2, y: t.y + ((t.size || 1) * g) / 2 });
+function tokenRef(t) {
+  const c = t.characterId ? D().characters.find((x) => x.id === t.characterId) : null;
+  const m = !c && t.monsterId ? D().monsters.find((x) => x.id === t.monsterId) : null;
+  return { c, m };
+}
+function tokenAC(t) {
+  const { c, m } = tokenRef(t);
+  return c ? Number(c.ac) || 10 : m ? Number(m.ac) || 10 : Number(t.ac) || 10;
+}
+function tokenSave(t, attr) {
+  const { c, m } = tokenRef(t);
+  if (c) return abilityMod(c.attrs?.[attr] ?? 10) + (c.saves?.[attr] ? 2 + Math.floor(((c.level || 1) - 1) / 4) : 0);
+  if (m) return m.saves?.[attr] !== undefined ? Number(m.saves[attr]) : abilityMod(m.attrs?.[attr] ?? 10);
+  return 0;
+}
+// resistência, imunidade ou vulnerabilidade da criatura ao tipo de dano (pelo texto da ficha do monstro ou da raça)
+function damageNote(t, type) {
+  if (!type) return null;
+  const { c, m } = tokenRef(t);
+  const plain = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const kinds = plain(type).split(/\s+e\s+|,\s*/);
+  const has = (txt) => kinds.length === 1 && plain(txt).includes(kinds[0]);
+  if (m) {
+    if (has(m.immunities)) return 'imune';
+    if (has(m.resistances)) return 'resistência';
+    if (has(m.vulnerabilities)) return 'vulnerável';
+  }
+  if (c && D5) {
+    const race = D5.raceById(c.raceId);
+    const sum = race && D5.raceSummary(race, c.raceChoice);
+    if (sum && sum.resist.some((r) => kinds.length === 1 && plain(r) === kinds[0])) return 'resistência';
+  }
+  return null;
+}
+const doubleDice = (f) => String(f).replace(/(\d*)d(\d+)/g, (_, n, sd) => `${(Number(n) || 1) * 2}d${sd}`);
+const keptD20 = (r) => r.parts.find((x) => x.type === 'dice' && x.sides === 20)?.rolls.find((x) => x.kept)?.v || 0;
+const d20For = (adv) => (adv === 'adv' ? '2d20kh1' : adv === 'dis' ? '2d20kl1' : '1d20');
+const withBonus = (f, b) => f + (b ? (b > 0 ? `+${b}` : `${b}`) : '');
+
+function emitFx(ev) {
+  const sc = activeScene();
+  if (!sc) return;
+  eachSocket((sock, u) => {
+    if (u.role === 'gm') return sock.emit('fx', ev);
+    // jogador: só os alvos que ele vê
+    const vis = (id) => { const t = sc.tokens.find((x) => x.id === id); return t && !t.hidden; };
+    sock.emit('fx', { ...ev, targets: (ev.targets || []).filter((x) => vis(x.to)), from: ev.from && vis(ev.from) ? ev.from : null });
+  });
+}
+// Dano ou cura esperando o mestre (ou aplicados na hora, se ele ligou "aplicar sozinho")
+function queueEffect(e) {
+  const d = D();
+  if (!Array.isArray(d.fxPending)) d.fxPending = [];
+  const note = e.kind === 'damage' ? damageNote(e.token, e.type) : null;
+  const item = {
+    id: uid(), ts: Date.now(), sceneId: e.sceneId, tokenId: e.token.id, target: e.token.name || tokenRef(e.token).c?.name || '?',
+    kind: e.kind, amount: e.amount, type: e.type || '', source: e.source, note: [e.note, note].filter(Boolean).join(' · '),
+    suggest: note === 'imune' ? 'skip' : note === 'resistência' ? 'half' : note === 'vulnerável' ? 'double' : 'full',
+  };
+  if (d.rules?.fxAuto) return applyEffect(item, item.suggest);
+  d.fxPending.push(item);
+  if (d.fxPending.length > 60) d.fxPending.splice(0, d.fxPending.length - 60);
+}
+function applyEffect(e, mode) {
+  const sc = D().scenes.find((x) => x.id === e.sceneId);
+  const t = sc?.tokens.find((x) => x.id === e.tokenId);
+  if (!t || mode === 'skip') return;
+  const n = mode === 'half' ? Math.floor(e.amount / 2) : mode === 'double' ? e.amount * 2 : e.amount;
+  const { c } = tokenRef(t);
+  if (e.kind === 'heal') {
+    if (c) c.hp = Math.min(c.hpMax, Math.max(0, c.hp) + n); else t.hp = Math.min(t.hpMax || 9999, Math.max(0, t.hp || 0) + n);
+  } else if (c) {
+    const fromTemp = Math.min(c.hpTemp || 0, n);
+    c.hpTemp = (c.hpTemp || 0) - fromTemp;
+    c.hp = Math.max(-999, c.hp - (n - fromTemp));
+  } else t.hp = Math.max(-999, (t.hp || 0) - n);
+  emitFx({ kind: 'number', targets: [{ to: t.id }], text: e.kind === 'heal' ? `+${n}` : n ? `-${n}` : '0', heal: e.kind === 'heal' });
+}
+// Alvos escolhidos (o jogador não mira em token escondido)
+function pickTargets(user, sc, ids, max) {
+  const out = [];
+  for (const id of (Array.isArray(ids) ? ids : []).slice(0, max)) {
+    const t = sc.tokens.find((x) => x.id === id);
+    if (!t || (t.hidden && user.role !== 'gm')) throw new Error('Alvo não encontrado');
+    out.push(t);
+  }
+  return out;
+}
+
 function activeScene() {
   return D().scenes.find((s) => s.id === D().activeSceneId) || null;
 }
@@ -378,6 +479,7 @@ function viewFor(u) {
     journal: d.journal,
     compendium,
     monsters: gm ? d.monsters : [],
+    fxPending: gm ? (d.fxPending || []).filter((e) => e.sceneId === d.activeSceneId) : undefined,
     calendar: d.calendar,
     // trilha: todo mundo recebe o que está tocando; a lista é do mestre
     music: (() => {
@@ -840,6 +942,159 @@ const handlers = {
     itemsLib.applyAutoAc(c);
     return { id: c.id, name: c.name };
   },
+  // ---------- efeitos: ataque com arma contra alvos no mapa (personagem do jogador ou monstro do mestre)
+  'fx:attack'(user, p) {
+    const sc = activeScene();
+    if (!sc) throw new Error('Nenhuma cena ativa');
+    let attacker = null;
+    let who;
+    if (p.charId) {
+      const c = myChar(user, p.charId);
+      attacker = sc.tokens.find((t) => t.characterId === c.id) || null;
+      who = c.name;
+    } else {
+      requireGM(user);
+      attacker = sc.tokens.find((t) => t.id === p.tokenId);
+      if (!attacker) throw new Error('Escolha o token que ataca');
+      who = attacker.name;
+    }
+    const targets = pickTargets(user, sc, p.targets, 10);
+    if (!targets.length) throw new Error('Escolha um alvo');
+    const name = str(p.name, 80).trim() || 'Ataque';
+    const bonus = int(p.toHit, -30, 40);
+    const dmg = str(p.damage, 60).replace(/\s+/g, '');
+    const type = str(p.dmgType, 30);
+    const priv = !!p.private && user.role === 'gm';
+    const results = [];
+    for (const t of targets) {
+      const tName = t.name || tokenRef(t).c?.name || 'alvo';
+      const atk = roll(withBonus(d20For(p.adv), bonus));
+      const nat = keptD20(atk);
+      const crit = nat === 20;
+      const hit = crit || (nat !== 1 && atk.total >= tokenAC(t));
+      pushChat(chatBase(user, { type: 'roll', label: `${who}: ${name} → ${tName} · ${crit ? 'CRÍTICO!' : hit ? 'acertou' : 'errou'}`, roll: atk, private: priv || !!t.hidden }));
+      if (hit && dmg) {
+        const dr = roll(crit ? doubleDice(dmg) : dmg);
+        pushChat(chatBase(user, { type: 'roll', label: `${name} → ${tName} — dano${type ? ' ' + type : ''}${crit ? ' (crítico)' : ''}`, roll: dr, private: priv || !!t.hidden }));
+        queueEffect({ sceneId: sc.id, token: t, kind: 'damage', amount: dr.total, type, source: `${who} — ${name}`, note: crit ? 'crítico' : '' });
+      }
+      results.push({ to: t.id, hit, crit });
+    }
+    emitFx({ kind: p.melee ? 'melee' : 'ranged', from: attacker?.id || null, targets: results, dmgType: type });
+    return { results: results.map((r) => ({ hit: r.hit, crit: r.crit })) };
+  },
+  // ---------- efeitos: magia (ou Arma de Sopro / Repreensão Infernal) com alvos ou área no mapa
+  'fx:spell'(user, p) {
+    const sc = activeScene();
+    if (!sc) throw new Error('Nenhuma cena ativa');
+    const c = myChar(user, p.charId);
+    const caster = sc.tokens.find((t) => t.characterId === c.id) || null;
+    let plan; let name; let res = null;
+    if (p.action === 'sopro') {
+      plan = D5.breathPlan(c);
+      if (!plan) throw new Error('Só draconatos têm Arma de Sopro');
+      name = 'Arma de Sopro'; res = 'sopro';
+    } else if (p.action === 'repreensao') {
+      plan = { ...D5.spellPlan(c, 'hellish-rebuke', 2, 1), dc: 8 + 2 + Math.floor(((c.level || 1) - 1) / 4) + abilityMod(c.attrs?.cha ?? 10) };
+      name = 'Repreensão Infernal'; res = 'repreensao';
+    } else {
+      const sp = srdSpell(p.spellId);
+      if (!sp) throw new Error('Magia desconhecida');
+      plan = D5.spellPlan(c, p.spellId, int(p.slot, 0, 9), sp.level);
+      if (!plan) throw new Error('Essa magia ainda não tem efeito no mapa');
+      name = sp.name;
+    }
+    // gasta o espaço de magia (ou o uso da raça)
+    if (res) {
+      const def = D5.resourcesFor(c).find((r) => r.id === res);
+      if (!def) throw new Error(`${name} ainda não está disponível`);
+      const used = c.resUsed?.[res] || 0;
+      if (used >= def.max) throw new Error(`Sem usos de ${name}`);
+      c.resUsed = { ...(c.resUsed || {}), [res]: used + 1 };
+    } else if (plan.slot > 0) {
+      const sl = c.slots?.[plan.slot - 1];
+      if (!sl || sl.used >= sl.max) throw new Error(`Sem espaços de ${plan.slot}º círculo`);
+      sl.used += 1;
+    }
+    const g = sc.gridSize || 70;
+    let targets;
+    let point = null;
+    if (plan.area) {
+      point = { x: num(p.point?.x, -1e5, 1e5), y: num(p.point?.y, -1e5, 1e5) };
+      const origin = caster ? tokenCenter(caster, g) : point;
+      targets = sc.tokens.filter((t) => t !== caster || ['sphere', 'cylinder', 'cube'].includes(plan.area.shape))
+        .filter((t) => D5.inArea(plan.area, origin, point, tokenCenter(t, g), ((t.size || 1) * g) / 2, g));
+    } else {
+      targets = pickTargets(user, sc, p.targets, Math.max(1, plan.targets));
+      if (!targets.length) throw new Error('Escolha o alvo');
+    }
+    const who = c.name;
+    const label = `${who}: ${name}${plan.slot > 0 && !res ? ` (${plan.slot}º círculo)` : ''}`;
+    const results = [];
+    const tName = (t) => t.name || tokenRef(t).c?.name || 'alvo';
+    if (plan.kind === 'attack') {
+      for (const t of targets) {
+        const atk = roll(withBonus(d20For(p.adv), plan.atk));
+        const nat = keptD20(atk);
+        const crit = nat === 20;
+        const hit = crit || (nat !== 1 && atk.total >= tokenAC(t));
+        pushChat(chatBase(user, { type: 'roll', label: `${label} → ${tName(t)} · ${crit ? 'CRÍTICO!' : hit ? 'acertou' : 'errou'}`, roll: atk, private: !!t.hidden }));
+        if (hit) {
+          const dr = roll(crit ? doubleDice(plan.formula) : plan.formula);
+          pushChat(chatBase(user, { type: 'roll', label: `${name} → ${tName(t)} — dano ${plan.type}${crit ? ' (crítico)' : ''}`, roll: dr, private: !!t.hidden }));
+          queueEffect({ sceneId: sc.id, token: t, kind: 'damage', amount: dr.total, type: plan.type, source: `${who} — ${name}`, note: crit ? 'crítico' : '' });
+        }
+        results.push({ to: t.id, hit, crit });
+      }
+    } else if (plan.kind === 'auto') {
+      // Mísseis Mágicos: cada dardo acerta; o mesmo alvo pode levar vários
+      const per = new Map();
+      for (const t of targets) per.set(t, (per.get(t) || 0) + 1);
+      for (const [t, n] of per) {
+        const dr = roll(Array.from({ length: n }, () => plan.formula).join('+'));
+        pushChat(chatBase(user, { type: 'roll', label: `${label} → ${tName(t)} — ${n} dardo${n > 1 ? 's' : ''}, ${plan.type}`, roll: dr, private: !!t.hidden }));
+        queueEffect({ sceneId: sc.id, token: t, kind: 'damage', amount: dr.total, type: plan.type, source: `${who} — ${name}` });
+        results.push({ to: t.id, hit: true });
+      }
+    } else if (plan.kind === 'heal') {
+      const hr = roll(plan.formula);
+      pushChat(chatBase(user, { type: 'roll', label: `${label} — cura`, roll: hr }));
+      for (const t of [...new Set(targets)]) {
+        queueEffect({ sceneId: sc.id, token: t, kind: 'heal', amount: hr.total, source: `${who} — ${name}` });
+        results.push({ to: t.id, hit: true });
+      }
+    } else {
+      // teste de resistência: um dano para todos, cada alvo rola a resistência
+      const dr = roll(plan.formula);
+      pushChat(chatBase(user, { type: 'roll', label: `${label} — ${plan.type}, CD ${plan.dc} (${({ str: 'FOR', dex: 'DES', con: 'CON', int: 'INT', wis: 'SAB', cha: 'CAR' })[plan.save]})`, roll: dr }));
+      const lines = { pub: [], gm: [] };
+      for (const t of [...new Set(targets)]) {
+        const sv = roll(withBonus('1d20', tokenSave(t, plan.save)));
+        const pass = sv.total >= plan.dc;
+        const amount = pass ? (plan.half ? Math.floor(dr.total / 2) : 0) : dr.total;
+        (t.hidden ? lines.gm : lines.pub).push(`${tName(t)}: ${sv.total} — ${pass ? (plan.half ? 'passou, metade' : 'passou') : 'falhou'}`);
+        if (amount > 0) queueEffect({ sceneId: sc.id, token: t, kind: 'damage', amount, type: plan.type, source: `${who} — ${name}`, note: pass ? 'passou na resistência' : '' });
+        results.push({ to: t.id, hit: !pass, save: pass ? 'pass' : 'fail' });
+      }
+      if (lines.pub.length) pushChat(chatBase(user, { type: 'text', text: `Resistências contra ${name}:\n${lines.pub.join('\n')}` }));
+      if (lines.gm.length) pushChat(chatBase(user, { type: 'text', text: `Resistências (escondidos) contra ${name}:\n${lines.gm.join('\n')}`, private: true }));
+      if (!targets.length) pushChat(chatBase(user, { type: 'text', text: `${name}: ninguém na área.` }));
+    }
+    emitFx({
+      kind: plan.fx, from: caster?.id || null, point, area: plan.area, targets: results, dmgType: plan.type, heal: plan.kind === 'heal',
+    });
+    return { hits: results.length };
+  },
+  'fx:apply'(user, p) {
+    requireGM(user);
+    const d = D();
+    const list = d.fxPending || [];
+    const pick = p.id === 'all' ? [...list] : list.filter((e) => e.id === p.id);
+    if (!pick.length) throw new Error('Efeito não encontrado');
+    const mode = ['full', 'half', 'double', 'skip'].includes(p.mode) ? p.mode : null;
+    for (const e of pick) applyEffect(e, mode || e.suggest);
+    d.fxPending = list.filter((e) => !pick.includes(e));
+  },
   // raça da lista (com os bônus) ou escrita à mão (raceId vazio + text)
   'character:race'(user, p) {
     const c = myChar(user, p.id);
@@ -939,7 +1194,12 @@ const handlers = {
   },
   'rules:set'(user, p) {
     requireGM(user);
-    D().rules = { ...(D().rules || {}), hp: ['choose', 'roll', 'avg'].includes(p.hp) ? p.hp : 'choose' };
+    const cur = D().rules || {};
+    D().rules = {
+      ...cur,
+      hp: p.hp === undefined ? cur.hp || 'choose' : ['choose', 'roll', 'avg'].includes(p.hp) ? p.hp : 'choose',
+      fxAuto: p.fxAuto === undefined ? !!cur.fxAuto : !!p.fxAuto,
+    };
   },
 
   // ---------- itens e equipamento (dono do personagem ou mestre)

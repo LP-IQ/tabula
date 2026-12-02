@@ -26,6 +26,7 @@ public/js/
   sheet-dnd.js       raça (lista e quadro de escolhas), ações no turno, recursos de classe e raça, caixas de texto extras
   dnd5e.mjs          regras de D&D usadas pela ficha E pelo servidor: raças, recursos por descanso, ações por classe/nível
   sheet-io.js        exportar/importar: ficha oficial em PDF (pdf-lib), versão para imprimir, arquivo .json; NPCs do bestiário
+  fx.js              efeitos no mapa: mira (alvo ou área), animações que todos veem, quadro do mestre para aplicar dano/cura
   equipment.js       boneco de equipamento, mochila, editor e menu do item
   itemdata.js        tipos de item, raridades, modelos do Livro do Jogador, ícones SVG, CA e ataques pelo equipamento
   windows.js         janelas flutuantes (arrastar, redimensionar, lembrar posição)
@@ -220,6 +221,21 @@ O que a mesa faz pela rede, para quem quiser conferir:
   chat; `restResources()` é chamado pelos descansos do mestre e por `character:restRes`.
 - **Ações**: `BASIC_ACTIONS` + `classActions(c)`. `turnUsed` marca ação/bônus/reação; `startTurn()` zera quando a
   iniciativa chega no personagem.
+
+## Efeitos de ataques e magias (v6.8)
+
+- `fx:attack` (arma ou ação de monstro) e `fx:spell` (magia, Arma de Sopro, Repreensão Infernal) rolam tudo no
+  servidor: ataque contra `tokenAC()`, resistência com `tokenSave()`, dano (crítico dobra os dados). A CA não sai do
+  servidor; o jogador só vê "acertou/errou".
+- O que cada magia faz está em `SPELL_DEF` (`dnd5e.mjs`): tipo (ataque, resistência, automático, cura), dados, o que
+  soma por círculo, truques que crescem por nível, área (esfera, cilindro, cubo, cone, linha). `spellPlan()` monta a
+  conta para o personagem; `inArea()` decide quem está na área, igual no navegador (prévia) e no servidor.
+- O dano entra em `fxPending` (só o mestre recebe) com a sugestão (`damageNote()` lê resistência/imunidade/
+  vulnerabilidade da ficha do monstro e da raça). `fx:apply` aplica; com `rules.fxAuto`, aplica direto.
+- O servidor manda `fx` para as animações; para jogadores, tira os alvos escondidos. `fx.js` desenha em `#map-fx`
+  com Web Animations (sem canvas), em coordenadas do mapa.
+- Rolagem em destaque: `throwDice(list, style, { center: true })` em `dice3d.js` põe os dados na frente da câmera e
+  gira cada um em torno de um eixo sorteado até a orientação final (o número para a câmera); `spinEvents()` faz o som.
 
 ## Dados 3D
 

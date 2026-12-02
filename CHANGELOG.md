@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## v6.8 — 02/12/2026
+- **Efeitos de ataques e magias no mapa**: 🎯 nos ataques da ficha (e nas ações dos monstros, para o mestre) e ✨ em
+  45 magias de combate. Escolhe-se o alvo ou a área (com prévia de quem vai ser pego); a mesa rola o ataque contra a
+  CA secreta do alvo, ou o dano e a resistência de cada criatura contra a CD, gasta o espaço de magia e mostra a
+  animação a todos (projétil, raio, explosão, cone, linha, golpe, coluna de luz, cura). Arma de Sopro e Repreensão
+  Infernal também.
+- **O mestre confirma o dano**: "Efeitos para aplicar" no mapa, com aplicar, metade, dobro e ignorar, e a sugestão
+  vinda da resistência, imunidade ou vulnerabilidade do alvo. Uma regra da casa aplica sozinho.
+- **Rolagem em destaque, estilo Baldur's Gate 3** (opção de cada aparelho em Meus dados): o d20 gira grande no meio
+  da tela e para com o número virado para quem olha, com o total, a conta e o crítico embaixo. O dano continua na
+  mesa. Tem o próprio som.
+
 ## v6.7 — 02/12/2026
 - **Exportar e importar fichas** (⇅ Exportar, na ficha): preenche a **ficha oficial editável de D&D 5e** em PDF
   (atributos, perícias, ataques, magias por círculo com as preparadas, espaços, traços, caixas de texto), abre uma

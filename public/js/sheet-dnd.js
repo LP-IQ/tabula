@@ -3,6 +3,7 @@
 import { app, emit, doRoll, rollD20 } from './core.js';
 import { h, toast, openModal, abilityMod, profBonus, debounce, setKids } from './util.js';
 import { openSpellById, loadSpells } from './library.js';
+import { aimAction } from './fx.js';
 import {
   RACES, DRAGONS, ATTR_SHORT, SKILL_NAME, raceById, raceSummary, raceGrants, resourcesFor,
   BASIC_ACTIONS, classActions, attacksPerAction,
@@ -290,7 +291,12 @@ export function turnBox(c, { patch }) {
         h('div', { class: 'turn-label' }, label),
         h('div', { class: 'act-row' }, basic.map(chip)),
         special.length ? h('div', { class: 'act-list' }, special.map((a) => h('div', { class: 'act-line' },
-          chip(a), h('span', { class: 'muted small' }, a.src ? h('b', {}, a.src + ' · ') : null, a.text)))) : null);
+          h('span', { class: 'act-btns' }, chip(a),
+            a.id === 'sopro' || a.id === 'repreensao' ? h('button', {
+              type: 'button', class: 'btn ghost sm aim', title: 'No mapa: escolha a área ou o alvo; a mesa rola as resistências e o dano',
+              'aria-label': `${a.name} no mapa`, onclick: () => { aimAction(app.char(c.id), a.id).then(() => mark(a.kind)); },
+            }, '🎯') : null),
+          h('span', { class: 'muted small' }, a.src ? h('b', {}, a.src + ' · ') : null, a.text)))) : null);
     }));
 }
 export const turnKey = (c) => JSON.stringify([c.classes, c.class, c.level, c.attrs, c.raceId, c.raceChoice, c.resUsed, c.turnUsed, c.speed, c.skills, (c.spellbook || []).map((s) => s.id), !!spells]);

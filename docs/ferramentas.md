@@ -17,6 +17,7 @@ O que mudou em cada versão está nas [novidades](novidades.md).
 [Equipamento e mochila](#equipamento-e-mochila) ·
 [Dados](#dados) ·
 [Meus dados](#-meus-dados) ·
+[Efeitos de ataques e magias](#efeitos-de-ataques-e-magias) ·
 [Trilha sonora](#trilha-sonora) ·
 [Iniciativa](#iniciativa) ·
 [Segredos e fila de memórias](#segredos-e-fila-de-memórias) ·
@@ -482,10 +483,52 @@ Na aba Dados (no Deep Space, **Canal**), **🎨 Meus dados** abre o editor dos s
 - **Dado** e **Números**: as duas cores, do jeito que quiser.
 - **Material**: Plástico, Metal, Cristal, Pedra ou Neon (os números brilham).
 - **🔊 Volume do som**: o volume do barulho dos dados neste aparelho.
+- **Como as rolagens com d20 aparecem** (neste aparelho): **🎲 Na mesa** (os dados rolam no mapa) ou
+  **✨ Em destaque**, no estilo Baldur's Gate 3: o d20 aparece grande no meio da tela, gira no ar e para com o
+  número virado para você; embaixo, o nome da rolagem e, quando ele para, o total com a conta e o crítico. Na
+  vantagem e na desvantagem, os dois d20 giram lado a lado e o descartado fica apagado. As rolagens sem d20 (o dano)
+  continuam rolando na mesa.
 - **🎲 Testar** joga dados de mentira só na sua tela; **Salvar** guarda. Todos na mesa passam a ver os **seus**
   dados com essa aparência.
 - No **Deep Space**, o d10 vem primeiro e não há vantagem nem desvantagem. Os testes com atributo e perícia saem da
   ficha (veja [Deep Space](#deep-space)).
+
+---
+
+## Efeitos de ataques e magias
+
+<img src="img/efeitos.png" alt="Bola de Fogo explodindo sobre dois esqueletos e uma aranha; ao lado, o d20 em destaque com o total" width="460" align="right">
+
+Ataques e magias podem ser feitos **direto no mapa**, com a mesa rolando tudo:
+
+- Na ficha, **🎯** ao lado de cada ataque: clique, escolha o alvo no mapa (Esc cancela). A mesa rola o ataque contra a
+  **CA** do alvo (que continua secreta para os jogadores) e, se acertar, o dano (dobrando os dados no crítico).
+  Vantagem e desvantagem da aba Dados valem.
+- Em **Magias**, **✨** ao lado das magias de combate (Raio de Fogo, Mísseis Mágicos, Mãos Flamejantes, Bola de
+  Fogo, Relâmpago, Cone de Frio, Curar Ferimentos, Palavra Curativa, Raio Ardente e outras 30): escolha o círculo
+  (gasta o espaço), depois o alvo ou **onde a área cai**. A área aparece no mapa enquanto você mira, marcando quem
+  vai ser pego. Cone e linha saem do seu token.
+  - **Teste de resistência**: um dano para todos; cada criatura rola a resistência contra a sua CD (os monstros com
+    os bônus da ficha deles) e leva metade ou nada, como a magia manda.
+  - **Ataque de magia**: rola contra a CA, com o seu bônus de ataque de magia. Raios (Raio Ardente, Rajada Mística)
+    e dardos (Mísseis Mágicos) podem ir para alvos diferentes: clique um alvo por raio.
+  - **Cura**: escolha quem recebe.
+- Nas **Ações no turno**, **🎯** ao lado da Arma de Sopro (draconato) e da Repreensão Infernal (tiefling).
+- 👑 Na ficha de um monstro aberta pelo token, **🎯 Alvo** nas ações com ataque: o monstro ataca quem você escolher.
+
+Todos veem o efeito: flecha, projétil brilhante, raio, explosão, cone, golpe, coluna de luz, cura subindo, e o alvo
+tremendo quando é atingido ("Errou", "Resistiu" e "Crítico!" aparecem em cima dele). A cor segue o tipo de dano.
+A mira usa a vista 2D.
+
+<img src="img/efeitos-mestre.png" alt="Quadro Efeitos para aplicar com o dano de cada alvo e os botões Aplicar, metade, dobro e ignorar" width="380" align="right">
+
+👑 **O mestre confirma**: o dano e a cura vão para **Efeitos para aplicar**, no canto do mapa, com **Aplicar**,
+**½**, **×2** e **✕** em cada um. Se a ficha do monstro tem **resistência**, **imunidade** ou **vulnerabilidade**
+àquele tipo de dano (ou a raça do personagem tem resistência), o botão sugerido já vem marcado (metade, nada ou
+dobro); **Aplicar tudo** usa as sugestões. Ao aplicar, o número sobe em cima do token. Em **Mestre → Regras da casa**,
+**Aplicar o dano e a cura dos ataques com 🎯 sem eu confirmar** pula essa etapa.
+
+<br clear="right">
 
 ---
 

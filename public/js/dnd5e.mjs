@@ -376,3 +376,132 @@ export function restResources(c, kind) {
   const custom = (c?.customRes || []).map((r) => (kind === 'long' || r.reset === 'short' ? { ...r, used: 0 } : r));
   return { resUsed: used, customRes: custom };
 }
+
+// ------------------------------------------------------------------ efeitos de ataques e magias (v6.8)
+// O que cada magia de combate faz, para o mapa e as regras: ataque de magia, teste de resistência, dano
+// automático ou cura. dmg/heal: dado no círculo base; up: o que soma por círculo acima; cantrip: o dado cresce
+// nos níveis 5, 11 e 17; area: forma e tamanho (m) a partir do ponto escolhido (cone e linha saem do conjurador).
+const SPELL_DEF = {
+  'fire-bolt': { kind: 'attack', dmg: '1d10', type: 'fogo', cantrip: true, fx: 'bolt' },
+  'ray-of-frost': { kind: 'attack', dmg: '1d8', type: 'frio', cantrip: true, fx: 'bolt' },
+  'shocking-grasp': { kind: 'attack', melee: true, dmg: '1d8', type: 'elétrico', cantrip: true, fx: 'melee' },
+  'chill-touch': { kind: 'attack', dmg: '1d8', type: 'necrótico', cantrip: true, fx: 'bolt' },
+  'produce-flame': { kind: 'attack', dmg: '1d8', type: 'fogo', cantrip: true, fx: 'bolt' },
+  'eldritch-blast': { kind: 'attack', dmg: '1d10', type: 'energia', beams: true, fx: 'beam' },
+  'sacred-flame': { kind: 'save', save: 'dex', dmg: '1d8', type: 'radiante', cantrip: true, fx: 'pillar' },
+  'acid-splash': { kind: 'save', save: 'dex', dmg: '1d6', type: 'ácido', cantrip: true, targets: 2, fx: 'bolt' },
+  'poison-spray': { kind: 'save', save: 'con', dmg: '1d12', type: 'veneno', cantrip: true, fx: 'bolt' },
+  'vicious-mockery': { kind: 'save', save: 'wis', dmg: '1d4', type: 'psíquico', cantrip: true, fx: 'pillar' },
+  'magic-missile': { kind: 'auto', dmg: '1d4+1', type: 'energia', rays: 3, upRays: 1, fx: 'missile' },
+  'burning-hands': { kind: 'save', save: 'dex', half: true, dmg: '3d6', up: '1d6', type: 'fogo', area: { shape: 'cone', size: 4.5 }, fx: 'cone' },
+  'thunderwave': { kind: 'save', save: 'con', half: true, dmg: '2d8', up: '1d8', type: 'trovejante', area: { shape: 'cube', size: 4.5 }, fx: 'burst' },
+  'guiding-bolt': { kind: 'attack', dmg: '4d6', up: '1d6', type: 'radiante', fx: 'bolt' },
+  'inflict-wounds': { kind: 'attack', melee: true, dmg: '3d10', up: '1d10', type: 'necrótico', fx: 'melee' },
+  'hellish-rebuke': { kind: 'save', save: 'dex', half: true, dmg: '2d10', up: '1d10', type: 'fogo', fx: 'pillar' },
+  'cure-wounds': { kind: 'heal', heal: '1d8', up: '1d8', fx: 'heal' },
+  'healing-word': { kind: 'heal', heal: '1d4', up: '1d4', fx: 'heal' },
+  'scorching-ray': { kind: 'attack', dmg: '2d6', type: 'fogo', rays: 3, upRays: 1, fx: 'bolt' },
+  'shatter': { kind: 'save', save: 'con', half: true, dmg: '3d8', up: '1d8', type: 'trovejante', area: { shape: 'sphere', size: 3 }, fx: 'burst' },
+  'acid-arrow': { kind: 'attack', dmg: '4d4', up: '1d4', type: 'ácido', fx: 'bolt' },
+  'moonbeam': { kind: 'save', save: 'con', half: true, dmg: '2d10', up: '1d10', type: 'radiante', area: { shape: 'cylinder', size: 1.5 }, fx: 'pillar' },
+  'spiritual-weapon': { kind: 'attack', melee: true, dmg: '1d8', upEvery: 2, up: '1d8', type: 'energia', addMod: true, fx: 'melee' },
+  'flaming-sphere': { kind: 'save', save: 'dex', half: true, dmg: '2d6', up: '1d6', type: 'fogo', area: { shape: 'sphere', size: 1.5 }, fx: 'burst' },
+  'prayer-of-healing': { kind: 'heal', heal: '2d8', up: '1d8', targets: 6, fx: 'heal' },
+  'fireball': { kind: 'save', save: 'dex', half: true, dmg: '8d6', up: '1d6', type: 'fogo', area: { shape: 'sphere', size: 6 }, fx: 'burst' },
+  'lightning-bolt': { kind: 'save', save: 'dex', half: true, dmg: '8d6', up: '1d6', type: 'elétrico', area: { shape: 'line', size: 30, width: 1.5 }, fx: 'line' },
+  'call-lightning': { kind: 'save', save: 'dex', half: true, dmg: '3d10', up: '1d10', type: 'elétrico', area: { shape: 'cylinder', size: 1.5 }, fx: 'pillar' },
+  'spirit-guardians': { kind: 'save', save: 'wis', half: true, dmg: '3d8', up: '1d8', type: 'radiante', area: { shape: 'sphere', size: 4.5 }, fx: 'burst' },
+  'vampiric-touch': { kind: 'attack', melee: true, dmg: '3d6', up: '1d6', type: 'necrótico', fx: 'melee' },
+  'mass-healing-word': { kind: 'heal', heal: '1d4', up: '1d4', targets: 6, fx: 'heal' },
+  'ice-storm': { kind: 'save', save: 'dex', half: true, dmg: '2d8+4d6', up: '1d8', type: 'concussão e frio', area: { shape: 'cylinder', size: 6 }, fx: 'burst' },
+  'blight': { kind: 'save', save: 'con', half: true, dmg: '8d8', up: '1d8', type: 'necrótico', fx: 'pillar' },
+  'cone-of-cold': { kind: 'save', save: 'con', half: true, dmg: '8d8', up: '1d8', type: 'frio', area: { shape: 'cone', size: 18 }, fx: 'cone' },
+  'flame-strike': { kind: 'save', save: 'dex', half: true, dmg: '8d6', up: '1d6', type: 'fogo e radiante', area: { shape: 'cylinder', size: 3 }, fx: 'pillar' },
+  'mass-cure-wounds': { kind: 'heal', heal: '3d8', up: '1d8', targets: 6, fx: 'heal' },
+  'chain-lightning': { kind: 'save', save: 'dex', half: true, dmg: '10d8', type: 'elétrico', targets: 4, upTargets: 1, fx: 'beam' },
+  'disintegrate': { kind: 'save', save: 'dex', dmg: '10d6+40', up: '3d6', type: 'energia', fx: 'beam' },
+  'harm': { kind: 'save', save: 'con', half: true, dmg: '14d6', type: 'necrótico', fx: 'pillar' },
+  'heal': { kind: 'heal', heal: '70', up: '10', noMod: true, fx: 'heal' },
+  'circle-of-death': { kind: 'save', save: 'con', half: true, dmg: '8d6', up: '2d6', type: 'necrótico', area: { shape: 'sphere', size: 18 }, fx: 'burst' },
+  'finger-of-death': { kind: 'save', save: 'con', half: true, dmg: '7d8+30', type: 'necrótico', fx: 'beam' },
+  'sunburst': { kind: 'save', save: 'con', half: true, dmg: '12d6', type: 'radiante', area: { shape: 'sphere', size: 18 }, fx: 'burst' },
+  'meteor-swarm': { kind: 'save', save: 'dex', half: true, dmg: '20d6+20d6', type: 'fogo e concussão', area: { shape: 'sphere', size: 12 }, fx: 'burst' },
+};
+export const spellHasFx = (id) => !!SPELL_DEF[id];
+
+const CAST_ATTR = { bardo: 'cha', bruxo: 'cha', clerigo: 'wis', druida: 'wis', feiticeiro: 'cha', mago: 'int', paladino: 'cha', patrulheiro: 'wis', artifice: 'int' };
+// Atributo, CD e bônus de ataque de magia do personagem (a primeira classe conjuradora; senão, Carisma)
+export function spellStats(c) {
+  const key = Object.keys(classLevels(c)).find((k) => CAST_ATTR[k]);
+  const attr = key ? CAST_ATTR[key] : 'cha';
+  const prof = profOf(c?.level);
+  const m = mod(c?.attrs?.[attr]);
+  return { attr, mod: m, dc: 8 + prof + m, atk: prof + m };
+}
+
+// Soma dados ("2d6" + "1d6" vezes n). Só mexe no primeiro termo de dados quando o tipo bate.
+function addDice(formula, extra, times) {
+  if (!extra || times <= 0) return formula;
+  const m = /^(\d+)d(\d+)$/.exec(extra);
+  const f = /^(\d+)d(\d+)(.*)$/.exec(formula);
+  if (m && f && m[2] === f[2]) return `${Number(f[1]) + Number(m[1]) * times}d${f[2]}${f[3]}`;
+  if (/^\d+$/.test(extra)) return `${formula}+${Number(extra) * times}`;
+  return `${formula}+${Number(m?.[1] || 1) * times}d${m?.[2] || 6}`;
+}
+const scaleCantrip = (formula, lv) => {
+  const n = lv >= 17 ? 4 : lv >= 11 ? 3 : lv >= 5 ? 2 : 1;
+  return formula.replace(/^(\d+)d/, (_, a) => `${Number(a) * n}d`);
+};
+
+// O plano de uma magia lançada por este personagem neste círculo: o que rolar, contra o quê e onde
+export function spellPlan(c, id, slot, base) {
+  const d = SPELL_DEF[id];
+  if (!d) return null;
+  const st = spellStats(c);
+  const lv = Number(c?.level) || 1;
+  const baseLv = Number(base) || 0;
+  const s = Math.max(baseLv, Number(slot) || baseLv);
+  const above = d.upEvery ? Math.floor((s - baseLv) / d.upEvery) : s - baseLv;
+  let formula = d.kind === 'heal' ? d.heal : d.dmg;
+  if (d.cantrip) formula = scaleCantrip(formula, lv);
+  formula = addDice(formula, d.up, above);
+  if ((d.kind === 'heal' && !d.noMod) || d.addMod) formula += st.mod ? (st.mod > 0 ? `+${st.mod}` : `${st.mod}`) : '';
+  const rays = d.beams ? (lv >= 17 ? 4 : lv >= 11 ? 3 : lv >= 5 ? 2 : 1) : d.rays ? d.rays + (d.upRays || 0) * above : 0;
+  return {
+    id, kind: d.kind, melee: !!d.melee, formula, type: d.type || '', save: d.save || null, half: !!d.half,
+    area: d.area || null, rays, targets: rays || (d.targets || 1) + (d.upTargets || 0) * above,
+    fx: d.fx, dc: st.dc, atk: st.atk, slot: s,
+  };
+}
+
+// A Arma de Sopro do draconato como efeito (mesmo formato do plano de magia)
+export function breathPlan(c) {
+  if (c?.raceId !== 'draconato') return null;
+  const dr = DRAGONS.find(([k]) => k === c?.raceChoice?.dragon) || DRAGONS[9];
+  const lv = Number(c?.level) || 1;
+  const n = byLevel(lv, [[1, 2], [6, 3], [11, 4], [16, 5]]);
+  return {
+    id: 'sopro', kind: 'save', formula: `${n}d6`, type: dr[2], save: dr[4], half: true,
+    area: dr[3] === 'cone' ? { shape: 'cone', size: 4.5 } : { shape: 'line', size: 9, width: 1.5 },
+    targets: 1, rays: 0, fx: dr[3] === 'cone' ? 'cone' : 'line', dc: 8 + mod(c?.attrs?.con) + profOf(lv), slot: 0,
+  };
+}
+
+// Dentro da área? origin = centro do conjurador; point = ponto escolhido; p = centro da criatura; reach = raio dela.
+// Medidas em pixels do mapa (grid = pixels de um quadrado de 1,5 m).
+export function inArea(area, origin, point, p, reach, grid) {
+  const px = (m) => (m / 1.5) * grid;
+  const L = px(area.size);
+  if (area.shape === 'sphere' || area.shape === 'cylinder') return Math.hypot(p.x - point.x, p.y - point.y) <= L + reach * 0.6;
+  if (area.shape === 'cube') return Math.abs(p.x - point.x) <= L / 2 + reach * 0.6 && Math.abs(p.y - point.y) <= L / 2 + reach * 0.6;
+  const dx = point.x - origin.x, dy = point.y - origin.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const vx = p.x - origin.x, vy = p.y - origin.y;
+  const along = vx * ux + vy * uy;
+  const across = Math.abs(vx * uy - vy * ux);
+  if (along <= 0 || along > L + reach * 0.6) return false;
+  if (area.shape === 'line') return across <= px(area.width || 1.5) / 2 + reach * 0.6;
+  // cone: a largura em cada ponto é igual à distância até a origem (meia-abertura de ~26,6°)
+  return across <= along / 2 + reach * 0.6;
+}

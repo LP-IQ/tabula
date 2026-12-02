@@ -1,4 +1,5 @@
 // Ponto de entrada: login, conexão em tempo real, abas e distribuição do estado.
+import { playFx, renderFxPending } from './fx.js';
 import { app } from './core.js';
 import { $, h, toast, avatar, setKids, uploadImage, topPasteTarget } from './util.js';
 import { renderMap, onTokenMoved, showPing, fit } from './map.js';
@@ -133,7 +134,7 @@ function layoutTabs() {
 mobile.addEventListener('change', () => { layoutTabs(); setTimeout(fit, 50); });
 document.body.addEventListener('show-map', () => { if (mobile.matches) selectTab('map'); });
 document.body.addEventListener('open-tab', (e) => selectTab(e.detail));
-document.body.addEventListener('open-statblock', (e) => openStatBlock(e.detail.monsterId, e.detail.who));
+document.body.addEventListener('open-statblock', (e) => openStatBlock(e.detail.monsterId, e.detail.who, e.detail.tokenId));
 document.body.addEventListener('open-char', (e) => openSheetWindow(e.detail));
 
 // ------------------------------------------------------- colar imagem (Ctrl+V)
@@ -178,6 +179,7 @@ function renderAll() {
   renderClock(s);
   renderUpdate(s);
   renderMap(s);
+  renderFxPending(s);
   renderMusic(s);           // a trilha toca para todos, o telão também
   applyMusic(s.music);
   if (s.me.role !== 'viewer') {
@@ -260,6 +262,7 @@ function connect(token) {
   socket.on('chat', (m) => { if (chatReady) addMessage(m); });
   socket.on('token:moved', onTokenMoved);
   socket.on('ping', showPing);
+  socket.on('fx', playFx);
   socket.on('measure', onMeasure);
   // o mestre abriu outra campanha: a tela recarrega com a ficha, o mapa e o visual dela
   socket.on('campaign:changed', (x) => {

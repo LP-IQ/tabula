@@ -10,6 +10,8 @@ import { openSpellPicker, openSpellById } from './library.js';
 import { modelControls } from './model-ui.js';
 import { isDS, createDsSheet, dsViewCard } from './ds.js';
 import { openSheetIO } from './sheet-io.js';
+import { aimAttack, aimSpell } from './fx.js';
+import { spellHasFx } from './dnd5e.mjs';
 import { raceField, raceTraitsBox, resourcesBox, resourcesKey, turnBox, turnKey, extraBoxes, boxesKey } from './sheet-dnd.js';
 
 export const ATTRS = [
@@ -436,7 +438,8 @@ export function createSheet(pane, opts = {}) {
         h('span', { class: 'gear-num' }, fmtMod(g.toHit)),
         h('span', { class: 'gear-dmg' }, g.damage),
         h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(g.toHit, `${g.name} — ataque`) }, '⚔'),
-        h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => doRoll(g.damage, `${g.name} — dano${g.type ? ' ' + g.type : ''}`) }, '🎲'))),
+        h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => doRoll(g.damage, `${g.name} — dano${g.type ? ' ' + g.type : ''}`) }, '🎲'),
+        h('button', { class: 'btn sm aim', title: 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar', onclick: () => aimAttack(app.char(c.id), { name: g.name, toHit: g.toHit, damage: g.damage, dmgType: g.type, melee: !g.item?.ranged }) }, '🎯'))),
       list.length || gear.length ? null : h('p', { class: 'muted small' }, 'Nenhum ataque ainda. Equipe uma arma ou adicione um ataque.'),
       list.map((a, i) => h('div', { class: 'attack' },
         h('input', { value: a.name, 'aria-label': 'Nome do ataque', onchange: (e) => set(i, 'name', e.target.value) }),
@@ -444,6 +447,7 @@ export function createSheet(pane, opts = {}) {
         h('input', { class: 'dmg', value: a.damage, title: 'Dano (ex.: 1d8+3)', 'aria-label': 'Dano', onchange: (e) => set(i, 'damage', e.target.value) }),
         h('button', { class: 'btn sm', title: 'Rolar ataque', onclick: () => rollD20(a.bonus, `${a.name} — ataque`) }, '⚔'),
         h('button', { class: 'btn sm', title: 'Rolar dano', onclick: () => a.damage && doRoll(a.damage, `${a.name} — dano`) }, '🎲'),
+        h('button', { class: 'btn sm aim', title: 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar', onclick: () => aimAttack(app.char(c.id), { name: a.name, toHit: a.bonus, damage: a.damage, melee: !/arco|besta|funda|dardo|distância|distancia/i.test(a.name) }) }, '🎯'),
         h('button', {
           class: 'btn ghost sm', title: 'Apagar',
           onclick: () => patch(c, { attacks: app.char(c.id).attacks.filter((_, j) => j !== i) }),
@@ -599,6 +603,7 @@ export function createSheet(pane, opts = {}) {
             onclick: () => set(app.char(c.id).spellbook.map((x) => (x.id === sp.id && x.name === sp.name ? { ...x, prep: !x.prep } : x))),
           }) : h('span', { class: 'pip-space' }),
           h('button', { class: 'link grow', title: 'Abrir o cartão da magia', onclick: () => openSpellById(sp.id, sp.name) }, sp.name),
+          spellHasFx(sp.id) ? h('button', { class: 'btn ghost sm aim', title: 'Conjurar no mapa: escolha o alvo ou a área; a mesa rola o ataque ou as resistências e o dano', 'aria-label': `Conjurar ${sp.name} no mapa`, onclick: () => aimSpell(app.char(c.id), sp) }, '✨') : null,
           h('button', {
             class: 'btn ghost sm', title: 'Tirar da ficha', 'aria-label': `Tirar ${sp.name}`,
             onclick: () => set(app.char(c.id).spellbook.filter((x) => !(x.id === sp.id && x.name === sp.name))),

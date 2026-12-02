@@ -5,7 +5,7 @@
 // Este arquivo (e o three.js) só é carregado na primeira rolagem com os dados 3D ligados.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SUPPORTED, diceFromRoll, dieEvents, playEvents } from './dice-sound.js';
+import { SUPPORTED, diceFromRoll, dieEvents, spinEvents, playEvents } from './dice-sound.js';
 
 export { SUPPORTED, diceFromRoll };
 const MAX_DICE = 14;               // numa rolagem grande (10d6…), só os primeiros caem na tela
@@ -363,13 +363,67 @@ function lowestY(sh, q, scale) {
   return -min * scale;
 }
 
+// Onde fica o meio da área do mapa na tela (para o cartão do modo destaque)
+export function centerScreen() {
+  const map = document.querySelector('#pane-map');
+  const r = map && map.offsetParent ? map.getBoundingClientRect() : null;
+  const side = document.querySelector('.sidebar')?.getBoundingClientRect();
+  const right = r && side && side.width && side.left > r.left + 200 ? Math.min(r.right, side.left) : r?.right;
+  if (r && right - r.left > 200 && r.height > 200) return { x: (r.left + right) / 2, y: r.top + r.height * 0.45 };
+  return { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+}
+
+// Modo destaque (estilo Baldur's Gate 3): os dados flutuam grandes no meio da tela, giram e param
+// com o resultado virado para quem olha.
+function spinDice(dice, style) {
+  const scr = centerScreen();
+  const toCam = camera.position.clone().normalize();
+  const base = floorAt(scr.x, scr.y).add(toCam.clone().multiplyScalar(12));
+  const n = dice.length;
+  const scale = n === 1 ? 2.5 : n === 2 ? 2.1 : n <= 4 ? 1.7 : 1.25;
+  const gap = 2.7 * scale;
+  const tilt = new THREE.Quaternion().setFromUnitVectors(UP, toCam);
+  const group = { meshes: [], start: performance.now(), end: 0, spin: true };
+  let landAt = 0;
+  dice.forEach((d, i) => {
+    const sh = shape(d.sides);
+    const { mats, edge } = materials(d.sides, style, d.kind);
+    const mesh = new THREE.Mesh(sh.geo, mats.map((m) => m.clone()));
+    mesh.add(new THREE.LineSegments(sh.edges, edge.clone()));
+    const final = (sh.target.get(d.value)?.clone() || new THREE.Quaternion()).premultiply(tilt);
+    const delay = i * 110;
+    const dur = 1500 + Math.random() * 250;
+    mesh.userData = {
+      spin: true, final, delay, dur, scale,
+      center: base.clone().add(new THREE.Vector3((i - (n - 1) / 2) * gap, 0, 0)),
+      axis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
+      ang: Math.PI * (7 + Math.random() * 3), dropped: d.kept === false, sides: d.sides,
+    };
+    mesh.visible = false;
+    scene.add(mesh);
+    group.meshes.push(mesh);
+    landAt = Math.max(landAt, delay + dur);
+  });
+  group.landIn = landAt;
+  group.holdFor = tuning.hold + 400;
+  group.started = false;
+  group.sound = { events: group.meshes.flatMap((m) => spinEvents(m.userData)), mat: style.mat, n };
+  renderer.compile(scene, camera);
+  throws.push(group);
+  canvas.classList.add('on');
+  if (!running) { running = true; requestAnimationFrame(frame); }
+  return landAt;
+}
+
 // Joga um grupo de dados: [{ sides, value, kind? }]. Devolve quantos milissegundos até pararem.
-export async function throwDice(list, styleIn) {
+// opts.center: modo destaque (os dados giram no meio da tela em vez de rolar na mesa)
+export async function throwDice(list, styleIn, opts = {}) {
   setup();
   await ensureFonts();
   const style = { ...styleIn };
   const dice = list.slice(0, MAX_DICE);
   if (!dice.length) return 0;
+  if (opts.center) return spinDice(dice.slice(0, 6), style);
   const center = landingPoint();
   // rolagens em seguida caem uma ao lado da outra, sem amontoar
   const busy = throws.filter((g) => !g.started || performance.now() < g.end).length;
@@ -431,8 +485,29 @@ export async function throwDice(list, styleIn) {
   return landAt;
 }
 
+function placeSpin(mesh, now, group) {
+  const u = mesh.userData;
+  const t = Math.min(1, Math.max(0, (now - group.start - u.delay) / u.dur));
+  mesh.visible = now >= group.start + u.delay;
+  const e = 1 - (1 - t) ** 4;
+  tmpQ.setFromAxisAngle(u.axis, u.ang * (1 - e));
+  mesh.quaternion.copy(tmpQ).multiply(u.final);
+  // aparece crescendo, flutua e dá um "toque" ao parar
+  const pop = t < 0.12 ? 0.35 + 0.65 * (t / 0.12) : 1;
+  const land = t > 0.94 ? 1 + 0.08 * Math.sin(((t - 0.94) / 0.06) * Math.PI) : 1;
+  mesh.scale.setScalar(u.scale * pop * land);
+  mesh.position.copy(u.center);
+  mesh.position.y += Math.sin(t * Math.PI) * 0.6;
+  const fade = Math.min(1, Math.max(0, (now - group.end) / FADE));
+  const dim = u.dropped && t >= 1 ? 0.35 : 1;
+  for (const m of mesh.material) { m.transparent = true; m.opacity = (m.userData.baseOpacity ??= m.opacity) * (1 - fade) * dim; }
+  mesh.children[0].material.opacity = 0.55 * (1 - fade) * dim;
+  mesh.castShadow = false;
+}
+
 function place(mesh, now, group) {
   const u = mesh.userData;
+  if (u.spin) return placeSpin(mesh, now, group);
   const t = Math.min(1, Math.max(0, (now - group.start - u.delay) / u.dur));
   mesh.visible = now >= group.start + u.delay;
   const s = easeOut(t);

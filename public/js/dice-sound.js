@@ -74,6 +74,21 @@ export function dieEvents({ sides, delay, dur, hop, dist, r }) {
   return ev;
 }
 
+// Modo destaque: o dado gira no ar (estalinhos cada vez mais espaçados) e "assenta" no fim
+export function spinEvents({ sides, delay, dur, ang }) {
+  const ev = [];
+  let last = null;
+  for (let j = 0; j <= 200; j++) {
+    const t = j / 200;
+    const a = ang * (1 - (1 - (1 - t) ** 4));
+    const n = Math.floor(a / 1.6);
+    if (last !== null && n !== last && t > 0.08) ev.push({ at: delay + t * dur, i: 0.05 + 0.18 * (1 - t), kind: 'roll', sides });
+    last = n;
+  }
+  ev.push({ at: delay + dur * 0.97, i: 0.55, kind: 'hit', sides });
+  return ev;
+}
+
 // ------------------------------------------------------------------ síntese
 let ctx = null, master = null, noise = null;
 const stats = { throws: 0, hits: 0 };

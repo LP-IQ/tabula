@@ -1,4 +1,5 @@
 // Bestiário do mestre: fichas de NPCs e monstros, biblioteca do SRD, ajuste de ND e colocação no mapa.
+import { aimMonsterAttack } from './fx.js';
 import { exportMonsterJson, importMonsters, printMonster } from './sheet-io.js';
 import { app, emit, doRoll, rollD20, bus, setPrivate } from './core.js';
 import { modelControls } from './model-ui.js';
@@ -49,7 +50,7 @@ const findSrd = (id) => srd?.monsters.find((m) => m.id === id);
 // ------------------------------------------------------- bloco de estatísticas
 // Ficha no formato do Manual dos Monstros, com tudo clicável para rolar.
 // who = nome usado nas rolagens (o nome do token, quando aberta pelo mapa)
-export function statBlock(m, who = m.name) {
+export function statBlock(m, who = m.name, tokenId = null) {
   const line = (label, value) => (value ? h('div', { class: 'sb-line' }, h('b', {}, label + ' '), value) : null);
   const rollBtn = (text, onclick, title) => h('button', { class: 'sb-roll', title, onclick }, text);
   const saves = Object.entries(m.saves || {});
@@ -61,6 +62,7 @@ export function statBlock(m, who = m.name) {
         h('b', { class: 'sb-ability-name' }, a.name + '.'),
         a.toHit != null ? rollBtn(`⚔ ${fmtMod(a.toHit)}`, () => rollD20(a.toHit, `${who} — ${a.name}`), 'Rolar o ataque') : null,
         a.damage ? rollBtn(`🎲 ${a.damage}`, () => doRoll(a.damage, `${who} — ${a.name} (dano${a.damageType ? ' ' + a.damageType : ''})`), 'Rolar o dano') : null,
+        tokenId && a.toHit != null ? rollBtn('🎯 Alvo', () => { document.querySelector('.modal-backdrop .modal-head .btn')?.click(); aimMonsterAttack(tokenId, a, app.privateRolls); }, 'Escolher o alvo no mapa: rola o ataque contra a CA dele e o dano, se acertar') : null,
         a.dc != null ? h('span', { class: 'sb-dc' }, `CD ${a.dc}`) : null),
       a.text ? h('div', { class: 'sb-text' }, a.text) : null)),
   ] : null);
@@ -111,10 +113,10 @@ function privateToggle() {
 }
 
 // Abre a ficha numa janela (usado pelo painel do token no mapa)
-export function openStatBlock(monsterId, who) {
+export function openStatBlock(monsterId, who, tokenId = null) {
   const m = findMine(monsterId);
   if (!m) return toast('Esse token não tem ficha', 'error');
-  openModal(m.name, [h('div', { class: 'row gap sb-toolbar' }, privateToggle()), statBlock(m, who)], { wide: true });
+  openModal(m.name, [h('div', { class: 'row gap sb-toolbar' }, privateToggle()), statBlock(m, who, tokenId)], { wide: true });
 }
 
 // ----------------------------------------------------------- editor

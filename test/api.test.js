@@ -647,6 +647,50 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check(!(await call(gm, 'character:import', { data: { name: 'Nave', ds: { access: 'A' } } })).ok, 'ficha do Deep Space não entra em campanha de D&D');
   await call(gm, 'character:delete', { id: imp.id });
 
+  // ---------- v6.8: efeitos de ataques e magias no mapa
+  await call(gm, 'scene:activate', { id: sc.id });
+  const ogreM = await call(gm, 'monster:create', { name: 'Ogro de teste', ac: 11, hp: 60, attrs: { str: 19, dex: 8, con: 16, int: 5, wis: 7, cha: 7 }, resistances: 'fogo' });
+  const ogre = await call(gm, 'token:create', { sceneId: sc.id, monsterId: ogreM.id, x: 140, y: 0 });
+  const hid = await call(gm, 'token:create', { sceneId: sc.id, name: 'Escondido', x: 700, y: 700, hp: 5, hidden: true });
+  await call(p, 'character:update', { id: cT.id, patch: { class: 'Mago', level: 5, attrs: { str: 10, dex: 14, con: 12, int: 18, wis: 10, cha: 10 }, slots: [{ max: 4, used: 0 }, { max: 3, used: 0 }, { max: 2, used: 0 }], spellbook: [{ id: 'fireball', name: 'Bola de Fogo', level: 3 }] } });
+  await wait(40);
+  const fxSeen = [];
+  gm.on('fx', (e) => fxSeen.push(e));
+  const at = await call(p, 'fx:attack', { charId: cT.id, name: 'Adaga', toHit: 40, damage: '1d4+2', dmgType: 'perfurante', targets: [ogre.id] });
+  await wait(60);
+  const pend = () => gm.last.fxPending || [];
+  check(at.ok && at.results[0] && fxSeen.some((e) => e.kind === 'ranged' && e.targets[0].to === ogre.id),
+    'jogador ataca um token: a mesa rola contra a CA e todos veem o efeito');
+  check(!at.results[0].hit || pend().some((e) => e.tokenId === ogre.id && e.kind === 'damage' && e.amount >= 3), 'o dano do acerto espera o mestre aplicar');
+  check(!p.last.fxPending, 'só o mestre vê os efeitos para aplicar');
+  check(!(await call(p, 'fx:attack', { charId: cT.id, name: 'Adaga', toHit: 5, damage: '1d4', targets: [hid.id] })).ok, 'jogador não mira em token escondido');
+  check(!(await call(p, 'fx:apply', { id: 'all' })).ok, 'só o mestre aplica');
+  const hp0 = gm.last.scene.tokens.find((t) => t.id === ogre.id).hp;
+  const dmgTotal = pend().filter((e) => e.tokenId === ogre.id).reduce((s, e) => s + e.amount, 0);
+  if (pend().length) await call(gm, 'fx:apply', { id: 'all', mode: 'full' });
+  await wait(40);
+  check(gm.last.scene.tokens.find((t) => t.id === ogre.id).hp === hp0 - dmgTotal && !pend().length, 'aplicar tira os PV do token e limpa a lista');
+  const pt = { x: 140 + 35, y: 35 };
+  const fbR = await call(p, 'fx:spell', { charId: cT.id, spellId: 'fireball', slot: 3, point: pt });
+  await wait(60);
+  const fbPend = pend().filter((e) => e.tokenId === ogre.id);
+  check(fbR.ok && T().slots[2].used === 1 && fbPend.length <= 1 && (fbPend[0] ? fbPend[0].suggest === 'half' && /resistência/.test(fbPend[0].note) : true),
+    'Bola de Fogo: gasta o espaço de 3º círculo, o ogro rola a resistência e a resistência a fogo sugere metade');
+  check(fxSeen.some((e) => e.kind === 'burst' && e.point && e.area?.size === 6), 'a explosão aparece no ponto escolhido, com o tamanho da área');
+  await call(p, 'fx:spell', { charId: cT.id, spellId: 'fireball', slot: 3, point: pt });
+  check(!(await call(p, 'fx:spell', { charId: cT.id, spellId: 'fireball', slot: 3, point: pt })).ok, 'sem espaços de 3º círculo, não conjura');
+  await call(gm, 'fx:apply', { id: 'all', mode: 'skip' });
+  await call(gm, 'rules:set', { fxAuto: true });
+  const hp1 = gm.last.scene.tokens.find((t) => t.id === ogre.id).hp;
+  await call(p, 'fx:attack', { charId: cT.id, name: 'Adaga', toHit: 40, damage: '10', targets: [ogre.id] });
+  await wait(40);
+  const hp2 = gm.last.scene.tokens.find((t) => t.id === ogre.id).hp;
+  check(!pend().length && (hp2 === hp1 - 10 || hp2 === hp1 - 20 || hp2 === hp1), 'com "aplicar sozinho", o dano entra direto');
+  check(gm.last.rules.hp && gm.last.rules.fxAuto === true, 'mudar uma regra não apaga a outra');
+  await call(gm, 'rules:set', { fxAuto: false });
+  const tT2 = gm.last.scene.tokens.find((t) => t.characterId === cT.id);
+  check((await call(gm, 'fx:attack', { tokenId: ogre.id, name: 'Clava grande', toHit: 6, damage: '2d8+4', targets: [tT2.id] })).ok, 'o mestre ataca com o monstro um personagem');
+
   a.close();
   gm.close(); p.close();
   server.close();

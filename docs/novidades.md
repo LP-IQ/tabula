@@ -8,6 +8,22 @@ A campanha não é tocada. Quando sai uma versão nova, o mestre vê um aviso no
 
 ---
 
+## v6.8 — Efeitos e o d20 em destaque (02/12/2026)
+
+<img src="img/efeitos.png" alt="Bola de Fogo explodindo no mapa e o d20 em destaque" width="380" align="right">
+
+**Ataques e magias agora acontecem no mapa.** O 🎯 ao lado de cada ataque e o ✨ ao lado das magias de combate pedem o
+alvo, ou onde a área vai cair, já mostrando quem vai ser pego. A mesa rola o ataque contra a CA (que continua secreta)
+ou as resistências de cada criatura, e todo mundo vê a flecha voar, a Bola de Fogo explodir, o raio cruzar a sala. O
+dano vai para o mestre confirmar, já sugerindo metade para quem resiste ao tipo de dano.
+
+**E o d20 pode aparecer em destaque**, como em Baldur's Gate 3: grande no meio da tela, girando até parar no
+resultado, com o total e o crítico embaixo. É uma opção de cada aparelho em 🎨 Meus dados.
+
+<br clear="right">
+
+---
+
 ## v6.7 — Fichas que entram e saem (02/12/2026)
 
 <img src="img/exportar.png" alt="Quadro de exportar e importar e a ficha oficial preenchida" width="380" align="right">

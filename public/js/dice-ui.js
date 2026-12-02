@@ -20,6 +20,43 @@ export function setDice3d(on) {
   try { localStorage.setItem('tabula.dice3d', on ? '1' : '0'); } catch { /* ok */ }
 }
 
+// Estilo da rolagem neste aparelho: 'mesa' (os dados rolam no mapa) ou 'destaque' (o d20 gira grande no meio
+// da tela, como em Baldur's Gate 3; rolagens sem d20, como o dano, continuam na mesa)
+export function diceMode() {
+  try { return localStorage.getItem('tabula.diceMode') === 'destaque' ? 'destaque' : 'mesa'; } catch { return 'mesa'; }
+}
+export function setDiceMode(v) {
+  try { localStorage.setItem('tabula.diceMode', v === 'destaque' ? 'destaque' : 'mesa'); } catch { /* ok */ }
+}
+
+// O cartão do modo destaque: o nome da rolagem enquanto o dado gira; o total e o crítico quando ele para
+function spotlight(m, landIn, holdMs, at) {
+  const r = m.roll;
+  const raw = m.label || r.formula;
+  const out = / · (acertou|errou|CRÍTICO!)$/.exec(raw);
+  const label = (out ? raw.slice(0, out.index) : m.label) || 'Rolagem';
+  const parts = r.parts.map((p, i) => {
+    const sign = i === 0 ? (p.type === 'mod' && p.value < 0 ? '−' : '') : (p.type === 'mod' ? p.value : p.sign) < 0 ? ' − ' : ' + ';
+    if (p.type === 'mod') return `${sign}${Math.abs(p.value)}`;
+    const vals = p.rolls.map((x) => (x.kept ? `${x.v}` : `<s>${x.v}</s>`)).join(' ');
+    return `${sign}d${p.sides} (${vals})`;
+  }).join('');
+  const spot = h('div', { class: 'bg3-spot', style: at ? { '--sx': at.x + 'px', '--sy': at.y + 'px' } : {} });
+  const total = h('div', { class: 'bg3-total' });
+  const card = h('div', { class: 'bg3-card' + (r.crit ? ` crit-${r.crit}` : ''), style: at ? { left: at.x + 'px', top: Math.min(window.innerHeight - 140, at.y + (window.innerWidth < 700 ? 118 : 135)) + 'px' } : {} },
+    h('div', { class: 'bg3-who' }, m.userName), h('div', { class: 'bg3-label' }, label), total);
+  document.body.append(spot, card);
+  requestAnimationFrame(() => { spot.classList.add('on'); card.classList.add('on'); });
+  setTimeout(() => {
+    total.innerHTML = `<b>${r.total}</b><small>${parts}</small>`
+      + (r.crit === 'success' ? '<em>Sucesso crítico!</em>' : r.crit === 'fail' ? '<em>Falha crítica!</em>' : '')
+      + (out ? `<em class="out">${out[1] === 'CRÍTICO!' ? 'Acerto crítico!' : out[1] === 'acertou' ? 'Acertou!' : 'Errou'}</em>` : '');
+    card.classList.add('done');
+  }, landIn);
+  setTimeout(() => { spot.classList.remove('on'); card.classList.remove('on'); }, landIn + holdMs);
+  setTimeout(() => { spot.remove(); card.remove(); }, landIn + holdMs + 500);
+}
+
 const styleOf = (userId, fallbackColor) => {
   const u = app.user(userId);
   return { dice: u?.dice || null, color: u?.color || fallbackColor };
@@ -40,6 +77,12 @@ export async function throwFor(m) {
     const list = d3.diceFromRoll(m.roll);
     if (!list.length) return 0;
     const s = styleOf(m.userId, m.color);
+    if (diceMode() === 'destaque' && list.some((d) => d.sides === 20)) {
+      const show = list.length <= 6 ? list : list.filter((d) => d.sides === 20);
+      const land = await d3.throwDice(show, d3.resolveStyle(s.dice, s.color), { center: true });
+      spotlight(m, land, d3.tuning.hold + 300, d3.centerScreen());
+      return land;
+    }
     return await d3.throwDice(list, d3.resolveStyle(s.dice, s.color));
   } catch (e) {
     console.warn('Dados 3D indisponíveis:', e);
@@ -85,9 +128,20 @@ export async function openDiceEditor() {
   const test = () => {
     const pick = (n) => 1 + Math.floor(Math.random() * n);
     const sys = app.state?.campaign?.system === 'deepspace';
+    if (diceMode() === 'destaque' && !sys) {
+      const v = pick(20);
+      const land = d3.throwDice([{ sides: 20, value: v }], resolved(), { center: true });
+      land.then((ms) => spotlight({ userName: me?.name || '', label: 'Teste dos dados', roll: { formula: '1d20', total: v, crit: v === 20 ? 'success' : v === 1 ? 'fail' : null, parts: [{ type: 'dice', sign: 1, sides: 20, rolls: [{ v, kept: true }] }] } }, ms, d3.tuning.hold + 300, d3.centerScreen()));
+      return;
+    }
     const list = sys ? [{ sides: 10, value: pick(10) }, { sides: 10, value: pick(10) }] : [{ sides: 20, value: pick(20) }, { sides: 6, value: pick(6) }, { sides: 4, value: pick(4) }];
     d3.throwDice(list, resolved());
   };
+  const modeSeg = h('div', { class: 'seg wide', role: 'radiogroup', 'aria-label': 'Estilo da rolagem neste aparelho' },
+    [['mesa', '🎲 Na mesa'], ['destaque', '✨ Em destaque (estilo Baldur\'s Gate)']].map(([k, l]) => h('button', {
+      class: 'seg-btn' + (diceMode() === k ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': String(diceMode() === k),
+      onclick: (e) => { setDiceMode(k); modeSeg.querySelectorAll('.seg-btn').forEach((b) => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-checked', String(b === e.currentTarget)); }); test(); },
+    }, l)));
   const save = async () => {
     const st = resolved();
     if (await emit('user:dice', { body: cur.body ? st.body : null, ink: cur.ink ? st.ink : null, mat: st.mat })) {
@@ -108,6 +162,7 @@ export async function openDiceEditor() {
       h('label', { class: 'mini' }, 'Dado', body),
       h('label', { class: 'mini' }, 'Números', ink)),
     matSeg,
+    h('div', { class: 'stack tight' }, h('small', { class: 'muted' }, 'Neste aparelho: como as rolagens com d20 aparecem'), modeSeg),
     h('label', { class: 'mini dice-vol', title: 'Vale só neste aparelho' }, '🔊 Volume do som (neste aparelho)', vol),
     h('div', { class: 'row gap' },
       h('button', { class: 'btn', type: 'button', onclick: test }, '🎲 Testar'),

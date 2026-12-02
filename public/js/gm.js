@@ -21,7 +21,11 @@ function rulesBox(state) {
       h('select', { 'aria-label': 'PV ao subir de nível', onchange: (e) => emit('rules:set', { hp: e.target.value }) },
         [['choose', 'o jogador escolhe: rolar ou média'], ['roll', 'sempre rolar o dado'], ['avg', 'sempre a média fixa']]
           .map(([v, l]) => h('option', { value: v, selected: v === hp }, l)))),
-    h('p', { class: 'muted small' }, 'Vale para as fichas com "PV pela classe" ligado. As rolagens são feitas pela mesa e aparecem no chat. Você (mestre) pode desfazer a última rolagem de um personagem na ficha dele.'));
+    h('p', { class: 'muted small' }, 'Vale para as fichas com "PV pela classe" ligado. As rolagens são feitas pela mesa e aparecem no chat. Você (mestre) pode desfazer a última rolagem de um personagem na ficha dele.'),
+    h('label', { class: 'mini toggle wrap', title: 'Ataques e magias com alvo no mapa' },
+      h('input', { type: 'checkbox', checked: !!state.rules?.fxAuto, onchange: (e) => emit('rules:set', { fxAuto: e.target.checked }) }),
+      h('span', {}, 'Aplicar o dano e a cura dos ataques com 🎯 sem eu confirmar')),
+    h('p', { class: 'muted small' }, 'Desligado, cada dano e cura aparece no mapa em "Efeitos para aplicar", com a sugestão de metade para resistência e nada para imunidade.'));
 }
 
 function section(title, body, open = true) {
