@@ -130,6 +130,9 @@ mestre jogar em 2D e a TV mostrar em 3D, por exemplo.
   geram um modelo 3D a partir de uma imagem também exportam .glb: dá para transformar a arte do personagem numa
   miniatura. Modelos para impressão 3D (.stl) vêm sem cor e precisam ser
   convertidos antes. Limite de 40 MB por arquivo; modelos leves (até uns 5 MB) carregam mais rápido nos celulares.
+- **Miniatura de papelão**: um .glb que é só a figura recortada numa placa fica em pé na base e **vira sempre para a
+  câmera**, como as miniaturas de papel. É o jeito mais leve (uns 150 KB) de usar uma arte pronta. Para fazer a sua a
+  partir de uma imagem, use `tools/papelao` (recorta o fundo e monta o .glb).
 
 **Ferramentas:** régua, desenho e névoa continuam na vista 2D — desligue o 3D para usá-las (o que você fizer aparece
 no 3D na hora). Num celular mais simples, a vista 3D gasta mais bateria; o 2D continua leve como sempre.

@@ -557,7 +557,10 @@ export function start(host, api) {
       const sz = box.getSize(new THREE.Vector3());
       const hgt = sz.y || 1;
       const foot = Math.max(sz.x, sz.z) || 1;
-      let k = Math.min(MODEL_H / hgt, 1.6 / foot) * (scale || 1);   // arma ou perna pode passar um pouco da base
+      // miniatura de papelão (.glb com extras.tabulaStandee): uma placa com a figura recortada, que vira para a câmera
+      let standee = false;
+      obj.traverse((o) => { if (o.userData?.tabulaStandee) standee = true; });
+      let k = (standee ? MODEL_H / hgt : Math.min(MODEL_H / hgt, 1.6 / foot)) * (scale || 1);   // arma ou perna pode passar um pouco da base
       if (!Number.isFinite(k) || k <= 0) k = 1;
       const center = box.getCenter(new THREE.Vector3());
       const holder = new THREE.Group();
@@ -566,6 +569,7 @@ export function start(host, api) {
       holder.scale.setScalar(k);
       rec.tilt.add(holder);
       rec.model = holder;
+      rec.standee = standee;
       rec.figH = hgt * k;
       if (rec.card) rec.card.visible = false;
       if (rec.beam) rec.beam.visible = false;
@@ -708,7 +712,7 @@ export function start(host, api) {
         a.crossFadeTo(b, 0.25, false);
       }
       // papelão olha para a câmera; modelo olha para onde anda
-      if (rec.model) {
+      if (rec.model && !rec.standee) {
         const want = rec.facing + (rec.turn || 0);
         let d = want - rec.yaw.rotation.y;
         d = Math.atan2(Math.sin(d), Math.cos(d));

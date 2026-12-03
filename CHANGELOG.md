@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## v6.10.2 — 03/12/2026
+- **Miniaturas de papelão**: um .glb com a figura recortada numa placa (marcado com `extras.tabulaStandee`) fica em pé
+  na base, na altura de uma miniatura, e vira sempre para a câmera na Vista 3D, como as imagens em pé. Ferramenta para
+  fazer as suas a partir de uma imagem em `tools/papelao` (recorta o fundo e monta o .glb).
+
 ## v6.10.1 — 02/12/2026
 - **Ícones no tema**: os emojis coloridos das partes novas (mira, varinha, descansos, exportar, gravação, instalar…)
   viraram ícones de traço fino, iguais aos das abas, que seguem as cores do D&D e do Deep Space. Também na ficha:
